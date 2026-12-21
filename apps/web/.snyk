@@ -1,0 +1,13 @@
+# Snyk (https://snyk.io) policy file
+# Ignores for findings that no version within the dependents' ranges fixes. Each entry expires
+# so it gets reviewed again.
+version: v1.25.1
+ignore:
+  SNYK-JS-PICOMATCH-23050693:
+    - '*':
+        reason: Every picomatch release is affected, including the latest 4.0.7. It is only used at build time, by astro (through @astrojs/internal-helpers), to match file paths of this repository.
+        expires: 2027-01-21T00:00:00.000Z
+  SNYK-JS-DIFF-24169313:
+    - '*':
+        reason: No release is fixed yet, the fix is only on the master branch. The flaw is in applyPatches(), which this repository never calls. astro only uses diffWords in its `astro add` command.
+        expires: 2027-01-21T00:00:00.000Z
