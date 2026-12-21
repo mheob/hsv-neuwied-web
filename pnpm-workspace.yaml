@@ -20,6 +20,7 @@ minimumReleaseAgeExclude:
   - "@mheob/*"
 
 overrides:
+  vitest@*: "catalog:"
   # svgo 4.1.0 (through astro) asks for css-select ^6, which pins css-what ^7 with advisories fixed in
   # 8.1.0. Drop these once svgo accepts css-select 7.
   "svgo>css-select": ^7.0.0
@@ -30,6 +31,8 @@ catalog:
   # Vite+ toolchain: `vp migrate` re-pins these to the release it runs, keep them together
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
+  vitest: 5.1.2
+  "@vitest/coverage-v8": 5.1.2
 
   # Repository tooling: TypeScript, lint and format presets, commits, changelog and audits
   "@changesets/cli": ^3.2.0

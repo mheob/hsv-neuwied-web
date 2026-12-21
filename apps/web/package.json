@@ -11,6 +11,7 @@
 		"lint:github": "vp lint --format=github",
 		"preview": "astro preview",
 		"test": "vp test run --passWithNoTests",
+		"test:coverage": "vp test run --coverage --passWithNoTests",
 		"typecheck": "astro check"
 	},
 	"dependencies": {
@@ -27,7 +28,9 @@
 		"@mheob/tsconfig": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
 		"typescript": "catalog:",
-		"vite-plus": "catalog:"
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
 	}
 }

@@ -15,6 +15,7 @@
 		"lint:root": "vp lint --ignore-pattern apps --ignore-pattern packages",
 		"prepare": "git rev-parse --git-dir > /dev/null 2>&1 && vp config --no-agent || echo 'skipping vp config: not a git repository'",
 		"test": "turbo test",
+		"test:coverage": "turbo test:coverage",
 		"typecheck": "turbo typecheck",
 		"version": "changeset version"
 	},
