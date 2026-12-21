@@ -40,3 +40,4 @@ pnpm run changeset     # changelog entry
 - `Check` (format, typecheck, lint, test, build) is the gate; commit messages and the pull request title go through commitlint, `SonarQube` scans every pull request, Claude reviews are advisory.
 - Renovate does the version updates (`.github/renovate.json`), Dependabot only security updates, Kodiak merges green pull requests with squash (its config lives in `mheob/.github`). Never rename the labels `bot 🤖`, `deps 📦` and `major ⚠️`.
 - A rule that misfires in Sonar is switched off in `sonar-project.properties`, never through "Accept" or "False positive" in the Sonar UI.
+- Snyk reads its policy per project, so the ignores for `apps/web` live in `apps/web/.snyk`, each with a reason and an expiry date.
