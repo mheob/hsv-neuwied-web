@@ -19,6 +19,9 @@
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vite.config.ts"]
 		},
 		"test": {},
+		"test:coverage": {
+			"outputs": ["coverage/**"]
+		},
 		"typecheck": {
 			"dependsOn": ["^build"]
 		}
