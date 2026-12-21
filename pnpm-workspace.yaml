@@ -20,9 +20,6 @@ catalogMode: strict
 # Exclude trusted packages from the age gate
 minimumReleaseAgeExclude:
   - "@mheob/*"
-  - "@cloudflare/workers-utils@0.67.1"
-  - miniflare@5.20261217.1
-  - wrangler@4.176.2
 
 overrides:
   vitest@*: "catalog:"
@@ -64,7 +61,7 @@ catalog:
   react-dom: ^19.3.1
 
   # Hosting
-  wrangler: ^4.176.2
+  wrangler: 4.176.0
 
   # Styling
   "@tailwindcss/vite": ^4.3.5

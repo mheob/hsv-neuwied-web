@@ -29,6 +29,8 @@ export default defineConfig({
 			},
 		],
 		rules: {
+			// Exports stay next to their declaration.
+			'import/exports-last': 'off',
 			// Stylesheets are imported for their side effects.
 			'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
 			'typescript/prefer-readonly-parameter-types': 'off',
