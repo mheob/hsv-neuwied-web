@@ -29,7 +29,7 @@ pnpm run changeset     # changelog entry
 
 ### Code
 
-- The site is German only for the MVP, but every visible text and content field must be ready for a second language.
+- The site is German only for the MVP, but every visible text and content field must be ready for a second language. Visible texts live in `apps/web/src/i18n/de.ts` (source of truth, typed keys); other locales are partial and fall back to German. Pages read the locale with `getLocaleFromPathname` and call `useTranslations(locale)`; never hard-code a visible text in a page. German has no URL prefix, English will live under `/en/`.
 - No trackers, no cookies, no embeds: the site needs no cookie banner.
 - Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
