@@ -5,11 +5,13 @@
 	"type": "module",
 	"scripts": {
 		"build": "astro build",
+		"deploy": "pnpm run build && wrangler deploy",
 		"dev": "astro dev",
 		"lint": "vp lint",
 		"lint:fix": "vp lint --fix",
 		"lint:github": "vp lint --format=github",
 		"preview": "astro preview",
+		"preview:worker": "pnpm run build && wrangler dev",
 		"test": "vp test run --passWithNoTests",
 		"test:coverage": "vp test run --coverage --passWithNoTests",
 		"typecheck": "astro check"
@@ -31,6 +33,7 @@
 		"@vitest/coverage-v8": "catalog:",
 		"typescript": "catalog:",
 		"vite-plus": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"wrangler": "catalog:"
 	}
 }

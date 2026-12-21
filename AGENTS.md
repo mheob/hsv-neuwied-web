@@ -41,3 +41,8 @@ pnpm run changeset     # changelog entry
 - Renovate does the version updates (`.github/renovate.json`), Dependabot only security updates, Kodiak merges green pull requests with squash (its config lives in `mheob/.github`). Never rename the labels `bot 🤖`, `deps 📦` and `major ⚠️`.
 - A rule that misfires in Sonar is switched off in `sonar-project.properties`, never through "Accept" or "False positive" in the Sonar UI.
 - Snyk reads its policy per project, so the ignores for `apps/web` live in `apps/web/.snyk`, each with a reason and an expiry date.
+
+### Hosting
+
+- The site is static and runs as Cloudflare Workers static assets (`apps/web/wrangler.jsonc`, `assets.directory` is `./dist`). Add the `@astrojs/cloudflare` adapter only when a page needs server code.
+- Previews and production come from Cloudflare Workers Builds (Git integration), not from a GitHub Actions workflow, so no Cloudflare token lives in this repository. Build settings there: root directory `/`, build command `pnpm run build`, deploy command `pnpm --filter @hsv-web/web exec wrangler deploy`.

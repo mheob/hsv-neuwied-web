@@ -1,0 +1,17 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The club's Worker. The static build in `dist` is served as Workers static assets, there is no
+	// server code. Production runs on the `workers.dev` subdomain of the club's account until the
+	// launch moves the domain; every branch gets a preview URL.
+	"name": "hsv-neuwied-web",
+	"compatibility_date": "2026-12-21",
+	"assets": {
+		"directory": "./dist",
+		// The site uses no trailing slashes (`trailingSlash: 'never'` in `astro.config.ts`).
+		"html_handling": "drop-trailing-slash",
+		"not_found_handling": "404-page",
+	},
+	"observability": { "enabled": true },
+	"preview_urls": true,
+	"workers_dev": true,
+}
