@@ -1,0 +1,26 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**", ".astro/**"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true
+		},
+		"lint": {
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vite.config.ts"]
+		},
+		"lint:fix": {
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vite.config.ts"]
+		},
+		"lint:github": {
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vite.config.ts"]
+		},
+		"test": {},
+		"typecheck": {
+			"dependsOn": ["^build"]
+		}
+	}
+}

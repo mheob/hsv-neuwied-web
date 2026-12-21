@@ -1,0 +1,60 @@
+packages:
+  - apps/*
+  - packages/*
+
+# esbuild and sharp ship platform binaries that are unusable without their install scripts.
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+# Fold compatible versions of a dependency onto one while installing. Frozen installs (CI) leave
+# the lock file as it is
+autoDedupe: true
+
+# `pnpm add` always goes through the default catalog: a new dependency lands there and the
+# manifest references it with `catalog:`
+catalogMode: strict
+
+# Exclude trusted packages from the age gate
+minimumReleaseAgeExclude:
+  - "@mheob/*"
+
+overrides:
+  # svgo 4.1.0 (through astro) asks for css-select ^6, which pins css-what ^7 with advisories fixed in
+  # 8.1.0. Drop these once svgo accepts css-select 7.
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
+  vite@*: "catalog:"
+
+catalog:
+  # Vite+ toolchain: `vp migrate` re-pins these to the release it runs, keep them together
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+
+  # Repository tooling: TypeScript, lint and format presets, commits, changelog and audits
+  "@changesets/cli": ^3.2.0
+  "@commitlint/cli": ^21.3.0
+  "@mheob/commitlint-config": ^3.0.0
+  "@mheob/oxfmt-config": ^1.3.3
+  "@mheob/oxlint-config": ^4.1.3
+  "@mheob/tsconfig": ^3.0.2
+  "@types/node": ^26.6.12
+  cve-lite-cli: ^1.49.0
+  turbo: ^2.11.17
+  # Pinned to 6: the Astro language tools (`astro check`) do not support TypeScript 7 yet
+  typescript: ^6.0.3
+
+  # Astro
+  "@astrojs/check": ^0.9.12
+  "@astrojs/react": ^7.1.10
+  astro: ^7.5.2
+
+  # React
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+
+  # Styling
+  "@tailwindcss/vite": ^4.3.5
+  tailwindcss: ^4.3.5

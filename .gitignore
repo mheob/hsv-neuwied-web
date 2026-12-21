@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+.astro/
+.turbo/
+*.tsbuildinfo
+
+# Logs
+*.log
+/logs
+
+# Environment
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+
+# Editors and OS
+.idea/
+.DS_Store
+*.pem
+
+# AI
+.claude/settings.local.json
+.superpowers/
+
+# Checks
+.cache/cve-lite
+coverage
+.vitest/

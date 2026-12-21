@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@hsv-web/ui/styles/tokens.css';
+
+/* Tailwind skips linked workspace packages, so name the shared components explicitly. */
+@source "../../../packages/ui/src";
