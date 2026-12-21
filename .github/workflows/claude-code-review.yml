@@ -1,0 +1,52 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  claude-review:
+    # Optional: Filter by PR author
+    # if: |
+    #   github.event.pull_request.user.login == 'external-contributor' ||
+    #   github.event.pull_request.user.login == 'new-developer' ||
+    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      # A bot may open a pull request that is worth reviewing — Renovate does, every Thursday. A bot
+      # `synchronize` is something else: kodiak rebasing the branch just before it merges, or
+      # Renovate refreshing its own. The review already ran when the pull request was opened, so
+      # skip those instead of posting a second identical comment.
+      #
+      # The condition sits on the step, not on the job: `claude-review` is a required status check
+      # on `next`, and a job that runs and skips its work still reports success, while a skipped
+      # job is a bet on how branch protection reads that state.
+      - name: Run Claude Code Review
+        id: claude-review
+        if: github.event.sender.type != 'Bot' || github.event.action != 'synchronize'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Without this the action refuses every bot actor, which is why all 17 Renovate runs and
+          # both kodiak runs failed. The action lowercases and strips a trailing `[bot]` on both
+          # sides before comparing, so either spelling matches; the suffixed form is what the
+          # action's own documentation asks for.
+          allowed_bots: "kodiakhq[bot],renovate[bot]"
+          plugin_marketplaces: "https://github.com/anthropics/claude-code.git"
+          plugins: "code-review@claude-code-plugins"
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # or https://code.claude.com/docs/en/cli-reference for available options

@@ -34,3 +34,9 @@ pnpm run changeset     # changelog entry
 - Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
 - Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.
+
+### CI and automation
+
+- `Check` (format, typecheck, lint, test, build) is the gate; commit messages and the pull request title go through commitlint, `SonarQube` scans every pull request, Claude reviews are advisory.
+- Renovate does the version updates (`.github/renovate.json`), Dependabot only security updates, Kodiak merges green pull requests with squash (its config lives in `mheob/.github`). Never rename the labels `bot 🤖`, `deps 📦` and `major ⚠️`.
+- A rule that misfires in Sonar is switched off in `sonar-project.properties`, never through "Accept" or "False positive" in the Sonar UI.
