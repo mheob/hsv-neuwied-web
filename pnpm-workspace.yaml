@@ -2,10 +2,12 @@ packages:
   - apps/*
   - packages/*
 
-# esbuild and sharp ship platform binaries that are unusable without their install scripts.
+# esbuild, sharp and workerd (the local Workers runtime of Wrangler) ship platform binaries that
+# are unusable without their install scripts.
 allowBuilds:
   esbuild: true
   sharp: true
+  workerd: true
 
 # Fold compatible versions of a dependency onto one while installing. Frozen installs (CI) leave
 # the lock file as it is
@@ -18,6 +20,9 @@ catalogMode: strict
 # Exclude trusted packages from the age gate
 minimumReleaseAgeExclude:
   - "@mheob/*"
+  - "@cloudflare/workers-utils@0.67.1"
+  - miniflare@5.20261217.1
+  - wrangler@4.176.2
 
 overrides:
   vitest@*: "catalog:"
@@ -57,6 +62,9 @@ catalog:
   "@types/react-dom": ^19.3.0
   react: ^19.3.1
   react-dom: ^19.3.1
+
+  # Hosting
+  wrangler: ^4.176.2
 
   # Styling
   "@tailwindcss/vite": ^4.3.5
