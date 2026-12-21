@@ -1,0 +1,39 @@
+{
+	"name": "@hsv-web/root",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "turbo build",
+		"changeset": "changeset",
+		"cve": "cve-lite . --fail-on high --verbose --cache-dir .cache/cve-lite",
+		"dev": "turbo dev",
+		"format": "vp fmt",
+		"format:check": "vp fmt --check",
+		"lint": "turbo run lint && pnpm run lint:root",
+		"lint:fix": "turbo run lint:fix && pnpm run lint:root --fix",
+		"lint:root": "vp lint --ignore-pattern apps --ignore-pattern packages",
+		"prepare": "git rev-parse --git-dir > /dev/null 2>&1 && vp config --no-agent || echo 'skipping vp config: not a git repository'",
+		"test": "turbo test",
+		"typecheck": "turbo typecheck",
+		"version": "changeset version"
+	},
+	"devDependencies": {
+		"@changesets/cli": "catalog:",
+		"@commitlint/cli": "catalog:",
+		"@mheob/commitlint-config": "catalog:",
+		"@mheob/oxfmt-config": "catalog:",
+		"@mheob/oxlint-config": "catalog:",
+		"@mheob/tsconfig": "catalog:",
+		"@types/node": "catalog:",
+		"cve-lite-cli": "catalog:",
+		"turbo": "catalog:",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	},
+	"engines": {
+		"node": "^26.13.0",
+		"pnpm": "^12.0.0"
+	},
+	"packageManager": "pnpm@12.30.1"
+}

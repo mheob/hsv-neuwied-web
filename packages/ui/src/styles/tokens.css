@@ -1,0 +1,8 @@
+/* Design tokens shared by the website and the later dashboard. Colors are placeholders until the
+   design is approved. */
+@theme {
+	--color-background: #ffffff;
+	--color-foreground: #111827;
+	--color-primary: #1d4ed8;
+	--color-primary-foreground: #ffffff;
+}

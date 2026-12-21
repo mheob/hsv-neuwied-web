@@ -1,0 +1,5 @@
+{
+	"extends": "@mheob/tsconfig/react",
+	"compilerOptions": { "allowImportingTsExtensions": true },
+	"include": ["src"]
+}

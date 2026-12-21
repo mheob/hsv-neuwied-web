@@ -1,0 +1,2 @@
+# Formats and lints the staged files.
+pnpm exec vp staged

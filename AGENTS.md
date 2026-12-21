@@ -1,0 +1,36 @@
+# AGENTS.md
+
+Guidance for coding agents in this repository. It is the website of the Heimatsportverein Neuwied 2014 e.V., a German sports club: an Astro site in a pnpm and Turborepo monorepo (`apps/web`, `packages/ui`). Sanity (CMS) and a TanStack Start dashboard follow later.
+
+## Commands
+
+Run these from the repository root; they fan out to the workspaces through Turbo.
+
+```bash
+pnpm run dev
+pnpm run build
+pnpm run lint          # lint:fix autofixes
+pnpm run format        # oxfmt via Vite+ (format:check only verifies)
+pnpm run typecheck     # astro check and tsc
+pnpm run test
+pnpm run cve           # cve-lite audit
+pnpm run changeset     # changelog entry
+```
+
+## Golden rules
+
+### Monorepo
+
+- Every external dependency resolves through the default catalog in `pnpm-workspace.yaml`; manifests reference it with `catalog:`. `catalogMode: strict` makes `pnpm add` / `vp add` write new dependencies there. Only workspace packages stay on `workspace:*`. The two Vite+ entries (`vite`, `vite-plus`) are re-pinned by `vp migrate`, not by hand.
+- A dependency between workspace packages has to be declared in the dependent package's `package.json`, otherwise Turbo does not see it.
+- A new environment variable goes into the root `turbo.json` too (`globalEnv` or the matching task), otherwise Turbo hides it from the build.
+- TypeScript stays on 6 until the Astro language tools (`astro check`) support 7.
+- Git hooks live in `.vite-hooks` and are installed by `vp config` (the `prepare` script).
+
+### Code
+
+- The site is German only for the MVP, but every visible text and content field must be ready for a second language.
+- No trackers, no cookies, no embeds: the site needs no cookie banner.
+- Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
+- Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
+- Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.

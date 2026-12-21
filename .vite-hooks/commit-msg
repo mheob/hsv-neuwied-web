@@ -1,0 +1,2 @@
+# Checks the commit message against Conventional Commits.
+pnpm exec commitlint --edit "$1"
