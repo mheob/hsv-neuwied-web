@@ -197,12 +197,19 @@ describe(ThemeSwitch, () => {
 		}),
 	);
 
+	it('opens the menu with a named button', () => {
+		const target = /popoverTarget="(?<target>[^"]+)"/u.exec(markup)?.groups?.target;
+
+		expect(markup).toContain('aria-label="Farbschema"');
+		expect(markup).toContain(`id="${target}" popover="auto"`);
+	});
+
 	it('is a named group of three radio buttons', () => {
 		expect(markup).toContain('>Farbschema</legend>');
 		expect(markup.match(/type="radio"/gu)).toHaveLength(3);
 
 		for (const label of ['Hell', 'Dunkel', 'System']) {
-			expect(markup).toContain(`>${label}</span>`);
+			expect(markup).toContain(`</svg>${label}</label>`);
 		}
 	});
 

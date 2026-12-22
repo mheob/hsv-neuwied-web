@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-import logo from '../assets/logo-compact.svg?url';
+import logo from '../assets/logo-white-border.svg?url';
 import { joinClassNames } from '../lib/class-names.ts';
 import { ButtonLink } from './button.tsx';
 
@@ -51,6 +51,11 @@ interface LanguageListProps {
 }
 
 function LanguageList({ label, languages }: LanguageListProps) {
+	// With a single language there is nothing to choose.
+	if (languages.length < 2) {
+		return null;
+	}
+
 	return (
 		<ul aria-label={label} className="text-night-muted flex font-medium">
 			{languages.map(({ code, href, name }) => (
@@ -106,13 +111,23 @@ export function SiteHeader({
 	const menuId = useId();
 
 	return (
-		<header className="night-area group/header relative">
+		<header className="night-area group/header relative z-10">
 			{/* The menu hangs below the bar, so both use the same fixed height. */}
 			<div className="page-container flex h-24 items-center gap-4 xl:gap-6">
-				<a className="grid shrink-0 grid-cols-[auto_auto] gap-x-3" href={homeHref}>
-					<img alt="" className="row-span-2 h-16 w-auto" height="1118" src={logo} width="923" />
+				{/* The crest is taller than the bar on purpose and hangs over the content below it. */}
+				<a
+					className="grid h-24 shrink-0 grid-cols-[auto_auto] grid-rows-2 gap-x-3 self-start"
+					href={homeHref}
+				>
+					<img
+						alt=""
+						className="row-span-2 mt-1 h-26 w-auto max-xl:group-has-[:popover-open]/header:h-22 xl:h-34"
+						height="1118"
+						src={logo}
+						width="923"
+					/>
 					<span className="eyebrow-small text-night-muted self-end">{wordMark.prefix}</span>
-					<span className="font-display text-heading-m self-start leading-none font-bold">
+					<span className="font-display text-lead sm:text-heading-m self-start leading-none font-bold">
 						{wordMark.name}
 					</span>
 				</a>
@@ -200,7 +215,7 @@ export function SiteHeader({
 							<ButtonLink href={action.href}>{action.label}</ButtonLink>
 						</div>
 					)}
-					<div className="flex items-center justify-between gap-4">
+					<div className="flex items-center justify-between gap-4 empty:hidden">
 						<LanguageList label={labels.language} languages={languages} />
 						{menuThemeControl}
 					</div>
