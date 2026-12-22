@@ -1,0 +1,51 @@
+---
+/* The overview (without a slug) and one page per message. As long as „Aktuelles“ is not published in
+   Sanity the overview does not exist, just like the links to it; messages have their address anyway. */
+import type { GetStaticPaths } from 'astro';
+
+import { NewsArticle } from '../../components/news-article.tsx';
+import { NewsOverview } from '../../components/news-overview.tsx';
+import { getLocaleFromPathname } from '../../i18n/utils.ts';
+import PageLayout from '../../layouts/page-layout.astro';
+import { type Article, type NewsPage, newsPlace } from '../../news.ts';
+import { client } from '../../sanity/client.ts';
+import { localize } from '../../sanity/localize.ts';
+import { newsQuery } from '../../sanity/queries.ts';
+import { requireContent } from '../../sanity/require-content.ts';
+
+interface Props {
+	article?: Article;
+	articles: Article[];
+	page: NewsPage | null;
+}
+
+export const getStaticPaths = (async () => {
+	const { articles, page } = await client.fetch(newsQuery);
+	const messages = articles.flatMap((article) =>
+		article.slug === null
+			? []
+			: [{ params: { slug: article.slug }, props: { article, articles, page } }],
+	);
+
+	return page === null
+		? messages
+		: [{ params: { slug: undefined }, props: { articles, page } }, ...messages];
+}) satisfies GetStaticPaths;
+
+const { article, articles, page } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const overviewTitle = localize(page?.title, locale);
+const place = `„Aktuelles“ → „${localize(article?.title, locale) ?? article?.slug}“`;
+const title =
+	article === undefined
+		? requireContent(overviewTitle, `${newsPlace} → „Titel“`)
+		: requireContent(localize(article.title, locale), `${place} → „Überschrift“`);
+---
+
+<PageLayout description={localize((article ?? page)?.teaser, locale)} title={title}>
+	{article === undefined ? (
+		page !== null && <NewsOverview articles={articles} locale={locale} page={page} />
+	) : (
+		<NewsArticle article={article} locale={locale} overviewTitle={overviewTitle} place={place} />
+	)}
+</PageLayout>
