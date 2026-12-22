@@ -10,6 +10,7 @@
 		"lint": "vp lint",
 		"lint:fix": "vp lint --fix",
 		"lint:github": "vp lint --format=github",
+		"mail:test": "node scripts/send-test-mail.ts",
 		"preview": "astro preview",
 		"preview:worker": "pnpm run build && wrangler dev",
 		"test": "vp test run --passWithNoTests",

@@ -1,15 +1,24 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	// The club's Worker. The static build in `dist` is served as Workers static assets, there is no
-	// server code. Production runs on the `workers.dev` subdomain of the club's account until the
+	// The club's Worker. The static build in `dist` is served as Workers static assets, only
+	// `/api/*` runs server code. Production runs on the `workers.dev` subdomain of the club's account until the
 	// launch moves the domain; every branch gets a preview URL.
 	"name": "hsv-neuwied-web",
+	"main": "./src/server/worker.ts",
 	"compatibility_date": "2026-12-21",
 	"assets": {
+		"binding": "ASSETS",
 		"directory": "./dist",
 		// The site uses no trailing slashes (`trailingSlash: 'never'` in `astro.config.ts`).
 		"html_handling": "drop-trailing-slash",
 		"not_found_handling": "404-page",
+		"run_worker_first": ["/api/*"],
+	},
+	// Mail through the club's Microsoft 365. `M365_CLIENT_ID` and `M365_CLIENT_SECRET` are secrets of
+	// the Worker, see `README.md`.
+	"vars": {
+		"M365_SENDER": "website@hsv-neuwied.de",
+		"M365_TENANT": "hsv-neuwied.de",
 	},
 	"observability": { "enabled": true },
 	"preview_urls": true,

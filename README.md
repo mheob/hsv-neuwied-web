@@ -45,7 +45,7 @@ Changes that belong in the changelog get a changeset (`pnpm run changeset`). All
 
 ## Hosting
 
-The site is a static build served by Cloudflare Workers (static assets, see `apps/web/wrangler.jsonc`). Production stays on `https://hsv-neuwied-web.alex-boehm.workers.dev` until the launch moves the domain.
+The site is a static build served by Cloudflare Workers (static assets, see `apps/web/wrangler.jsonc`). Only `/api/*` runs server code, which sends mails through the club's Microsoft 365 (see [`apps/web/README.md`](apps/web/README.md)). Production stays on `https://hsv-neuwied-web.alex-boehm.workers.dev` until the launch moves the domain.
 
 ```bash
 pnpm --filter @hsv-web/web run preview:worker   # build and run locally in the Workers runtime
