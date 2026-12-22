@@ -1,40 +1,12 @@
 ---
-import { Button, ThemeSwitch } from '@hsv-web/ui';
+import { Hero } from '@hsv-web/ui';
 
-import ThemeHead from '../components/theme-head.astro';
 import { getLocaleFromPathname, useTranslations } from '../i18n/utils.ts';
+import PageLayout from '../layouts/page-layout.astro';
 
-import '../styles.css';
-
-const locale = getLocaleFromPathname(Astro.url.pathname);
-const t = useTranslations(locale);
+const t = useTranslations(getLocaleFromPathname(Astro.url.pathname));
 ---
 
-<!doctype html>
-<html lang={locale}>
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{t('meta.siteName')}</title>
-		<ThemeHead />
-	</head>
-	<body>
-		{/* Stands in for the header of the base components. */}
-		<header class="bg-night flex justify-end px-8 py-4">
-			<ThemeSwitch
-				client:load
-				labels={{
-					dark: t('theme.dark'),
-					legend: t('theme.legend'),
-					light: t('theme.light'),
-					system: t('theme.system'),
-				}}
-			/>
-		</header>
-		<main class="max-w-page mx-auto p-8">
-			<h1 class="headline-section text-heading">{t('home.title')}</h1>
-			<p class="text-lead text-foreground-soft mt-4">{t('home.intro')}</p>
-			<Button client:load>{t('home.cta')}</Button>
-		</main>
-	</body>
-</html>
+<PageLayout>
+	<Hero eyebrow={t('home.eyebrow')} lead={t('home.intro')} title={t('home.title')} />
+</PageLayout>

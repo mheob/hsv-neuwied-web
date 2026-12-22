@@ -1,5 +1,5 @@
 {
 	"extends": "@mheob/tsconfig/react",
-	"compilerOptions": { "allowImportingTsExtensions": true, "types": ["node"] },
+	"compilerOptions": { "allowImportingTsExtensions": true, "types": ["node", "vite-plus/client"] },
 	"include": ["src"]
 }

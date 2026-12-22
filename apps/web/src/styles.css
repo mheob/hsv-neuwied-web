@@ -3,3 +3,12 @@
 
 /* Tailwind skips linked workspace packages, so name the shared components explicitly. */
 @source "../../../packages/ui/src";
+
+/* Astro wraps the slots of a component in these elements. They must not become boxes of their own,
+   otherwise an image in a slot does not fill its frame. */
+@layer base {
+	astro-slot,
+	astro-static-slot {
+		display: contents;
+	}
+}

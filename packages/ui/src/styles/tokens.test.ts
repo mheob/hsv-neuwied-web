@@ -19,7 +19,7 @@ const PAIRS: [foreground: string, backgrounds: string[], minimum: number][] = [
 	['foreground', [...SURFACES, 'surface-photo', 'field', 'selected'], TEXT],
 	['foreground-soft', SURFACES, TEXT],
 	['foreground-muted', [...SURFACES, 'field', 'selected'], TEXT],
-	['heading', [...SURFACES, 'surface-photo'], TEXT],
+	['heading', [...SURFACES, 'surface-photo', 'selected'], TEXT],
 	['eyebrow', SURFACES, TEXT],
 	['link', SURFACES, TEXT],
 	['link-hover', SURFACES, TEXT],
