@@ -11,7 +11,7 @@ export type ButtonProps = ComponentProps<'button'>;
 export function Button(props: ButtonProps) {
 	return (
 		<button
-			className="bg-primary text-primary-foreground mt-6 rounded-md px-4 py-2 font-medium"
+			className="button-label bg-primary text-primary-foreground hover:bg-primary-hover mt-6 cursor-pointer px-6 py-4"
 			type="button"
 			{...props}
 		/>

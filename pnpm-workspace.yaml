@@ -64,5 +64,7 @@ catalog:
   wrangler: 4.176.0
 
   # Styling
+  "@fontsource/barlow": ^5.3.1
+  "@fontsource/barlow-condensed": ^5.3.1
   "@tailwindcss/vite": ^4.3.5
   tailwindcss: ^4.3.5

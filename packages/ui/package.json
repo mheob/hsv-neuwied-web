@@ -15,11 +15,14 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@fontsource/barlow": "catalog:",
+		"@fontsource/barlow-condensed": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:"
 	},
 	"devDependencies": {
 		"@mheob/tsconfig": "catalog:",
+		"@types/node": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
 		"typescript": "catalog:",

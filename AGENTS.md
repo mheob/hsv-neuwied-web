@@ -32,6 +32,7 @@ pnpm run changeset     # changelog entry
 - The site is German only for the MVP, but every visible text and content field must be ready for a second language. Visible texts live in `apps/web/src/i18n/de.ts` (source of truth, typed keys); other locales are partial and fall back to German. Pages read the locale with `getLocaleFromPathname` and call `useTranslations(locale)`; never hard-code a visible text in a page. German has no URL prefix, English will live under `/en/`.
 - No trackers, no cookies, no embeds: the site needs no cookie banner.
 - Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
+- `packages/ui/src/styles/tokens.css` holds the design tokens of corporate design 2027. The Tailwind default colors, radii and shadows are off. Use the semantic colors (`bg-surface`, `text-heading`, …), they carry a light and a dark value; the palette (`blue-500`) and the `night` colors look the same in both themes. The theme follows the system unless `data-theme` on the root element forces one. A new foreground color goes into the contrast pairs in `tokens.test.ts`.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
 - Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.
 

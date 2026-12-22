@@ -195,6 +195,12 @@ catalogs:
     '@commitlint/cli':
       specifier: ^21.3.0
       version: 21.3.0
+    '@fontsource/barlow':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@fontsource/barlow-condensed':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@mheob/commitlint-config':
       specifier: ^3.0.0
       version: 3.0.0
@@ -348,6 +354,12 @@ importers:
 
   packages/ui:
     dependencies:
+      '@fontsource/barlow':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/barlow-condensed':
+        specifier: 'catalog:'
+        version: 5.3.1
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -358,6 +370,9 @@ importers:
       '@mheob/tsconfig':
         specifier: 'catalog:'
         version: 3.0.2
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -1017,6 +1032,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/barlow-condensed@5.3.1':
+    resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
+
+  '@fontsource/barlow@5.3.1':
+    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4610,6 +4631,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/barlow-condensed@5.3.1': {}
+
+  '@fontsource/barlow@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 
