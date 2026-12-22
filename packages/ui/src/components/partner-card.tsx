@@ -36,7 +36,7 @@ export function PartnerCard({
 	isMain = false,
 	logo,
 	name,
-}: PartnerCardProps) {
+}: Readonly<PartnerCardProps>) {
 	return (
 		<article className="bg-surface border-line relative flex flex-col border">
 			<div
