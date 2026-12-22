@@ -22,25 +22,6 @@ export function defineTitleField(title: string): TitleField {
 	});
 }
 
-/**
- * Defines a short text of a page, such as a heading. It starts with a proposal, so the page can go
- * online without filling in all of them.
- *
- * @param name - The name of the field.
- * @param title - The label for the editor.
- * @param proposal - The German text of a new document.
- * @returns The field.
- */
-export function defineLabelField(name: string, title: string, proposal: string): FieldDefinition {
-	return defineField({
-		initialValue: { de: proposal },
-		name,
-		title,
-		type: 'localeString',
-		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
-	});
-}
-
 /** The last part of the address. All languages share it, English pages only get the prefix `/en/`. */
 export const slugField = defineField({
 	description:
@@ -198,4 +179,40 @@ export function defineOpeningFields(
 		{ ...heroField, group },
 		defineField({ description, group, name: 'body', title, type: 'localeRichText' }),
 	];
+}
+
+/** A short text of a page: the name of the field, its label and the German proposal. */
+type Label = [name: string, title: string, proposal: string];
+
+/**
+ * Defines the short texts of a page, such as its headings. Each starts with a proposal, so the page
+ * can go online without filling in all of them.
+ *
+ * @param group - The group of the field in the form.
+ * @param labels - The texts.
+ * @param description - The hint for the editor.
+ * @returns The field `labels`.
+ */
+export function defineLabelsField(
+	group: string,
+	labels: Label[],
+	description: string,
+): FieldDefinition<'object'> {
+	return defineField({
+		description,
+		fields: labels.map(([name, title, proposal]) =>
+			defineField({
+				initialValue: { de: proposal },
+				name,
+				title,
+				type: 'localeString',
+				validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
+			}),
+		),
+		group,
+		name: 'labels',
+		title: 'Beschriftungen',
+		type: 'object',
+		validation: (rule) => rule.required().error('Die Beschriftungen sind erforderlich.'),
+	});
 }

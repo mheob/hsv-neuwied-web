@@ -1,8 +1,8 @@
 import { HeartIcon } from '@sanity/icons/Heart';
-import { defineField, defineType } from 'sanity';
+import { defineType } from 'sanity';
 
 import {
-	defineLabelField,
+	defineLabelsField,
 	defineOpeningFields,
 	downloadsField,
 	questionsField,
@@ -24,22 +24,17 @@ export const clubPage = defineType({
 			description: 'Zum Beispiel Satzung und Ordnungen.',
 			group: 'content',
 		},
-		defineField({
-			description:
-				'Überschriften der Abschnitte. Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
-			fields: [
-				defineLabelField('board', 'Überschrift des Vorstands', 'Vorstand'),
-				defineLabelField('contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'),
-				defineLabelField('vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'),
-				defineLabelField('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
-				defineLabelField('downloads', 'Überschrift der Downloads', 'Downloads'),
+		defineLabelsField(
+			'labels',
+			[
+				['board', 'Überschrift des Vorstands', 'Vorstand'],
+				['contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'],
+				['vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'],
+				['questions', 'Überschrift der Fragen', 'Häufige Fragen'],
+				['downloads', 'Überschrift der Downloads', 'Downloads'],
 			],
-			group: 'labels',
-			name: 'labels',
-			title: 'Beschriftungen',
-			type: 'object',
-			validation: (rule) => rule.required().error('Die Beschriftungen sind erforderlich.'),
-		}),
+			'Überschriften der Abschnitte. Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
+		),
 		reviewField,
 	],
 	groups: [
