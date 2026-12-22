@@ -161,58 +161,52 @@ export const heroField = defineField({
 });
 
 /**
- * Defines the fields a page with a fixed address opens with: name, teaser, hero and an optional text.
+ * Defines a short text of a page, such as a heading. It starts with a proposal, so the page can go
+ * online without filling in all of them.
  *
- * @param group - The group of the fields in the form.
- * @param body - The label and the hint of the text.
- * @param body.description - The hint for the editor.
- * @param body.title - The label for the editor.
- * @returns The fields.
+ * @param name - The name of the field.
+ * @param title - The label for the editor.
+ * @param proposal - The German text of a new document.
+ * @returns The field.
  */
-export function defineOpeningFields(
-	group: string,
-	{ description, title }: { description: string; title: string },
-): FieldDefinition[] {
-	return [
-		{ ...defineTitleField('Titel'), group },
-		{ ...teaserField, group },
-		{ ...heroField, group },
-		defineField({ description, group, name: 'body', title, type: 'localeRichText' }),
-	];
+export function defineLabel(name: string, title: string, proposal: string): FieldDefinition {
+	return defineField({
+		initialValue: { de: proposal },
+		name,
+		title,
+		type: 'localeString',
+		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
+	});
 }
 
-/** A short text of a page: the name of the field, its label and the German proposal. */
-type Label = [name: string, title: string, proposal: string];
-
 /**
- * Defines the short texts of a page, such as its headings. Each starts with a proposal, so the page
- * can go online without filling in all of them.
+ * Defines the headings and other short texts of a page as one object.
  *
- * @param group - The group of the field in the form.
- * @param labels - The texts.
- * @param description - The hint for the editor.
+ * @param options - The settings of the field.
+ * @param options.description - The hint for the editor.
+ * @param options.fields - The texts, made with `defineLabel`.
+ * @param options.group - The tab of the form.
+ * @param options.title - The name of the field for the editor, a plural.
  * @returns The field `labels`.
  */
-export function defineLabelsField(
-	group: string,
-	labels: Label[],
-	description: string,
-): FieldDefinition<'object'> {
+export function defineLabelsField({
+	description,
+	fields,
+	group,
+	title,
+}: {
+	description?: string;
+	fields: FieldDefinition[];
+	group: string;
+	title: string;
+}): FieldDefinition {
 	return defineField({
-		description,
-		fields: labels.map(([name, title, proposal]) =>
-			defineField({
-				initialValue: { de: proposal },
-				name,
-				title,
-				type: 'localeString',
-				validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
-			}),
-		),
+		...(description === undefined ? {} : { description }),
+		fields,
 		group,
 		name: 'labels',
-		title: 'Beschriftungen',
+		title,
 		type: 'object',
-		validation: (rule) => rule.required().error('Die Beschriftungen sind erforderlich.'),
+		validation: (rule) => rule.required().error(`Die ${title} sind erforderlich.`),
 	});
 }

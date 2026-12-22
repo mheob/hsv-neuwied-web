@@ -1,22 +1,32 @@
 import { HeartIcon } from '@sanity/icons/Heart';
-import { defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
 
 import {
+	defineLabel,
 	defineLabelsField,
-	defineOpeningFields,
+	defineTitleField,
 	downloadsField,
+	heroField,
 	questionsField,
 	reviewField,
+	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
 /** The page about the club: who we are, the board, the contact persons and the downloads. */
 export const clubPage = defineType({
 	fields: [
-		...defineOpeningFields('content', {
+		...[defineTitleField('Titel'), teaserField, heroField].map((field) => ({
+			...field,
+			group: 'content',
+		})),
+		defineField({
 			description:
 				'Der Abschnitt „Über uns“, unter dem Einstieg. Überschriften gehören in den Text. Darf leer bleiben.',
+			group: 'content',
+			name: 'body',
 			title: 'Über uns',
+			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'content' },
 		{
@@ -24,22 +34,23 @@ export const clubPage = defineType({
 			description: 'Zum Beispiel Satzung und Ordnungen.',
 			group: 'content',
 		},
-		defineLabelsField(
-			'labels',
-			[
-				['board', 'Überschrift des Vorstands', 'Vorstand'],
-				['contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'],
-				['vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'],
-				['questions', 'Überschrift der Fragen', 'Häufige Fragen'],
-				['downloads', 'Überschrift der Downloads', 'Downloads'],
+		defineLabelsField({
+			description: 'Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
+			fields: [
+				defineLabel('board', 'Überschrift des Vorstands', 'Vorstand'),
+				defineLabel('contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'),
+				defineLabel('vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'),
+				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
+				defineLabel('downloads', 'Überschrift der Downloads', 'Downloads'),
 			],
-			'Überschriften der Abschnitte. Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
-		),
+			group: 'headings',
+			title: 'Überschriften',
+		}),
 		reviewField,
 	],
 	groups: [
 		{ default: true, name: 'content', title: 'Inhalt' },
-		{ name: 'labels', title: 'Beschriftungen' },
+		{ name: 'headings', title: 'Überschriften' },
 	],
 	icon: HeartIcon,
 	name: 'clubPage',

@@ -96,6 +96,6 @@ describe(ClubPage, () => {
 	});
 
 	it('names the missing heading', () => {
-		expect(() => render({ ...page, labels: null }, [])).toThrow('Beschriftungen');
+		expect(() => render({ ...page, labels: null }, [])).toThrow('Überschriften');
 	});
 });

@@ -161,6 +161,23 @@ export const newsQuery = defineQuery(`{
 	}
 }`);
 
+/** „Mitglied werden“; empty as long as it is not published. */
+export const membershipPageQuery = defineQuery(`
+	*[_type == "membershipPage" && _id == "membershipPage"][0]{
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		fees[]{ _key, amount, label },
+		feesNote,
+		handIn${localeRichText},
+		hero{ ${heroFields} },
+		labels,
+		questions[]{ _key, answer${localeRichText}, question },
+		steps,
+		teaser,
+		title,
+		trial${localeRichText}
+	}
+`);
+
 /** The page about the club and every role with the persons who hold it. */
 export const clubQuery = defineQuery(`{
 	"page": *[_type == "clubPage" && _id == "clubPage"][0]{

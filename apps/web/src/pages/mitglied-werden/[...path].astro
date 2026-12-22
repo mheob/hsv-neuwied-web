@@ -1,0 +1,36 @@
+---
+/* „Mitglied werden“. As long as the page is not published in Sanity it does not exist, just like the
+   links to it. */
+import type { GetStaticPaths } from 'astro';
+
+import { MembershipPage } from '../../components/membership-page.tsx';
+import { PageHero } from '../../components/page-hero.tsx';
+import { getLocaleFromPathname } from '../../i18n/utils.ts';
+import PageLayout from '../../layouts/page-layout.astro';
+import { client } from '../../sanity/client.ts';
+import { localize } from '../../sanity/localize.ts';
+import { membershipPageQuery } from '../../sanity/queries.ts';
+import { requireContent } from '../../sanity/require-content.ts';
+import type { MembershipPageQueryResult } from '../../sanity/types.generated.ts';
+
+interface Props {
+	page: NonNullable<MembershipPageQueryResult>;
+}
+
+export const getStaticPaths = (async () => {
+	const page = await client.fetch(membershipPageQuery);
+	return page === null ? [] : [{ params: { path: undefined }, props: { page } }];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = '„Startseite und Hauptseiten“ → „Mitglied werden“';
+---
+
+<PageLayout
+	description={localize(page.teaser, locale)}
+	title={requireContent(localize(page.title, locale), `${place} → „Titel“`)}
+>
+	<PageHero content={page.hero} locale={locale} place={place} />
+	<MembershipPage locale={locale} page={page} />
+</PageLayout>

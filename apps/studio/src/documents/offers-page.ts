@@ -2,19 +2,28 @@ import { UsersIcon } from '@sanity/icons/Users';
 import { defineField, defineType } from 'sanity';
 
 import {
+	defineLabel,
 	defineLabelsField,
-	defineOpeningFields,
+	defineTitleField,
+	heroField,
 	questionsField,
 	reviewField,
+	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
 /** The overview of all offers and the texts that the profiles of the teams and groups share. */
 export const offersPage = defineType({
 	fields: [
-		...defineOpeningFields('overview', {
+		{ ...defineTitleField('Titel'), group: 'overview' },
+		{ ...teaserField, group: 'overview' },
+		{ ...heroField, group: 'overview' },
+		defineField({
 			description: 'Steht unter dem Einstieg. Darf leer bleiben.',
+			group: 'overview',
+			name: 'body',
 			title: 'Text',
+			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'overview' },
 		defineField({
@@ -25,27 +34,28 @@ export const offersPage = defineType({
 			title: 'Zweiter Button der Steckbriefe',
 			type: 'siteLink',
 		}),
-		defineLabelsField(
-			'profiles',
-			[
-				['profileLink', 'Hinweis auf den Karten der Übersicht', 'Zum Steckbrief'],
-				['allOffers', 'Link zurück zur Übersicht', 'Alle Angebote'],
-				['season', 'Wort vor der Saison', 'Saison'],
-				['contactButton', 'Button zum Kontakt', 'Kontakt aufnehmen'],
-				['facts', 'Überschrift der Eckdaten', 'Auf einen Blick'],
-				['birthYears', 'Eckdaten: Jahrgänge', 'Jahrgänge'],
-				['age', 'Eckdaten: Alter', 'Alter'],
-				['training', 'Eckdaten: Training', 'Training'],
-				['venue', 'Eckdaten: Ort', 'Ort'],
-				['map', 'Link zur Karte', 'In der Karte öffnen'],
-				['fixtures', 'Eckdaten: Spielbetrieb', 'Spielbetrieb'],
-				['fixturesLink', 'Link zum Spielplan', 'Spielplan auf fussball.de'],
-				['partnerClubs', 'Eckdaten: Spielgemeinschaft', 'Spielgemeinschaft mit'],
-				['contacts', 'Überschrift der Ansprechpersonen', 'Deine Ansprechpersonen'],
-				['questions', 'Überschrift der Fragen auf der Übersicht', 'Häufige Fragen'],
+		defineLabelsField({
+			description: 'Diese Texte sind in allen Steckbriefen und auf der Übersicht gleich.',
+			fields: [
+				defineLabel('profileLink', 'Hinweis auf den Karten der Übersicht', 'Zum Steckbrief'),
+				defineLabel('allOffers', 'Link zurück zur Übersicht', 'Alle Angebote'),
+				defineLabel('season', 'Wort vor der Saison', 'Saison'),
+				defineLabel('contactButton', 'Button zum Kontakt', 'Kontakt aufnehmen'),
+				defineLabel('facts', 'Überschrift der Eckdaten', 'Auf einen Blick'),
+				defineLabel('birthYears', 'Eckdaten: Jahrgänge', 'Jahrgänge'),
+				defineLabel('age', 'Eckdaten: Alter', 'Alter'),
+				defineLabel('training', 'Eckdaten: Training', 'Training'),
+				defineLabel('venue', 'Eckdaten: Ort', 'Ort'),
+				defineLabel('map', 'Link zur Karte', 'In der Karte öffnen'),
+				defineLabel('fixtures', 'Eckdaten: Spielbetrieb', 'Spielbetrieb'),
+				defineLabel('fixturesLink', 'Link zum Spielplan', 'Spielplan auf fussball.de'),
+				defineLabel('partnerClubs', 'Eckdaten: Spielgemeinschaft', 'Spielgemeinschaft mit'),
+				defineLabel('contacts', 'Überschrift der Ansprechpersonen', 'Deine Ansprechpersonen'),
+				defineLabel('questions', 'Überschrift der Fragen auf der Übersicht', 'Häufige Fragen'),
 			],
-			'Diese Texte sind in allen Steckbriefen und auf der Übersicht gleich.',
-		),
+			group: 'profiles',
+			title: 'Beschriftungen',
+		}),
 		reviewField,
 	],
 	groups: [

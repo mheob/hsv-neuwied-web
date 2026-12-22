@@ -90,7 +90,7 @@ export interface ClubPageProps {
  */
 export function ClubPage({ locale, page, roles }: Readonly<ClubPageProps>) {
 	const { body, downloads, hero, labels, questions } = page;
-	const place = `${clubPlace} → „Beschriftungen“`;
+	const place = `${clubPlace} → „Überschriften“`;
 	const texts = requireContent(labels, place);
 	const get = (name: keyof NonNullable<ClubPageContent['labels']>): string =>
 		requireContent(localize(texts[name], locale), `${place} (${name})`);
