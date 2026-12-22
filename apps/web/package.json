@@ -21,7 +21,6 @@
 		"@astrojs/react": "catalog:",
 		"@hsv-web/shared": "workspace:*",
 		"@hsv-web/ui": "workspace:*",
-		"@portabletext/react": "catalog:",
 		"@sanity/client": "catalog:",
 		"@sanity/image-url": "catalog:",
 		"@tailwindcss/vite": "catalog:",

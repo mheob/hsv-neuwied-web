@@ -1,6 +1,6 @@
-import { type ButtonVariant, getButtonClasses } from '@hsv-web/ui/button-classes';
 import type { ComponentProps } from 'react';
 
+import { type ButtonVariant, getButtonClasses } from '../button-classes.ts';
 import { joinClassNames } from './class-names.ts';
 
 export type ButtonProps = ComponentProps<'button'> & {

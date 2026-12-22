@@ -2,18 +2,10 @@
 /* The card of a team or group. The whole card is the link. The slot `photo` takes an image; without
    one the area stays light blue. */
 import CardTitle from './card-title.astro';
-import type { HeadingLevel } from './types.ts';
+import type { HeadingLevel, OfferCardContent } from './types.ts';
 
-interface Props {
-	/** The department, e.g. „Fußball · Jugend“. */
-	category: string;
-	/** Who the offer is for. */
-	description: string;
+interface Props extends OfferCardContent {
 	headingLevel?: HeadingLevel;
-	href: string;
-	/** The hint at the bottom, e.g. „Zum Steckbrief“. */
-	linkLabel: string;
-	title: string;
 }
 
 const { category, description, headingLevel = 3, href, linkLabel, title } = Astro.props;

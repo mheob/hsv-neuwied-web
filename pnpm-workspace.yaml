@@ -86,4 +86,3 @@ catalog:
   "@fontsource/barlow-condensed": ^5.3.1
   "@tailwindcss/vite": ^4.3.5
   tailwindcss: ^4.3.5
-  "@portabletext/react": ^8.0.2
