@@ -16,6 +16,19 @@ The project is on the plan Growth (Non-Profit), which has fixed roles. A project
 
 Contributors are optional. They can edit drafts of every department: a limit to the own department needs custom roles, which only the Enterprise plan has.
 
+## What is maintained where
+
+| Content | Place in the Studio |
+| --- | --- |
+| Main menu and the button „Probetraining“ | „Kopf- und Fußzeile“ → „Kopfzeile“ |
+| Footer: claim, link groups with contact and social media, last line | „Kopf- und Fußzeile“ → „Fußzeile“ |
+| Hero, buttons and texts of the home page | „Startseite und Hauptseiten“ → „Startseite“ |
+| Offers, news, club, partners, contact: hero, text, questions | „Startseite und Hauptseiten“ |
+| Steps, trial training, fees, forms | „Startseite und Hauptseiten“ → „Mitglied werden“ |
+| Imprint, privacy and all other text pages | „Weitere Seiten“ |
+
+The documents in the first five rows exist exactly once. They cannot be deleted or copied. Names for screen readers, labels and messages of forms and the theme switch are part of the code.
+
 ## Four-eyes step
 
 Two kinds of content need a second person before they are published:
