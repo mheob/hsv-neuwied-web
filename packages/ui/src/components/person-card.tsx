@@ -32,7 +32,7 @@ function getInitials(name: string): string {
 export function PersonCard({ email, name, photo, role }: PersonCardProps) {
 	return (
 		<div className="bg-surface-raised flex items-center gap-5 p-5">
-			<div className="bg-surface-photo text-heading font-display text-heading-m rounded-round flex size-22 shrink-0 items-center justify-center overflow-hidden font-bold [&_img]:size-full [&_img]:object-cover">
+			<div className="bg-surface-photo border-line text-heading font-display text-heading-m rounded-round flex size-22 shrink-0 items-center justify-center overflow-hidden border-2 font-bold [&_img]:size-full [&_img]:object-cover">
 				{photo ?? <span aria-hidden="true">{getInitials(name)}</span>}
 			</div>
 			<div className="min-w-0">
