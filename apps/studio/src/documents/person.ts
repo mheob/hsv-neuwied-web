@@ -1,7 +1,8 @@
 import { UserIcon } from '@sanity/icons/User';
 import { defineField, defineType } from 'sanity';
 
-import { defineEmailField } from '../lib/fields.ts';
+import { defineEmailField, reviewField } from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
 
 export const person = defineType({
 	fields: [
@@ -18,6 +19,7 @@ export const person = defineType({
 			type: 'photo',
 		}),
 		defineEmailField('Die Vereinsadresse der Person, keine private Adresse.'),
+		reviewField,
 	],
 	icon: UserIcon,
 	name: 'person',
@@ -25,4 +27,5 @@ export const person = defineType({
 	preview: { select: { media: 'photo', subtitle: 'email', title: 'name' } },
 	title: 'Person',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });

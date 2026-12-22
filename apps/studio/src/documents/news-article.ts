@@ -1,7 +1,14 @@
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-import { defineTitleField, slugField, teaserField } from '../lib/fields.ts';
+import {
+	boardTopicField,
+	defineTitleField,
+	reviewField,
+	slugField,
+	teaserField,
+} from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
 
 export const newsArticle = defineType({
@@ -34,6 +41,8 @@ export const newsArticle = defineType({
 			type: 'array',
 			validation: (rule) => rule.unique(),
 		}),
+		boardTopicField,
+		reviewField,
 	],
 	icon: DocumentTextIcon,
 	name: 'newsArticle',
@@ -47,4 +56,5 @@ export const newsArticle = defineType({
 	preview: { select: { media: 'photo', subtitle: 'publishedAt', title: 'title.de' } },
 	title: 'Meldung',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });

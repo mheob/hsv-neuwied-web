@@ -1,7 +1,14 @@
 import { DocumentIcon } from '@sanity/icons/Document';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-import { defineTitleField, slugField, teaserField } from '../lib/fields.ts';
+import {
+	boardTopicField,
+	defineTitleField,
+	reviewField,
+	slugField,
+	teaserField,
+} from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
 
 /** A page that mostly consists of text, e.g. „Über uns“, „Ehrenamt“ or „Impressum“. */
@@ -30,10 +37,13 @@ export const page = defineType({
 			type: 'array',
 			validation: (rule) => rule.unique(),
 		}),
+		boardTopicField,
+		reviewField,
 	],
 	icon: DocumentIcon,
 	name: 'page',
 	preview: { select: { media: 'photo', subtitle: 'slug.current', title: 'title.de' } },
 	title: 'Seite',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });
