@@ -20,13 +20,14 @@ export interface ResolvedLink {
 }
 
 const offersPath = '/angebote';
+const newsPath = '/aktuelles';
 
 const sitePagePaths = new Map<string, string>(sitePages.map(({ id, path }) => [id, path]));
 
 /** Where the documents with an address of their own live. */
 const parentPaths = new Map<string, string>([
 	['group', offersPath],
-	['newsArticle', '/aktuelles'],
+	['newsArticle', newsPath],
 	['page', ''],
 ]);
 
@@ -58,6 +59,17 @@ export function getPagePath(page: PageContent): string | undefined {
  */
 export function getOfferPath(slug: string | undefined, locale: Locale): string {
 	return getLocalizedPath(slug === undefined ? offersPath : `${offersPath}/${slug}`, locale);
+}
+
+/**
+ * Builds the address of a message or of the overview above it.
+ *
+ * @param slug - The slug of the message; none for the overview.
+ * @param locale - The locale of the current page.
+ * @returns The path.
+ */
+export function getNewsPath(slug: string | undefined, locale: Locale): string {
+	return getLocalizedPath(slug === undefined ? newsPath : `${newsPath}/${slug}`, locale);
 }
 
 function getHref({ anchor, kind, page, url }: LinkContent, locale: Locale): string | undefined {

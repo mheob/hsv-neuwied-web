@@ -18,6 +18,12 @@ export const de = {
 	meta: {
 		siteName: 'Heimatsportverein Neuwied 2014',
 	},
+	news: {
+		all: 'Alle Meldungen',
+		breadcrumbs: 'Brotkrumen',
+		empty: 'Zurzeit gibt es keine Meldungen.',
+		listHeading: 'Meldungen',
+	},
 	offers: {
 		ageAtLeast: 'ab {min} Jahren',
 		ageAtMost: 'bis {max} Jahre',

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { CardTitle, type HeadingLevel } from './card-title.tsx';
 
 export interface NewsCardProps {
-	category: string;
+	/** The topic, e.g. a team. Leave it out for messages about the whole club. */
+	category?: string | undefined;
 	/** The date as shown, e.g. „1. Januar 2027“. */
 	date: string;
 	/** The date for machines, e.g. `2027-01-01`. */
@@ -47,8 +48,7 @@ export function NewsCard({
 				{photo}
 			</div>
 			<p className="eyebrow-small text-eyebrow mt-1.5">
-				{category}
-				{' · '}
+				{category === undefined ? null : `${category} · `}
 				<time dateTime={dateTime}>{date}</time>
 			</p>
 			<CardTitle href={href} level={headingLevel}>
