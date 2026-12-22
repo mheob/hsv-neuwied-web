@@ -1,0 +1,8 @@
+---
+/* Belongs into the `<head>` of every page, before the stylesheets take effect. */
+import { themeColors, themeInitScript } from '@hsv-web/ui';
+---
+
+<meta name="theme-color" media="(prefers-color-scheme: light)" content={themeColors.light} />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeColors.dark} />
+<script is:inline set:html={themeInitScript} />
