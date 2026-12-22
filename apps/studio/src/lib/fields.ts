@@ -22,6 +22,25 @@ export function defineTitleField(title: string): TitleField {
 	});
 }
 
+/**
+ * Defines a short text of a page, such as a heading. It starts with a proposal, so the page can go
+ * online without filling in all of them.
+ *
+ * @param name - The name of the field.
+ * @param title - The label for the editor.
+ * @param proposal - The German text of a new document.
+ * @returns The field.
+ */
+export function defineLabelField(name: string, title: string, proposal: string): FieldDefinition {
+	return defineField({
+		initialValue: { de: proposal },
+		name,
+		title,
+		type: 'localeString',
+		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
+	});
+}
+
 /** The last part of the address. All languages share it, English pages only get the prefix `/en/`. */
 export const slugField = defineField({
 	description:

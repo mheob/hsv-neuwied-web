@@ -1,8 +1,8 @@
 import { UsersIcon } from '@sanity/icons/Users';
-import type { FieldDefinition } from 'sanity';
 import { defineField, defineType } from 'sanity';
 
 import {
+	defineLabelField,
 	defineTitleField,
 	heroField,
 	questionsField,
@@ -10,26 +10,6 @@ import {
 	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
-import { requireGerman } from '../lib/validation.ts';
-
-/**
- * Defines a short text that every profile shows. It starts with a proposal, so the page can go online
- * without filling in all of them.
- *
- * @param name - The name of the field.
- * @param title - The label for the editor.
- * @param proposal - The German text of a new document.
- * @returns The field.
- */
-function defineLabel(name: string, title: string, proposal: string): FieldDefinition {
-	return defineField({
-		initialValue: { de: proposal },
-		name,
-		title,
-		type: 'localeString',
-		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
-	});
-}
 
 /** The overview of all offers and the texts that the profiles of the teams and groups share. */
 export const offersPage = defineType({
@@ -56,21 +36,21 @@ export const offersPage = defineType({
 		defineField({
 			description: 'Diese Texte sind in allen Steckbriefen und auf der Übersicht gleich.',
 			fields: [
-				defineLabel('profileLink', 'Hinweis auf den Karten der Übersicht', 'Zum Steckbrief'),
-				defineLabel('allOffers', 'Link zurück zur Übersicht', 'Alle Angebote'),
-				defineLabel('season', 'Wort vor der Saison', 'Saison'),
-				defineLabel('contactButton', 'Button zum Kontakt', 'Kontakt aufnehmen'),
-				defineLabel('facts', 'Überschrift der Eckdaten', 'Auf einen Blick'),
-				defineLabel('birthYears', 'Eckdaten: Jahrgänge', 'Jahrgänge'),
-				defineLabel('age', 'Eckdaten: Alter', 'Alter'),
-				defineLabel('training', 'Eckdaten: Training', 'Training'),
-				defineLabel('venue', 'Eckdaten: Ort', 'Ort'),
-				defineLabel('map', 'Link zur Karte', 'In der Karte öffnen'),
-				defineLabel('fixtures', 'Eckdaten: Spielbetrieb', 'Spielbetrieb'),
-				defineLabel('fixturesLink', 'Link zum Spielplan', 'Spielplan auf fussball.de'),
-				defineLabel('partnerClubs', 'Eckdaten: Spielgemeinschaft', 'Spielgemeinschaft mit'),
-				defineLabel('contacts', 'Überschrift der Ansprechpersonen', 'Deine Ansprechpersonen'),
-				defineLabel('questions', 'Überschrift der Fragen auf der Übersicht', 'Häufige Fragen'),
+				defineLabelField('profileLink', 'Hinweis auf den Karten der Übersicht', 'Zum Steckbrief'),
+				defineLabelField('allOffers', 'Link zurück zur Übersicht', 'Alle Angebote'),
+				defineLabelField('season', 'Wort vor der Saison', 'Saison'),
+				defineLabelField('contactButton', 'Button zum Kontakt', 'Kontakt aufnehmen'),
+				defineLabelField('facts', 'Überschrift der Eckdaten', 'Auf einen Blick'),
+				defineLabelField('birthYears', 'Eckdaten: Jahrgänge', 'Jahrgänge'),
+				defineLabelField('age', 'Eckdaten: Alter', 'Alter'),
+				defineLabelField('training', 'Eckdaten: Training', 'Training'),
+				defineLabelField('venue', 'Eckdaten: Ort', 'Ort'),
+				defineLabelField('map', 'Link zur Karte', 'In der Karte öffnen'),
+				defineLabelField('fixtures', 'Eckdaten: Spielbetrieb', 'Spielbetrieb'),
+				defineLabelField('fixturesLink', 'Link zum Spielplan', 'Spielplan auf fussball.de'),
+				defineLabelField('partnerClubs', 'Eckdaten: Spielgemeinschaft', 'Spielgemeinschaft mit'),
+				defineLabelField('contacts', 'Überschrift der Ansprechpersonen', 'Deine Ansprechpersonen'),
+				defineLabelField('questions', 'Überschrift der Fragen auf der Übersicht', 'Häufige Fragen'),
 			],
 			group: 'profiles',
 			name: 'labels',

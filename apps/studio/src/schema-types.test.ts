@@ -27,6 +27,7 @@ describe('schema', () => {
 			'homePage',
 			'offersPage',
 			'sectionPage',
+			'clubPage',
 			'membershipPage',
 			'navigation',
 			'footer',
@@ -43,6 +44,7 @@ describe('schema', () => {
 			'homePage',
 			'offersPage',
 			'sectionPage',
+			'clubPage',
 			'membershipPage',
 		]);
 	});
