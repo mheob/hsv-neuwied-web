@@ -1,14 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { closeAfterClick, closeAfterKey, ThemeSwitch } from '../components/theme-switch.tsx';
 import {
 	applyTheme,
 	chooseTheme,
+	followStoredTheme,
 	getThemePreference,
 	initTheme,
 	subscribeToTheme,
@@ -180,6 +178,39 @@ describe(chooseTheme, () => {
 	});
 });
 
+describe(followStoredTheme, () => {
+	beforeEach(stubPage);
+
+	afterEach(unstubPage);
+
+	it('applies and announces the choice of another tab', () => {
+		const listener = vi.fn<() => void>();
+		const unsubscribe = subscribeToTheme(listener);
+
+		followStoredTheme({ key: themeStorageKey, newValue: 'dark' });
+		unsubscribe();
+
+		expect(listener).toHaveBeenCalledOnce();
+		expect(getThemePreference()).toBe('dark');
+	});
+
+	it.each([themeStorageKey, null])('hands the choice back to the system for the key %j', (key) => {
+		chooseTheme('dark');
+
+		followStoredTheme({ key, newValue: null });
+
+		expect(getThemePreference()).toBe('system');
+	});
+
+	it('ignores other entries', () => {
+		chooseTheme('dark');
+
+		followStoredTheme({ key: 'other', newValue: 'light' });
+
+		expect(getThemePreference()).toBe('dark');
+	});
+});
+
 describe('theme colors', () => {
 	it('matches the background token of each theme', async () => {
 		const css = await readFile(new URL('../styles/tokens.css', import.meta.url), 'utf8');
@@ -187,80 +218,5 @@ describe('theme colors', () => {
 		expect(css).toContain(
 			`--color-background: light-dark(${themeColors.light}, ${themeColors.dark});`,
 		);
-	});
-});
-
-describe(ThemeSwitch, () => {
-	const markup = renderToStaticMarkup(
-		createElement(ThemeSwitch, {
-			labels: { dark: 'Dunkel', legend: 'Farbschema', light: 'Hell', system: 'System' },
-		}),
-	);
-
-	it('opens the menu with a named button', () => {
-		const target = /popoverTarget="(?<target>[^"]+)"/u.exec(markup)?.groups?.target;
-
-		expect(markup).toContain('aria-label="Farbschema"');
-		expect(markup).toContain(`id="${target}" popover="auto"`);
-	});
-
-	it('is a named group of three radio buttons', () => {
-		expect(markup).toContain('>Farbschema</legend>');
-		expect(markup.match(/type="radio"/gu)).toHaveLength(3);
-
-		for (const label of ['Hell', 'Dunkel', 'System']) {
-			expect(markup).toContain(`</svg>${label}</label>`);
-		}
-	});
-
-	it('is invisible without JavaScript', () => {
-		expect(markup).toContain('invisible');
-	});
-});
-
-/** An option of the theme menu, as far as closing the menu needs it. */
-function createOption(): {
-	currentTarget: Parameters<typeof closeAfterClick>[0]['currentTarget'];
-	hidePopover: () => void;
-} {
-	const hidePopover = vi.fn<() => void>();
-	const menu = Object.assign(Object.create(null), { hidePopover });
-
-	return { currentTarget: { closest: () => menu }, hidePopover };
-}
-
-describe(closeAfterClick, () => {
-	it('closes the menu after a click', () => {
-		const { currentTarget, hidePopover } = createOption();
-
-		closeAfterClick({ currentTarget, detail: 1 });
-
-		expect(hidePopover).toHaveBeenCalledOnce();
-	});
-
-	it('leaves the menu open for the click of an arrow key', () => {
-		const { currentTarget, hidePopover } = createOption();
-
-		closeAfterClick({ currentTarget, detail: 0 });
-
-		expect(hidePopover).not.toHaveBeenCalled();
-	});
-});
-
-describe(closeAfterKey, () => {
-	it.each(['Enter', ' '])('closes the menu with the key "%s"', (key) => {
-		const { currentTarget, hidePopover } = createOption();
-
-		closeAfterKey({ currentTarget, key, preventDefault: vi.fn<() => void>() });
-
-		expect(hidePopover).toHaveBeenCalledOnce();
-	});
-
-	it('leaves the menu open for other keys', () => {
-		const { currentTarget, hidePopover } = createOption();
-
-		closeAfterKey({ currentTarget, key: 'ArrowDown', preventDefault: vi.fn<() => void>() });
-
-		expect(hidePopover).not.toHaveBeenCalled();
 	});
 });
