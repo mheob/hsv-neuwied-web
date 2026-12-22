@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { ageClasses, getBirthYears, getSeason } from './age-classes.ts';
+import { ageClasses, getAges, getBirthYears, getSeason } from './age-classes.ts';
 
 describe(getSeason, () => {
 	it('starts a new season on 1 July, German time', () => {
@@ -40,5 +40,19 @@ describe(getBirthYears, () => {
 
 	it('moves every class up by one year with the next season', () => {
 		expect(getBirthYears('E', 2027)).toStrictEqual({ oldest: 2017, youngest: 2018 });
+	});
+});
+
+describe(getAges, () => {
+	it.each([
+		['F', 6, 9],
+		['E', 8, 11],
+		['A', 16, 19],
+	] as const)('covers every age of the %s youth during a season', (ageClass, min, max) => {
+		expect(getAges(ageClass)).toStrictEqual({ max, min });
+	});
+
+	it('leaves the G youth open towards younger children', () => {
+		expect(getAges('G')).toStrictEqual({ max: 7, min: null });
 	});
 });

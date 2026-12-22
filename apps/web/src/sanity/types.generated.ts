@@ -450,6 +450,14 @@ export type HomePage = {
   offers?: {
     title?: LocaleString;
     lead?: LocaleText;
+    ages?: Array<{
+      label?: LocaleString;
+      minAge?: number;
+      maxAge?: number;
+      isPreselected?: boolean;
+      _type: "age";
+      _key: string;
+    }>;
     links?: Array<
       {
         _key: string;
@@ -481,6 +489,12 @@ export type HomePage = {
   };
   news?: {
     title?: LocaleString;
+    links?: Array<
+      {
+        _key: string;
+      } & SiteLink
+    >;
+    socialEyebrow?: LocaleString;
     socialTitle?: LocaleString;
     socialLead?: LocaleText;
     socialLinks?: Array<
@@ -1059,8 +1073,19 @@ export type FrameQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: homePageQuery
-// Query: *[_type == "homePage" && _id == "homePage"][0]{ hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title }, teaser }
+// Query: *[_type == "homePage" && _id == "homePage"][0]{		gallery{ photos[]{ _key, alt, asset, credit, crop, hotspot }, title },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		membership{ buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url }, lead, photo{ alt, asset, crop, hotspot }, steps, title },		news{			links[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },			socialEyebrow,			socialLead,			socialLinks[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },			socialTitle,			title		},		offers{			ages[]{ _key, isPreselected, label, maxAge, minAge },			lead,			links[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },			title		},		partners{ links[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url }, title },		teaser	}
 export type HomePageQueryResult = {
+  gallery: {
+    photos: Array<{
+      _key: string;
+      alt: LocaleString | null;
+      asset: SanityImageAssetReference | null;
+      credit: string | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+    }> | null;
+    title: LocaleString | null;
+  } | null;
   hero: {
     buttons: Array<{
       _key: string;
@@ -1130,6 +1155,336 @@ export type HomePageQueryResult = {
       hotspot: SanityImageHotspot | null;
     } | null;
     title: LocaleText | null;
+  } | null;
+  membership: {
+    buttons: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    lead: LocaleText | null;
+    photo: {
+      alt: LocaleString | null;
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+    } | null;
+    steps: Array<
+      {
+        _key: string;
+      } & LocaleString
+    > | null;
+    title: LocaleString | null;
+  } | null;
+  news: {
+    links: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    socialEyebrow: LocaleString | null;
+    socialLead: LocaleText | null;
+    socialLinks: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    socialTitle: LocaleString | null;
+    title: LocaleString | null;
+  } | null;
+  offers: {
+    ages: Array<{
+      _key: string;
+      isPreselected: boolean | null;
+      label: LocaleString | null;
+      maxAge: number | null;
+      minAge: number | null;
+    }> | null;
+    lead: LocaleText | null;
+    links: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    title: LocaleString | null;
+  } | null;
+  partners: {
+    links: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    title: LocaleString | null;
   } | null;
   teaser: LocaleText | null;
 } | null;
@@ -3137,7 +3492,7 @@ export type ClubQueryResult = {
 declare global {
   interface SanityQueries {
     '{\n\t"footer": *[_type == "footer" && _id == "footer"][0]{\n\t\tclaim,\n\t\tcolumns[]{ _key, links[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, title },\n\t\tcopyright\n\t},\n\t"navigation": *[_type == "navigation" && _id == "navigation"][0]{\n\t\tbutton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tmainMenu[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }\n\t}\n}': FrameQueryResult;
-    '\n\t*[_type == "homePage" && _id == "homePage"][0]{ hero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n }, teaser }\n': HomePageQueryResult;
+    '\n\t*[_type == "homePage" && _id == "homePage"][0]{\n\t\tgallery{ photos[]{ _key, alt, asset, credit, crop, hotspot }, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tmembership{ buttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, lead, photo{ alt, asset, crop, hotspot }, steps, title },\n\t\tnews{\n\t\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\tsocialEyebrow,\n\t\t\tsocialLead,\n\t\t\tsocialLinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\tsocialTitle,\n\t\t\ttitle\n\t\t},\n\t\toffers{\n\t\t\tages[]{ _key, isPreselected, label, maxAge, minAge },\n\t\t\tlead,\n\t\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\ttitle\n\t\t},\n\t\tpartners{ links[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, title },\n\t\tteaser\n\t}\n': HomePageQueryResult;
     '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
     '{\n\t"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\t\tageClass,\n\t\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t\tdescription{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t\temail,\n\t\t\tfixturesUrl,\n\t\t\t"id": _id,\n\t\t\tkind,\n\t\t\tmaxAge,\n\t\t\tminAge,\n\t\t\tpartnerClubs[]{ _key, name, url },\n\t\t\tphoto{ alt, asset, crop, hotspot },\n\t\t\t"slug": slug.current,\n\t\t\tteaser,\n\t\t\ttitle,\n\t\t\ttrainingNote,\n\t\t\ttrainingTimes[]{\n\t\t\t\t_key,\n\t\t\t\tendTime,\n\t\t\t\tnote,\n\t\t\t\tstartTime,\n\t\t\t\tvenue->{ city, directions, "id": _id, mapUrl, postalCode, street, title },\n\t\t\t\tweekday\n\t\t\t}\n\t\t},\n\t\t"id": _id,\n\t\tphoto{ alt, asset, crop, hotspot },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "offersPage" && _id == "offersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tprofileButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n}': OffersQueryResult;
     '\n\t*[_type == "sectionPage" && _id == "partnersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n': PartnersPageQueryResult;

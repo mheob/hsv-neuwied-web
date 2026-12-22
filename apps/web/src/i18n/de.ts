@@ -51,6 +51,7 @@ export const de = {
 		birthYearsOpen: '{oldest} und jünger',
 		birthYearsRange: '{oldest} und {youngest}',
 		breadcrumbs: 'Brotkrumen',
+		finderResult: 'Passende Angebote: {count}',
 		moreOffers: 'Weitere Angebote',
 		time: '{start}–{end} Uhr',
 	},

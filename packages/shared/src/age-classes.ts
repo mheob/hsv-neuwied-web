@@ -10,6 +10,13 @@ export interface Season {
 	label: string;
 }
 
+export interface AgeRange {
+	/** `null` if there is no upper limit. */
+	max: number | null;
+	/** `null` if there is no lower limit. */
+	min: number | null;
+}
+
 export interface BirthYears {
 	oldest: number;
 	/** `null` for the youngest class, which also takes every younger child. */
@@ -36,15 +43,29 @@ export function getSeason(date: Date): Season {
 	return { label: `${startYear}/${endYear}`, startYear };
 }
 
+/** The age the oldest children of a class reach in the calendar year in which the season begins. */
+function getHighestAge(ageClass: AgeClass): number {
+	// G reaches 6 at most, every class above it is two years older.
+	return 6 + ageClasses.indexOf(ageClass) * 2;
+}
+
+/**
+ * Every age a child of the class can have between 1 July and 30 June. That is more than two years: the
+ * oldest have another birthday after the turn of the year, the youngest may not have had theirs yet.
+ */
+export function getAges(ageClass: AgeClass): AgeRange {
+	const highestAge = getHighestAge(ageClass);
+
+	return { max: highestAge + 1, min: ageClass === 'G' ? null : highestAge - 2 };
+}
+
 /**
  * The reference date is 1 January (§ 4 Jugendordnung of the Fußballverband Rheinland): a class
  * takes the children who reach its age in the calendar year in which the season begins. Every
  * class spans two years, the G youth has no lower age limit.
  */
 export function getBirthYears(ageClass: AgeClass, seasonStartYear: number): BirthYears {
-	// G reaches 6 at most, every class above it is two years older.
-	const highestAge = 6 + ageClasses.indexOf(ageClass) * 2;
-	const oldest = seasonStartYear - highestAge;
+	const oldest = seasonStartYear - getHighestAge(ageClass);
 
 	return { oldest, youngest: ageClass === 'G' ? null : oldest + 1 };
 }

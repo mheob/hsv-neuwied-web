@@ -1,23 +1,12 @@
-import { NewsCard } from '@hsv-web/ui';
-
 import type { Locale } from '../i18n/config.ts';
 import { useTranslations } from '../i18n/utils.ts';
-import {
-	type Article,
-	formatNewsDate,
-	getNewsCategory,
-	type NewsPage,
-	newsPlace,
-} from '../news.ts';
-import { getNewsPath } from '../sanity/links.ts';
+import { type Article, type NewsPage, newsPlace } from '../news.ts';
 import { localize } from '../sanity/localize.ts';
+import { ArticleCard } from './article-card.tsx';
 import { DownloadList } from './download-list.tsx';
 import { PageHero } from './page-hero.tsx';
-import { renderPhoto } from './photo-image.tsx';
 import { QuestionList } from './question-list.tsx';
 import { RichText } from './rich-text.tsx';
-
-const cardPhotoSizes = '(min-width: 64rem) 25rem, (min-width: 40rem) 50vw, 100vw';
 
 export interface NewsOverviewProps {
 	articles: Article[];
@@ -60,14 +49,7 @@ export function NewsOverview({ articles, locale, page }: Readonly<NewsOverviewPr
 					<ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
 						{articles.map((article) => (
 							<li key={article.id}>
-								<NewsCard
-									{...formatNewsDate(article.publishedAt ?? '', locale)}
-									category={getNewsCategory(article, locale)}
-									href={getNewsPath(article.slug ?? undefined, locale)}
-									photo={renderPhoto(article.photo, locale, { sizes: cardPhotoSizes })}
-									teaser={localize(article.teaser, locale) ?? ''}
-									title={localize(article.title, locale) ?? ''}
-								/>
+								<ArticleCard article={article} locale={locale} />
 							</li>
 						))}
 					</ul>
