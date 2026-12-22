@@ -213,6 +213,9 @@ catalogs:
     '@mheob/tsconfig':
       specifier: ^3.0.2
       version: 3.0.2
+    '@portabletext/react':
+      specifier: ^8.0.2
+      version: 8.0.2
     '@sanity/client':
       specifier: ^8.18.0
       version: 8.18.0
@@ -393,6 +396,9 @@ importers:
       '@hsv-web/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@portabletext/react':
+        specifier: 'catalog:'
+        version: 8.0.2(react@19.3.1)
       '@sanity/client':
         specifier: 'catalog:'
         version: 8.18.0(vitest@5.1.2)

@@ -19,7 +19,41 @@ import {
 	TextLink,
 } from '@hsv-web/ui';
 
+import { TextPage, type TextPageContent } from '../components/text-page.tsx';
 import PageLayout from '../layouts/page-layout.astro';
+
+type TextBlock = Extract<
+	NonNullable<NonNullable<TextPageContent['body']>['de']>[number],
+	{ _type: 'block' }
+>;
+
+function block(_key: string, text: string, style: 'h2' | 'h3' | 'normal' = 'normal'): TextBlock {
+	return {
+		_key,
+		_type: 'block',
+		children: [{ _key: `${_key}s`, _type: 'span', marks: [], text }],
+		style,
+	};
+}
+
+const textPage: TextPageContent = {
+	body: {
+		de: [
+			block('a', 'Verarbeitung personenbezogener Daten', 'h2'),
+			block('b', 'Ein Absatz mit Beispieltext.\nDie zweite Zeile desselben Absatzes.'),
+			block('c', 'Zwischenüberschrift', 'h3'),
+			{ ...block('d', 'Erster Punkt einer Aufzählung'), level: 1, listItem: 'bullet' },
+			block('e', 'https://www.example.org/eine/sehr/lange/adresse/ohne/leerzeichen'),
+		],
+		en: null,
+	},
+	downloads: null,
+	photo: null,
+	questions: null,
+	slug: 'beispiel',
+	teaser: null,
+	title: { _type: 'localeString', de: 'Textseite' },
+};
 ---
 
 <PageLayout title="Komponenten">
@@ -163,4 +197,6 @@ import PageLayout from '../layouts/page-layout.astro';
 			</FaqItem>
 		</div>
 	</section>
+
+	<TextPage content={textPage} locale="de" place="„Seiten“" />
 </PageLayout>
