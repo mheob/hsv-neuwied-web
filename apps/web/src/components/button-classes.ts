@@ -10,8 +10,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 /**
- * The look of a button. The buttons of the forms (React) and the links that look like one (Astro, in
- * `apps/web`) share it.
+ * The look of a button. The buttons of the forms (React) and the links that look like one (Astro)
+ * share it.
  *
  * @param variant - `filled` for the main action, `outline` for the one next to it.
  * @returns The class names.

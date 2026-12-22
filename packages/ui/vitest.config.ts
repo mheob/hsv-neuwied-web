@@ -6,7 +6,7 @@ export default defineConfig({
 			exclude: ['**/*.test.ts', '**/*.config.ts', '**/*.d.ts'],
 			// Without `include`, only the files a test happens to import are scored, so an untested
 			// file would drop out of the denominator instead of counting as uncovered.
-			include: ['src/**/*.{ts,tsx}'],
+			include: ['src/**/*.ts'],
 			provider: 'v8',
 			reporter: ['text', 'lcov'],
 			reportsDirectory: './coverage',

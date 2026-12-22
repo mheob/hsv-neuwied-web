@@ -1,5 +1,10 @@
 {
-	"extends": "@mheob/tsconfig/react",
-	"compilerOptions": { "allowImportingTsExtensions": true, "types": ["node", "vite-plus/client"] },
+	"extends": "@mheob/tsconfig/base",
+	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"lib": ["DOM", "DOM.Iterable", "ESNext"],
+		"noEmit": true,
+		"types": ["node", "vite-plus/client"]
+	},
 	"include": ["src"]
 }

@@ -1,14 +1,10 @@
 @import 'tailwindcss';
 @import '@hsv-web/ui/styles/tokens.css';
 
-/* Tailwind skips linked workspace packages, so name the shared components explicitly. */
-@source "../../../packages/ui/src";
-
-/* Astro wraps the slots of a component in these elements. They must not become boxes of their own,
-   otherwise an image in a slot does not fill its frame. */
+/* Astro wraps what a page passes into a React form in this element. It must not become a box of its
+   own. */
 @layer base {
-	astro-slot,
-	astro-static-slot {
+	astro-slot {
 		display: contents;
 	}
 }

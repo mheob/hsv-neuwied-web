@@ -1,8 +1,9 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
+
 /* A link to another page or section that looks like a button. The classes are shared with the
    `Button` of the forms. */
-import { type ButtonVariant, getButtonClasses } from '@hsv-web/ui/button-classes';
-import type { HTMLAttributes } from 'astro/types';
+import { type ButtonVariant, getButtonClasses } from './button-classes.ts';
 
 interface Props extends HTMLAttributes<'a'> {
 	href: string;

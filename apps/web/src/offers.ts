@@ -1,7 +1,6 @@
 import { type AgeRange, getAges, getBirthYears, getSeason } from '@hsv-web/shared';
-import type { OfferCardProps } from '@hsv-web/ui';
 
-import type { Fact, FactEntry } from './components/types.ts';
+import type { Fact, FactEntry, OfferCardContent } from './components/types.ts';
 import type { Locale } from './i18n/config.ts';
 import { fillText, useTranslations } from './i18n/utils.ts';
 import { getOfferPath } from './sanity/links.ts';
@@ -152,7 +151,7 @@ export function getOfferCard(
 	group: Group,
 	department: string,
 	context: OfferContext,
-): Omit<OfferCardProps, 'photo'> {
+): OfferCardContent {
 	const { labels, locale } = context;
 	const audience = getAudience(group, context);
 

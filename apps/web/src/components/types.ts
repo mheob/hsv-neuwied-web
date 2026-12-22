@@ -56,6 +56,18 @@ export interface Fact {
 	label: string;
 }
 
+/** What the card of a team or group shows. */
+export interface OfferCardContent {
+	/** The department, e.g. „Fußball · Jugend“. */
+	category: string;
+	/** Who the offer is for. */
+	description: string;
+	href: string;
+	/** The hint at the bottom, e.g. „Zum Steckbrief“. */
+	linkLabel: string;
+	title: string;
+}
+
 export type HomeContent = NonNullable<HomePageQueryResult>;
 export type HeroContent = HomeContent['hero'];
 
