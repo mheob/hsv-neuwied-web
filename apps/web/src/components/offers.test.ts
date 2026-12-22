@@ -83,6 +83,13 @@ describe(GroupProfile, () => {
 		expect(renderProfile()).toContain('mailto:e-jugend@hsv-neuwied.de');
 	});
 
+	it('shows a contact form next to the contact persons', () => {
+		const html = renderProfile({ children: 'Formular', hasForm: true });
+
+		expect(html).toMatch(/lg:grid-cols-\[1fr_1\.6fr\].*Ansprechpersonen.*Formular/u);
+		expect(renderProfile()).not.toContain('lg:grid-cols-[1fr_1.6fr]');
+	});
+
 	it('shows the second button once its page is published', () => {
 		const profileButton = {
 			_key: null,

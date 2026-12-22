@@ -102,6 +102,19 @@ describe(handleContact, () => {
 		expect(sendMail).not.toHaveBeenCalled();
 	});
 
+	it('refuses a request that is no form', async () => {
+		const response = await post({}, { 'content-type': 'application/json' });
+
+		expect(response.status).toBe(400);
+		expect(sendMail).not.toHaveBeenCalled();
+	});
+
+	it('adds the phone number when there is one', async () => {
+		await post({ phone: '02631 123' });
+
+		expect(vi.mocked(sendMail).mock.calls[0]?.[1].text).toContain('\nTelefon: 02631 123\n');
+	});
+
 	it('drops the message of a program without telling it', async () => {
 		const response = await post({ subject: 'Angebot' });
 
