@@ -1,0 +1,37 @@
+---
+/* The languages of the page. With a single language there is nothing to choose, so nothing shows. */
+import type { LanguageItem } from './types.ts';
+
+interface Props {
+	/** The name of the list. */
+	label: string;
+	languages: LanguageItem[];
+}
+
+const { label, languages } = Astro.props;
+---
+
+{languages.length < 2 ? null : (
+	<ul aria-label={label} class="text-night-muted flex font-medium">
+		{languages.map(({ code, href, name }) => (
+			<li>
+				{href === undefined ? (
+					<span class="flex min-h-11 min-w-8 items-center justify-center">
+						<span aria-hidden="true">{code}</span>
+						<span class="sr-only">{name}</span>
+					</span>
+				) : (
+					<a
+						class="hover:text-night-foreground flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4"
+						href={href}
+						hreflang={code.toLowerCase()}
+						lang={code.toLowerCase()}
+					>
+						<span aria-hidden="true">{code}</span>
+						<span class="sr-only">{name}</span>
+					</a>
+				)}
+			</li>
+		))}
+	</ul>
+)}

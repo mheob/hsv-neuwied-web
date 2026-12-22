@@ -76,10 +76,16 @@ function storeTheme(preference: ThemePreference): void {
 
 const listeners = new Set<() => void>();
 
+function announceTheme(): void {
+	for (const listener of listeners) {
+		listener();
+	}
+}
+
 /**
  * Registers a listener for picked themes, so several controls on a page stay in step.
  *
- * @param listener - Called after every pick.
+ * @param listener - Called after every pick, also one in another tab.
  * @returns A function that removes the listener.
  */
 export function subscribeToTheme(listener: () => void): () => void {
@@ -107,7 +113,18 @@ export function getThemePreference(): ThemePreference {
 export function chooseTheme(preference: ThemePreference): void {
 	applyTheme(preference, themeColors);
 	storeTheme(preference);
-	for (const listener of listeners) {
-		listener();
+	announceTheme();
+}
+
+/**
+ * Applies a choice made in another tab. A cleared storage has no key and hands the choice back to the
+ * system.
+ *
+ * @param event - The `storage` event of the window.
+ */
+export function followStoredTheme(event: Pick<StorageEvent, 'key' | 'newValue'>): void {
+	if (event.key === themeStorageKey || event.key === null) {
+		applyTheme(event.newValue, themeColors);
+		announceTheme();
 	}
 }

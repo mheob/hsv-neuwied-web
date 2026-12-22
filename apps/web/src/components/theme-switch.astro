@@ -1,0 +1,80 @@
+---
+/* The choice between light, dark and system, made for the dark blue areas such as the header. A
+   button with the icon of the current choice opens a small menu, a native popover: Escape and a click
+   outside close it. Inside is a group of native radio buttons, so the arrow keys work as usual. The
+   server does not know the choice, so the switch is invisible until its script runs; without
+   JavaScript it stays that way and the system setting decides. */
+import { themePreferences, type ThemePreference } from '@hsv-web/ui/theme';
+
+import { getLocaleFromPathname, useTranslations } from '../i18n/utils.ts';
+import ThemeIcon from './theme-icon.astro';
+
+interface Props {
+	/** Unique on the page. It also names the radio buttons: two groups with one name would uncheck each
+	    other. */
+	id: string;
+}
+
+const ICONS: Record<ThemePreference, string> = {
+	dark: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
+	light:
+		'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+	system: 'M3 4h18v12H3zm5 17h8m-4-5v5',
+};
+
+const { id } = Astro.props;
+const t = useTranslations(getLocaleFromPathname(Astro.url.pathname));
+const legend = t('theme.legend');
+const anchor = `--${id}`;
+---
+
+<div class="invisible" data-theme-switch>
+	<button
+		aria-label={legend}
+		class="hover:bg-night-raised flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1 px-2"
+		popovertarget={id}
+		style={`anchor-name: ${anchor}`}
+		title={legend}
+		type="button"
+	>
+		<ThemeIcon path={ICONS.system} />
+		<ThemeIcon class="size-4" path="m6 9 6 6 6-6" />
+	</button>
+	<div
+		class="night-area border-night-raised inset-auto m-0 border-2 p-1 [position-area:block-end_span-inline-start] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
+		id={id}
+		popover="auto"
+		style={`position-anchor: ${anchor}`}
+	>
+		<fieldset class="m-0 grid border-0 p-0">
+			<legend class="sr-only">{legend}</legend>
+			{themePreferences.map((preference) => (
+				<label class="hover:bg-night-raised has-checked:bg-night-foreground has-checked:text-night has-focus-visible:outline-night-focus flex min-h-11 cursor-pointer items-center gap-3 pr-5 pl-3 font-medium has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none">
+					<input
+						class="sr-only"
+						data-icon={ICONS[preference]}
+						data-name={`${legend}: ${t(`theme.${preference}`)}`}
+						name={id}
+						type="radio"
+						value={preference}
+					/>
+					<ThemeIcon path={ICONS[preference]} />
+					{t(`theme.${preference}`)}
+				</label>
+			))}
+		</fieldset>
+	</div>
+</div>
+
+<script>
+	import { followStoredTheme } from '@hsv-web/ui/theme';
+
+	import { setUpThemeSwitch } from './theme-switch.ts';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-theme-switch]')) {
+		setUpThemeSwitch(root);
+	}
+
+	// A choice in another tab applies here too.
+	globalThis.addEventListener('storage', followStoredTheme);
+</script>

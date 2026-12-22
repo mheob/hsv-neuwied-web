@@ -1,5 +1,4 @@
-import type { FooterColumn, NavigationItem } from '@hsv-web/ui';
-
+import type { FooterColumn, NavigationItem } from './components/types.ts';
 import type { Locale } from './i18n/config.ts';
 import { type LinkContent, resolveLinks } from './sanity/links.ts';
 import { localize } from './sanity/localize.ts';

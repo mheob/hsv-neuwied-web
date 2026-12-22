@@ -1,7 +1,6 @@
 ---
-import { SiteFooter, SiteHeader } from '@hsv-web/ui';
-
-import ThemeControl from '../components/theme-control.astro';
+import SiteFooter from '../components/site-footer.astro';
+import SiteHeader from '../components/site-header.astro';
 import ThemeHead from '../components/theme-head.astro';
 import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '../i18n/utils.ts';
 import { getFooterColumns, getMainNavigation } from '../navigation.ts';
@@ -61,10 +60,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 			languages={[{ code: 'DE', name: 'Deutsch' }]}
 			navigation={getMainNavigation(navigation.mainMenu, pathname, locale)}
 			wordMark={{ name: t('header.wordMarkName'), prefix: t('header.wordMarkPrefix') }}
-		>
-			<ThemeControl slot="themeControl" />
-			<ThemeControl slot="menuThemeControl" />
-		</SiteHeader>
+		/>
 		<main id="inhalt" tabindex="-1" class="grow focus:outline-none">
 			<slot />
 		</main>
