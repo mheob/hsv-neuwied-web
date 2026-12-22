@@ -205,12 +205,8 @@
 @utility page-container {
 	margin-inline: auto;
 	max-width: var(--container-page);
-	padding-inline: 1.5rem;
+	padding-inline: clamp(1.5rem, 4vw, 2rem);
 	width: 100%;
-
-	@media (width >= 48rem) {
-		padding-inline: 2rem;
-	}
 }
 
 @layer base {
