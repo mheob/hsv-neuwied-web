@@ -1,0 +1,29 @@
+---
+/* A question that opens its answer, which goes into the slot. Works without JavaScript. */
+interface Props {
+	question: string;
+}
+
+const { question } = Astro.props;
+---
+
+<details class="group border-line border-t last:border-b">
+	<summary class="text-heading text-lead flex cursor-pointer list-none items-center justify-between gap-4 py-4.5 font-semibold [&::-webkit-details-marker]:hidden">
+		{question}
+		<svg
+			aria-hidden="true"
+			class="text-eyebrow size-6 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
+			fill="none"
+			stroke="currentColor"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			stroke-width="2.5"
+			viewBox="0 0 24 24"
+		>
+			<path d="m6 9 6 6 6-6"></path>
+		</svg>
+	</summary>
+	<div class="text-foreground-soft pb-4.5">
+		<slot />
+	</div>
+</details>

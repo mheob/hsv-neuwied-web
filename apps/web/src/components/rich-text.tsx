@@ -4,15 +4,8 @@ import type { ReactNode } from 'react';
 
 import type { Locale } from '../i18n/config.ts';
 import { type Localized, localize } from '../sanity/localize.ts';
-import { getPhotoAttributes, type PhotoContent } from '../sanity/photo.ts';
-import type { TextPagesQueryResult } from '../sanity/types.generated.ts';
-
-type LocalizedBody = NonNullable<TextPagesQueryResult[number]['body']>;
-
-/** A formatted text in one language, as the queries load it. */
-export type RichTextContent = NonNullable<LocalizedBody['de']>;
-
-type TextPhoto = PhotoContent & { credit: string | null };
+import { getPhotoAttributes } from '../sanity/photo.ts';
+import type { RichTextContent, TextPhoto } from './types.ts';
 
 export interface PhotoFigureProps {
 	locale: Locale;

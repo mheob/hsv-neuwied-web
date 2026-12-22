@@ -2,32 +2,43 @@
 /* The overview of the shared components, only served by `astro dev` (see `astro.config.ts`). The
    texts are samples, so they are not part of the i18n files. */
 import {
-	Breadcrumbs,
 	Button,
-	ButtonLink,
-	Facts,
-	FaqItem,
 	FilterChip,
-	Hero,
-	NewsCard,
-	OfferCard,
-	PartnerCard,
-	PartnerTile,
-	PersonCard,
 	RadioCardGroup,
 	SelectField,
 	TextareaField,
 	TextField,
-	TextLink,
 } from '@hsv-web/ui';
 
+import ArticleCard from '../components/article-card.astro';
+import Breadcrumbs from '../components/breadcrumbs.astro';
+import ButtonLink from '../components/button-link.astro';
+import ContactCards from '../components/contact-cards.astro';
+import DownloadList from '../components/download-list.astro';
+import Facts from '../components/facts.astro';
+import FaqItem from '../components/faq-item.astro';
+import Hero from '../components/hero.astro';
+import NewsCard from '../components/news-card.astro';
+import OfferCard from '../components/offer-card.astro';
+import PageHero from '../components/page-hero.astro';
+import PartnerCard from '../components/partner-card.astro';
+import PartnerTile from '../components/partner-tile.astro';
+import PersonCard from '../components/person-card.astro';
+import QuestionList from '../components/question-list.astro';
+import RichText from '../components/rich-text.astro';
+import TextLink from '../components/text-link.astro';
 import { TextPage, type TextPageContent } from '../components/text-page.tsx';
 import PageLayout from '../layouts/page-layout.astro';
+import type { LocaleString } from '../sanity/types.generated.ts';
 
 type TextBlock = Extract<
 	NonNullable<NonNullable<TextPageContent['body']>['de']>[number],
 	{ _type: 'block' }
 >;
+
+function label(de: string): LocaleString {
+	return { _type: 'localeString', de };
+}
 
 function block(_key: string, text: string, style: 'h2' | 'h3' | 'normal' = 'normal'): TextBlock {
 	return {
@@ -54,7 +65,7 @@ const textPage: TextPageContent = {
 	questions: null,
 	slug: 'beispiel',
 	teaser: null,
-	title: { _type: 'localeString', de: 'Textseite' },
+	title: label('Textseite'),
 };
 ---
 
@@ -231,4 +242,64 @@ const textPage: TextPageContent = {
 	</section>
 
 	<TextPage content={textPage} locale="de" place="„Seiten“" />
+
+	<PageHero
+		content={{
+			buttons: null,
+			eyebrow: label('Inhalte aus Sanity'),
+			lead: { _type: 'localeText', de: 'So kommen die Texte der Redaktion auf die Seite.' },
+			photo: null,
+			title: { _type: 'localeText', de: 'Texte und Listen' },
+		}}
+		locale="de"
+		place="„Seiten“"
+	/>
+	<section class="page-container grid items-start gap-12 py-18 lg:grid-cols-2">
+		<div class="grid gap-10">
+			<RichText content={textPage.body} locale="de" />
+			<QuestionList
+				locale="de"
+				questions={[{ _key: 'a', answer: textPage.body, question: label('Und wenn es regnet?') }]}
+			/>
+			<DownloadList
+				downloads={[
+					{
+						description: { _type: 'localeText', de: 'Gültig ab 2027' },
+						id: 'a',
+						title: label('Satzung'),
+						url: '#karten',
+					},
+				]}
+				locale="de"
+			/>
+		</div>
+		<div class="grid gap-10">
+			<ArticleCard
+				article={{
+					body: null,
+					id: 'a',
+					photo: null,
+					publishedAt: '2027-01-01T09:00:00Z',
+					relatedTo: null,
+					slug: 'beispiel',
+					teaser: { _type: 'localeText', de: 'Kurztext der Meldung.' },
+					title: label('Eine Meldung'),
+				}}
+				locale="de"
+			/>
+			<div class="bg-surface-subtle p-6">
+				<ContactCards
+					contacts={[
+						{
+							_key: 'a',
+							function: label('Trainerin'),
+							person: { email: null, name: 'Vorname Nachname', photo: null },
+						},
+					]}
+					fallbackEmail="gruppe@hsv-neuwied.de"
+					locale="de"
+				/>
+			</div>
+		</div>
+	</section>
 </PageLayout>

@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
+		"./button-classes": "./src/components/button-classes.ts",
 		"./styles/*": "./src/styles/*"
 	},
 	"scripts": {

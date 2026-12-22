@@ -59,6 +59,7 @@ catalog:
   "@astrojs/check": ^0.9.12
   "@astrojs/react": ^7.1.10
   astro: ^7.5.2
+  astro-portabletext: ^1.0.1
 
   # React
   "@types/react": ^19.3.4

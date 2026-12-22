@@ -252,6 +252,9 @@ catalogs:
     astro:
       specifier: ^7.5.2
       version: 7.5.2
+    astro-portabletext:
+      specifier: ^1.0.1
+      version: 1.0.1
     cve-lite-cli:
       specifier: ^1.49.0
       version: 1.49.0
@@ -411,6 +414,9 @@ importers:
       astro:
         specifier: 'catalog:'
         version: 7.5.2(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)
+      astro-portabletext:
+        specifier: 'catalog:'
+        version: 1.0.1(astro@7.5.2(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))
       groq:
         specifier: 'catalog:'
         version: 7.1.0
@@ -4738,6 +4744,12 @@ packages:
 
   ast-v8-to-istanbul@1.1.1:
     resolution: {integrity: sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==}
+
+  astro-portabletext@1.0.1:
+    resolution: {integrity: sha512-QyBj7IcWSK4mQlVEX1yes8U7mV1yF2nVRlP0DIpNgh+rvwYwErkr8on8pOZqsV0LRjfCbOloUKycIBuFNzNDXA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      astro: '>=4.6.0'
 
   astro@7.5.2:
     resolution: {integrity: sha512-LqQvANKB4lwqc3mJc45R5flT/8P0djALYpJoZTnmb+8SNDgJHkvhB4NeMSjESDy3Pnk4T0LcshjbFYHcnst62g==}
@@ -12391,6 +12403,12 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.3
+
+  astro-portabletext@1.0.1(astro@7.5.2(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)):
+    dependencies:
+      '@portabletext/toolkit': 6.1.1
+      '@portabletext/types': 4.0.3
+      astro: 7.5.2(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1)
 
   astro@7.5.2(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1):
     dependencies:

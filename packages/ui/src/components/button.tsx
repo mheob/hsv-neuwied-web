@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { joinClassNames } from '../lib/class-names.ts';
-
-export type ButtonVariant = 'filled' | 'outline';
+import { type ButtonVariant, getButtonClasses } from './button-classes.ts';
 
 interface ButtonStyleProps {
 	/** `filled` for the main action, `outline` for the one next to it. */
@@ -11,15 +10,6 @@ interface ButtonStyleProps {
 
 export type ButtonProps = ButtonStyleProps & ComponentProps<'button'>;
 export type ButtonLinkProps = ButtonStyleProps & ComponentProps<'a'> & { href: string };
-
-const BASE =
-	'button-label inline-flex min-h-13 cursor-pointer items-center justify-center border-2 px-6 py-3 text-center no-underline disabled:cursor-not-allowed disabled:opacity-60';
-
-const VARIANTS: Record<ButtonVariant, string> = {
-	filled:
-		'border-primary bg-primary text-primary-foreground not-disabled:hover:border-primary-hover not-disabled:hover:bg-primary-hover',
-	outline: 'border-primary text-heading not-disabled:hover:bg-selected',
-};
 
 /**
  * A button that does something on the page. For a link that looks the same use {@link ButtonLink}.
@@ -32,7 +22,7 @@ export function Button(props: ButtonProps) {
 
 	return (
 		<button
-			className={joinClassNames(BASE, VARIANTS[variant], className)}
+			className={joinClassNames(getButtonClasses(variant), className)}
 			type="button"
 			{...rest}
 		/>
@@ -49,7 +39,7 @@ export function ButtonLink(props: ButtonLinkProps) {
 	const { children, className, variant = 'filled', ...rest } = props;
 
 	return (
-		<a className={joinClassNames(BASE, VARIANTS[variant], className)} {...rest}>
+		<a className={joinClassNames(getButtonClasses(variant), className)} {...rest}>
 			{children}
 		</a>
 	);
