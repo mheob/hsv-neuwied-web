@@ -5,11 +5,8 @@ export type { HeadingLevel } from './components/card-title.tsx';
 export { Eyebrow, type EyebrowProps } from './components/eyebrow.tsx';
 export { type Fact, type FactEntry, Facts, type FactsProps } from './components/facts.tsx';
 export { FaqItem, type FaqItemProps } from './components/faq-item.tsx';
-export { FilterChip, type FilterChipProps } from './components/filter-chip.tsx';
 export { Hero, type HeroProps } from './components/hero.tsx';
-export { NewsCard, type NewsCardProps } from './components/news-card.tsx';
 export { OfferCard, type OfferCardProps } from './components/offer-card.tsx';
-export { PartnerTile, type PartnerTileProps } from './components/partner-tile.tsx';
 export { PersonCard, type PersonCardProps } from './components/person-card.tsx';
 export {
 	type FooterColumn,

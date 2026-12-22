@@ -1,20 +1,13 @@
-import { createElement, type ReactNode } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { Article } from '../news.ts';
 import type { LinkContent } from '../sanity/links.ts';
-import {
-	MembershipBand,
-	type MembershipBandProps,
-	NewsTeaser,
-	type NewsTeaserProps,
-	PartnerTeaser,
-	type PartnerTeaserProps,
-	PhotoGallery,
-	type PhotoGalleryProps,
-} from './home-sections.tsx';
-import { OfferFinder } from './offer-finder.tsx';
+import MembershipBand from './membership-band.astro';
+import NewsTeaser from './news-teaser.astro';
+import PartnerTeaser from './partner-teaser.astro';
+import PhotoGallery from './photo-gallery.astro';
+import { renderAstro } from './render-astro.ts';
+import type { HomeContent } from './types.ts';
 
 const locale = 'de';
 
@@ -37,10 +30,6 @@ function link(label: string, url: string): LinkContent & { _key: string } {
 	};
 }
 
-function render(node: ReactNode): string {
-	return renderToStaticMarkup(node);
-}
-
 const photo = {
 	alt: text('Der Platz am Abend'),
 	asset: { _ref: 'image-abc123-4000x3000-jpg', _type: 'reference' },
@@ -49,46 +38,8 @@ const photo = {
 	hotspot: null,
 } as const;
 
-describe(OfferFinder, () => {
-	const card = { category: 'Fußball', description: '', href: '#', linkLabel: 'Zum Steckbrief' };
-	const html = render(
-		createElement(OfferFinder, {
-			ages: [
-				{ id: 'a', label: '1 bis 4 Jahre' },
-				{ id: 'b', label: '5 bis 10 Jahre' },
-			],
-			initialAge: 'b',
-			labelledBy: 'frage',
-			locale,
-			offers: [
-				{ ...card, ages: ['a'], id: '1', title: 'Turnklötzchen' },
-				{
-					...card,
-					ages: ['a', 'b'],
-					id: '2',
-					photo: { alt: 'Team', position: '50% 50%', src: '/a.jpg', srcSet: '/a.jpg 480w' },
-					title: 'G-Jugend',
-				},
-			],
-			photoSizes: '100vw',
-		}),
-	);
-
-	it('shows only the offers for the selected age', () => {
-		expect(html).toMatch(/aria-pressed="true"[^>]*>5 bis 10 Jahre/u);
-		expect(html).toMatch(/aria-pressed="false"[^>]*>1 bis 4 Jahre/u);
-		expect(html).toContain('G-Jugend');
-		expect(html).toContain('src="/a.jpg"');
-		expect(html).not.toContain('Turnklötzchen');
-	});
-
-	it('tells screen readers how many offers fit', () => {
-		expect(html).toContain('>Passende Angebote: 1</output>');
-	});
-});
-
-describe(MembershipBand, () => {
-	const content: NonNullable<MembershipBandProps['content']> = {
+describe('membership band', () => {
+	const content: NonNullable<HomeContent['membership']> = {
 		buttons: [link('Zum Antrag', 'https://example.org/a')],
 		lead: longText('Erst mal reinschnuppern.'),
 		photo,
@@ -99,8 +50,8 @@ describe(MembershipBand, () => {
 		title: text('Werde Teil vom HSV'),
 	};
 
-	it('shows photo, text, numbered steps and buttons', () => {
-		const html = render(createElement(MembershipBand, { content, locale }));
+	it('shows photo, text, numbered steps and buttons', async () => {
+		const html = await renderAstro(MembershipBand, { content, locale });
 
 		expect(html).toContain('alt="Der Platz am Abend"');
 		expect(html).toContain('Erst mal reinschnuppern.');
@@ -108,30 +59,28 @@ describe(MembershipBand, () => {
 		expect(html).toContain('href="https://example.org/a"');
 	});
 
-	it('works with only a heading', () => {
-		const html = render(
-			createElement(MembershipBand, {
-				content: { ...content, buttons: null, lead: null, photo: null, steps: null },
-				locale,
-			}),
-		);
+	it('works with only a heading', async () => {
+		const html = await renderAstro(MembershipBand, {
+			content: { ...content, buttons: null, lead: null, photo: null, steps: null },
+			locale,
+		});
 
 		expect(html).toContain('Werde Teil vom HSV</h2>');
 		expect(html).not.toMatch(/<(?:img|ol|a|p) /u);
 	});
 
-	it('is left out until it is filled in', () => {
-		expect(render(createElement(MembershipBand, { content: null, locale }))).toBe('');
+	it('is left out until it is filled in', async () => {
+		await expect(renderAstro(MembershipBand, { content: null, locale })).resolves.toBe('');
 	});
 });
 
-function renderGallery(content: PhotoGalleryProps['content']): string {
-	return render(createElement(PhotoGallery, { content, locale }));
+function renderGallery(content: HomeContent['gallery']): Promise<string> {
+	return renderAstro(PhotoGallery, { content, locale });
 }
 
-describe(PhotoGallery, () => {
-	it('shows the first photo large and names the photographer', () => {
-		const html = renderGallery({
+describe('photo gallery', () => {
+	it('shows the first photo large and names the photographer', async () => {
+		const html = await renderGallery({
 			photos: [
 				{ ...photo, _key: 'a', credit: 'Vorname Nachname' },
 				{ ...photo, _key: 'b' },
@@ -145,13 +94,13 @@ describe(PhotoGallery, () => {
 		expect(html).toContain('© Vorname Nachname');
 	});
 
-	it('is left out without photos', () => {
-		expect(renderGallery(null)).toBe('');
-		expect(renderGallery({ photos: null, title: text('Fotos') })).toBe('');
+	it('is left out without photos', async () => {
+		await expect(renderGallery(null)).resolves.toBe('');
+		await expect(renderGallery({ photos: null, title: text('Fotos') })).resolves.toBe('');
 	});
 });
 
-describe(NewsTeaser, () => {
+describe('news teaser', () => {
 	const article: Article = {
 		body: null,
 		id: '1',
@@ -167,7 +116,7 @@ describe(NewsTeaser, () => {
 		id: String(id),
 		title: text(`Meldung ${id}`),
 	}));
-	const content: NonNullable<NewsTeaserProps['content']> = {
+	const content: NonNullable<HomeContent['news']> = {
 		links: [link('Alle Meldungen', 'https://example.org/alle')],
 		socialEyebrow: text('Social Media'),
 		socialLead: longText('Fotos und Ergebnisse.'),
@@ -176,12 +125,15 @@ describe(NewsTeaser, () => {
 		title: text('Aktuelles'),
 	};
 
-	function renderNews(props: Partial<NewsTeaserProps>): string {
-		return render(createElement(NewsTeaser, { articles, content, locale, ...props }));
+	function renderNews(props: {
+		articles?: Article[];
+		content?: HomeContent['news'];
+	}): Promise<string> {
+		return renderAstro(NewsTeaser, { articles, content, locale, ...props });
 	}
 
-	it('shows the two latest messages and the card for social media', () => {
-		const html = renderNews({});
+	it('shows the two latest messages and the card for social media', async () => {
+		const html = await renderNews({});
 
 		expect(html).toContain('Meldung 2');
 		expect(html).not.toContain('Meldung 3');
@@ -190,20 +142,22 @@ describe(NewsTeaser, () => {
 		expect(html).toContain('href="https://example.org/alle"');
 	});
 
-	it('works without messages or without the card', () => {
-		expect(renderNews({ articles: [] })).toContain('Mehr vom Platz');
-		expect(
+	it('works without messages or without the card', async () => {
+		await expect(renderNews({ articles: [] })).resolves.toContain('Mehr vom Platz');
+		await expect(
 			renderNews({ content: { ...content, socialEyebrow: null, socialTitle: null } }),
-		).not.toContain('Instagram');
+		).resolves.not.toContain('Instagram');
 	});
 
-	it('is left out when there is nothing to show', () => {
-		expect(renderNews({ content: null })).toBe('');
-		expect(renderNews({ articles: [], content: { ...content, socialTitle: null } })).toBe('');
+	it('is left out when there is nothing to show', async () => {
+		await expect(renderNews({ content: null })).resolves.toBe('');
+		await expect(
+			renderNews({ articles: [], content: { ...content, socialTitle: null } }),
+		).resolves.toBe('');
 	});
 });
 
-describe(PartnerTeaser, () => {
+describe('partner teaser', () => {
 	const partner = {
 		_id: 'a',
 		description: null,
@@ -219,18 +173,20 @@ describe(PartnerTeaser, () => {
 		name: 'Stadtwerke',
 		url: 'https://example.org',
 	};
-	const content: PartnerTeaserProps['content'] = { links: null, title: text('Unsere Partner') };
+	const content: HomeContent['partners'] = { links: null, title: text('Unsere Partner') };
 
-	it('puts the main partners first and makes them larger', () => {
-		const html = render(
-			createElement(PartnerTeaser, { content, locale, partners: [partner, mainPartner] }),
-		);
+	it('puts the main partners first and makes them larger', async () => {
+		const html = await renderAstro(PartnerTeaser, {
+			content,
+			locale,
+			partners: [partner, mainPartner],
+		});
 
 		expect(html).toMatch(/col-span-2"><a [^>]*href="https:\/\/example\.org"[^>]*>Stadtwerke/u);
 		expect(html.indexOf('Stadtwerke')).toBeLessThan(html.indexOf('Bäckerei'));
 	});
 
-	it('is left out without partners', () => {
-		expect(render(createElement(PartnerTeaser, { content, locale, partners: [] }))).toBe('');
+	it('is left out without partners', async () => {
+		await expect(renderAstro(PartnerTeaser, { content, locale, partners: [] })).resolves.toBe('');
 	});
 });

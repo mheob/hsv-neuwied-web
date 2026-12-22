@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { type Finder, getFinder } from './finder.ts';
+import { type Finder, getFinder, getOffersForAge } from './finder.ts';
 import { course, department, offersPage, youthTeam } from './offers.samples.ts';
 import { getOfferLabels } from './offers.ts';
 
@@ -46,7 +46,7 @@ describe(getFinder, () => {
 		expect(findIds(min, max)).toStrictEqual(expected);
 	});
 
-	it('gives the browser what a card needs', () => {
+	it('collects what a card needs', () => {
 		expect(find([age('x', 8, 9)])?.offers[0]).toStrictEqual({
 			ages: ['x'],
 			category: 'Jugend',
@@ -81,5 +81,15 @@ describe(getFinder, () => {
 	it('finds nothing without ages or offers', () => {
 		expect(find(null)).toBeUndefined();
 		expect(getFinder([age('a', 1, 4)], [], context)).toBeUndefined();
+	});
+});
+
+describe(getOffersForAge, () => {
+	it('keeps only the offers for the chosen age', () => {
+		const offers = find([age('a', 1, 4), age('b', 18, null)])?.offers ?? [];
+
+		expect(getOffersForAge(offers, 'a').map(({ id }) => id)).toStrictEqual(['k', 'o']);
+		expect(getOffersForAge(offers, 'b').map(({ id }) => id)).toStrictEqual(['s', 'o']);
+		expect(getOffersForAge(offers, 'c')).toStrictEqual([]);
 	});
 });
