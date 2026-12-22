@@ -83,6 +83,7 @@ export const siteLink = defineType({
 			options: { disableNew: true },
 			title: 'Seite',
 			to: [
+				{ type: 'clubPage' },
 				{ type: 'homePage' },
 				{ type: 'membershipPage' },
 				{ type: 'offersPage' },

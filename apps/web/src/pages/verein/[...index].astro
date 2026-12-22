@@ -1,0 +1,28 @@
+---
+/* The page about the club. As long as „Verein“ is not published in Sanity it does not exist, just
+   like the links to it. */
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+
+import { ClubPage, clubPlace } from '../../components/club-page.tsx';
+import { getLocaleFromPathname } from '../../i18n/utils.ts';
+import PageLayout from '../../layouts/page-layout.astro';
+import { client } from '../../sanity/client.ts';
+import { localize } from '../../sanity/localize.ts';
+import { clubQuery } from '../../sanity/queries.ts';
+import { requireContent } from '../../sanity/require-content.ts';
+
+export const getStaticPaths = (async () => {
+	const { page, roles } = await client.fetch(clubQuery);
+	return page === null ? [] : [{ params: { index: undefined }, props: { page, roles } }];
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page, roles } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const title = requireContent(localize(page.title, locale), `${clubPlace} → „Titel“`);
+---
+
+<PageLayout description={localize(page.teaser, locale)} title={title}>
+	<ClubPage locale={locale} page={page} roles={roles} />
+</PageLayout>
