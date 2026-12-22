@@ -8,6 +8,17 @@ function hasImage(photoValue: unknown): boolean {
 	return typeof photoValue === 'object' && photoValue !== null && 'asset' in photoValue;
 }
 
+/**
+ * Hides the questions about a photo until there is one.
+ *
+ * @param context - The context of the field.
+ * @param context.parent - The photo.
+ * @returns Whether the field is hidden.
+ */
+export function isHiddenWithoutImage({ parent }: { parent?: unknown }): boolean {
+	return !hasImage(parent);
+}
+
 function showsPeople(photoValue: unknown): boolean {
 	return (
 		typeof photoValue === 'object' &&
@@ -15,6 +26,17 @@ function showsPeople(photoValue: unknown): boolean {
 		'people' in photoValue &&
 		(photoValue.people === 'adults' || photoValue.people === 'children')
 	);
+}
+
+/**
+ * Hides the consent unless the photo shows recognizable people.
+ *
+ * @param context - The context of the field.
+ * @param context.parent - The photo.
+ * @returns Whether the field is hidden.
+ */
+export function isConsentHidden({ parent }: { parent?: unknown }): boolean {
+	return !hasImage(parent) || !showsPeople(parent);
 }
 
 /**
@@ -69,6 +91,7 @@ export const photo = defineType({
 		defineField({
 			description:
 				'Was ist zu sehen? Wichtig für blinde Menschen und wenn das Bild nicht lädt. Keine Namen von Kindern.',
+			hidden: isHiddenWithoutImage,
 			name: 'alt',
 			title: 'Bildbeschreibung',
 			type: 'localeString',
@@ -76,6 +99,7 @@ export const photo = defineType({
 		}),
 		defineField({
 			description: 'Fotos von Kindern und Jugendlichen gibt eine zweite Person frei.',
+			hidden: isHiddenWithoutImage,
 			name: 'people',
 			options: {
 				layout: 'radio',
@@ -91,7 +115,7 @@ export const photo = defineType({
 		}),
 		defineField({
 			description: 'Bei Kindern und Jugendlichen von den Eltern, schriftlich und abgelegt.',
-			hidden: ({ parent }) => !showsPeople(parent),
+			hidden: isConsentHidden,
 			initialValue: false,
 			name: 'hasConsent',
 			title: 'Die Einwilligung aller Abgebildeten liegt vor',
@@ -100,6 +124,7 @@ export const photo = defineType({
 		}),
 		defineField({
 			description: 'Wer hat das Bild gemacht?',
+			hidden: isHiddenWithoutImage,
 			name: 'credit',
 			title: 'Bildnachweis',
 			type: 'string',
