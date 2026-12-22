@@ -201,3 +201,24 @@ export const membershipPageQuery = defineQuery(`
 		trial${localeRichText}
 	}
 `);
+
+/** The page about the club and every role with the persons who hold it. */
+export const clubQuery = defineQuery(`{
+	"page": *[_type == "clubPage" && _id == "clubPage"][0]{
+		body${localeRichText},
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		hero{ ${heroFields} },
+		labels,
+		questions[]{ _key, answer${localeRichText}, question },
+		teaser,
+		title
+	},
+	"roles": *[_type == "role"] | ${sortOrder} {
+		area,
+		description,
+		email,
+		"id": _id,
+		persons[]->{ email, "id": _id, name, photo{ ${photoFields} } },
+		title
+	}
+}`);
