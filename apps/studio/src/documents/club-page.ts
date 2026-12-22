@@ -13,6 +13,15 @@ import {
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
+/** Name, label for the editor and proposal of each heading and note of the page. */
+const headings = [
+	['board', 'Überschrift des Vorstands', 'Vorstand'],
+	['contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'],
+	['vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'],
+	['questions', 'Überschrift der Fragen', 'Häufige Fragen'],
+	['downloads', 'Überschrift der Downloads', 'Downloads'],
+] as const;
+
 /** The page about the club: who we are, the board, the contact persons and the downloads. */
 export const clubPage = defineType({
 	fields: [
@@ -36,13 +45,7 @@ export const clubPage = defineType({
 		},
 		defineLabelsField({
 			description: 'Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
-			fields: [
-				defineLabel('board', 'Überschrift des Vorstands', 'Vorstand'),
-				defineLabel('contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'),
-				defineLabel('vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'),
-				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
-				defineLabel('downloads', 'Überschrift der Downloads', 'Downloads'),
-			],
+			fields: headings.map(([name, title, proposal]) => defineLabel(name, title, proposal)),
 			group: 'headings',
 			title: 'Überschriften',
 		}),
