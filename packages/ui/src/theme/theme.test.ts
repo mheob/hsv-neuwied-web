@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { ThemeSwitch } from '../components/theme-switch.tsx';
+import { closeAfterClick, closeAfterKey, ThemeSwitch } from '../components/theme-switch.tsx';
 import {
 	applyTheme,
 	chooseTheme,
@@ -197,16 +197,70 @@ describe(ThemeSwitch, () => {
 		}),
 	);
 
+	it('opens the menu with a named button', () => {
+		const target = /popoverTarget="(?<target>[^"]+)"/u.exec(markup)?.groups?.target;
+
+		expect(markup).toContain('aria-label="Farbschema"');
+		expect(markup).toContain(`id="${target}" popover="auto"`);
+	});
+
 	it('is a named group of three radio buttons', () => {
 		expect(markup).toContain('>Farbschema</legend>');
 		expect(markup.match(/type="radio"/gu)).toHaveLength(3);
 
 		for (const label of ['Hell', 'Dunkel', 'System']) {
-			expect(markup).toContain(`>${label}</span>`);
+			expect(markup).toContain(`</svg>${label}</label>`);
 		}
 	});
 
 	it('is invisible without JavaScript', () => {
 		expect(markup).toContain('invisible');
+	});
+});
+
+/** An option of the theme menu, as far as closing the menu needs it. */
+function createOption(): {
+	currentTarget: Parameters<typeof closeAfterClick>[0]['currentTarget'];
+	hidePopover: () => void;
+} {
+	const hidePopover = vi.fn<() => void>();
+	const menu = Object.assign(Object.create(null), { hidePopover });
+
+	return { currentTarget: { closest: () => menu }, hidePopover };
+}
+
+describe(closeAfterClick, () => {
+	it('closes the menu after a click', () => {
+		const { currentTarget, hidePopover } = createOption();
+
+		closeAfterClick({ currentTarget, detail: 1 });
+
+		expect(hidePopover).toHaveBeenCalledOnce();
+	});
+
+	it('leaves the menu open for the click of an arrow key', () => {
+		const { currentTarget, hidePopover } = createOption();
+
+		closeAfterClick({ currentTarget, detail: 0 });
+
+		expect(hidePopover).not.toHaveBeenCalled();
+	});
+});
+
+describe(closeAfterKey, () => {
+	it.each(['Enter', ' '])('closes the menu with the key "%s"', (key) => {
+		const { currentTarget, hidePopover } = createOption();
+
+		closeAfterKey({ currentTarget, key, preventDefault: vi.fn<() => void>() });
+
+		expect(hidePopover).toHaveBeenCalledOnce();
+	});
+
+	it('leaves the menu open for other keys', () => {
+		const { currentTarget, hidePopover } = createOption();
+
+		closeAfterKey({ currentTarget, key: 'ArrowDown', preventDefault: vi.fn<() => void>() });
+
+		expect(hidePopover).not.toHaveBeenCalled();
 	});
 });

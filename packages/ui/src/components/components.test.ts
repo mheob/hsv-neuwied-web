@@ -294,6 +294,20 @@ describe(SiteHeader, () => {
 		expect(html).not.toMatch(/aria-current="page"[^>]*href="\/kontakt"/u);
 	});
 
+	it('leaves out the list with a single language', () => {
+		const single = render(
+			createElement(SiteHeader, {
+				homeHref: '/',
+				labels: { language: 'Sprache', mainNavigation: 'Hauptmenü', menu: 'Menü' },
+				languages: [{ code: 'DE', name: 'Deutsch' }],
+				navigation: [],
+				wordMark: { name: 'Neuwied', prefix: 'Heimatsportverein' },
+			}),
+		);
+
+		expect(single).not.toContain('Sprache');
+	});
+
 	it('links only to the other language', () => {
 		expect(html).toMatch(/href="\/en" hrefLang="en" lang="en"/u);
 		expect(html).not.toContain('lang="de"');
