@@ -1,5 +1,6 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
+import { contactPage } from './documents/contact-page.ts';
 import { department } from './documents/department.ts';
 import { download } from './documents/download.ts';
 import { footer } from './documents/footer.ts';
@@ -31,6 +32,7 @@ export const documentTypes = [
 	offersPage,
 	sectionPage,
 	membershipPage,
+	contactPage,
 	navigation,
 	footer,
 ];

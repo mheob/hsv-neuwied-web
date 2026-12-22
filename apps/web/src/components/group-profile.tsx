@@ -1,4 +1,5 @@
 import { Breadcrumbs, ButtonLink, Facts, Hero } from '@hsv-web/ui';
+import type { ReactNode } from 'react';
 
 import type { Locale } from '../i18n/config.ts';
 import { useTranslations } from '../i18n/utils.ts';
@@ -21,10 +22,14 @@ const siblingClassName =
 	'font-display text-heading-m text-link hover:text-link-hover font-bold hover:underline';
 
 export interface GroupProfileProps {
+	/** The contact form. */
+	children?: ReactNode;
 	/** The day the page is built. The birth years depend on it. */
 	date: Date;
 	department: Department;
 	group: Group;
+	/** Astro also passes empty children, so the page has to tell whether there is a form. */
+	hasForm?: boolean;
 	locale: Locale;
 	page: OffersPage;
 }
@@ -33,17 +38,21 @@ export interface GroupProfileProps {
  * The profile of a team or group: who it is for, when and where it trains and whom to ask.
  *
  * @param props - The component props.
+ * @param props.children - The contact form.
  * @param props.date - The day the page is built.
  * @param props.department - The department of the group, with all its groups.
  * @param props.group - The team or group.
+ * @param props.hasForm - Whether the contact persons share the section with a form.
  * @param props.locale - The locale of the current page.
  * @param props.page - The texts that all profiles share.
  * @returns The rendered content of the page.
  */
 export function GroupProfile({
+	children,
 	date,
 	department,
 	group,
+	hasForm = false,
 	locale,
 	page,
 }: Readonly<GroupProfileProps>) {
@@ -108,13 +117,18 @@ export function GroupProfile({
 				</div>
 			)}
 			<section aria-labelledby="kontakt-titel" className="bg-surface-subtle" id="kontakt">
-				<div className="page-container py-18">
-					<h2 className="headline-block text-heading mb-5" id="kontakt-titel">
-						{labels.contacts}
-					</h2>
-					<div className="grid gap-4 md:grid-cols-2">
-						<ContactCards contacts={group.contacts} fallbackEmail={group.email} locale={locale} />
+				<div
+					className={`page-container py-18 ${hasForm ? 'grid items-start gap-12 lg:grid-cols-[1fr_1.6fr]' : ''}`}
+				>
+					<div>
+						<h2 className="headline-block text-heading mb-5" id="kontakt-titel">
+							{labels.contacts}
+						</h2>
+						<div className={hasForm ? 'grid gap-4' : 'grid gap-4 md:grid-cols-2'}>
+							<ContactCards contacts={group.contacts} fallbackEmail={group.email} locale={locale} />
+						</div>
 					</div>
+					{children}
 				</div>
 			</section>
 			<nav

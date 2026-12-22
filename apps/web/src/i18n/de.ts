@@ -4,6 +4,25 @@
  * Everything else comes from Sanity. They are the source of truth: other locales are typed against this shape.
  */
 export const de = {
+	contact: {
+		birthYear: 'Jahrgang des Kindes',
+		birthYearError: 'Bitte gib den Jahrgang mit vier Ziffern an, zum Beispiel 2017.',
+		birthYearHint: 'Vier Ziffern, zum Beispiel 2017',
+		email: 'E-Mail',
+		emailError: 'Bitte gib eine E-Mail-Adresse an, zum Beispiel name@example.org.',
+		failed:
+			'Das hat leider nicht geklappt. Bitte prüfe deine Angaben und versuch es in ein paar Minuten noch einmal.',
+		message: 'Nachricht',
+		messageError: 'Bitte schreib uns, worum es geht.',
+		name: 'Dein Name',
+		nameError: 'Bitte gib deinen Namen an.',
+		phone: 'Telefon (freiwillig)',
+		sending: 'Wird gesendet …',
+		topic: 'Worum geht es?',
+		topicError: 'Bitte wähle ein Thema aus.',
+		topicPlaceholder: 'Bitte wählen',
+		trap: 'Dieses Feld bitte leer lassen',
+	},
 	footer: {
 		logoAlt: 'Wappen des HSV Neuwied',
 	},

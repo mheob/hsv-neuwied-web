@@ -8,7 +8,7 @@ export interface Singleton {
 	type: string;
 }
 
-const ownTypes = new Set<SitePageId>(['homePage', 'membershipPage', 'offersPage']);
+const ownTypes = new Set<SitePageId>(['contactPage', 'homePage', 'membershipPage', 'offersPage']);
 
 /** The pages with a fixed address. Most of them share one type. */
 export const pageSingletons: Singleton[] = sitePages.map(({ id, title }) => ({

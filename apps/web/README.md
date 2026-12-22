@@ -10,6 +10,14 @@ The forms send their mails through the club's Microsoft 365: `sendMail` in `src/
 - Recipients are club addresses only. The address of a visitor goes into the reply address.
 - No copy stays in the mailbox of the website, and errors carry only the code of Microsoft, never what a visitor entered.
 
+### Contact form
+
+`/kontakt` lets the visitor choose a topic, the profile of a team or group with an address has a form of its own. Both send to `/api/contact` (`src/server/contact.ts`).
+
+- The form sends the id of a topic or group, never an address. The build writes the addresses to `/contact-recipients.json`, and the Worker reads them there. Topics, addresses and texts are maintained under „Kontakt“ in the Studio, the address of a group in its profile. Without a published „Kontakt“ there is no form at all.
+- Against spam: a hidden field that only programs fill in, and at most five messages per minute and visitor (`CONTACT_LIMITER` in `wrangler.jsonc`). No captcha.
+- The form works without JavaScript, too. The Worker then leads back to the page.
+
 ### Settings
 
 | Name | Place |

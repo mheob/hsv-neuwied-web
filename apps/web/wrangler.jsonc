@@ -20,6 +20,11 @@
 		"M365_SENDER": "website@hsv-neuwied.de",
 		"M365_TENANT": "hsv-neuwied.de",
 	},
+	// At most five messages per minute and visitor (`src/server/contact.ts`). The id only has to be
+	// unique within the Cloudflare account.
+	"ratelimits": [
+		{ "name": "CONTACT_LIMITER", "namespace_id": "3401", "simple": { "limit": 5, "period": 60 } },
+	],
 	"observability": { "enabled": true },
 	"preview_urls": true,
 	"workers_dev": true,

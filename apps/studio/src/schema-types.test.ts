@@ -28,6 +28,7 @@ describe('schema', () => {
 			'offersPage',
 			'sectionPage',
 			'membershipPage',
+			'contactPage',
 			'navigation',
 			'footer',
 		]);
@@ -44,6 +45,7 @@ describe('schema', () => {
 			'offersPage',
 			'sectionPage',
 			'membershipPage',
+			'contactPage',
 		]);
 	});
 });

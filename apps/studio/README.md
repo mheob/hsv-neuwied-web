@@ -25,11 +25,12 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 | Hero, buttons and texts of the home page | „Startseite und Hauptseiten“ → „Startseite“ |
 | Offers: hero, text, questions; the labels and the second button of all profiles | „Startseite und Hauptseiten“ → „Angebote“ |
 | Departments, teams and groups, venues | „Abteilungen“, „Mannschaften und Gruppen“, „Sportstätten“ |
-| News, club, partners, contact: hero, text, questions | „Startseite und Hauptseiten“ |
+| Contact: hero, text, questions; the topics with their addresses and the texts of all contact forms | „Startseite und Hauptseiten“ → „Kontakt“ |
+| News, club, partners: hero, text, questions | „Startseite und Hauptseiten“ |
 | Steps, trial training, fees, forms | „Startseite und Hauptseiten“ → „Mitglied werden“ |
 | Imprint, privacy and all other text pages | „Weitere Seiten“ |
 
-The pages under „Startseite und Hauptseiten“ and the header and footer exist exactly once. They cannot be deleted or copied. Names for screen readers, labels and messages of forms and the theme switch are part of the code.
+The pages under „Startseite und Hauptseiten“ and the header and footer exist exactly once. They cannot be deleted or copied. Names for screen readers, field labels and error messages of forms and the theme switch are part of the code.
 
 ## Four-eyes step
 
