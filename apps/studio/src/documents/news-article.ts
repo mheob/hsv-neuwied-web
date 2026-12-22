@@ -1,0 +1,50 @@
+import { DocumentTextIcon } from '@sanity/icons/DocumentText';
+import { defineArrayMember, defineField, defineType } from 'sanity';
+
+import { defineTitleField, slugField, teaserField } from '../lib/fields.ts';
+import { requireGerman } from '../lib/validation.ts';
+
+export const newsArticle = defineType({
+	fields: [
+		defineTitleField('Überschrift'),
+		slugField,
+		defineField({
+			description: 'Bestimmt die Reihenfolge und steht über der Meldung.',
+			initialValue: () => new Date().toISOString(),
+			name: 'publishedAt',
+			title: 'Datum',
+			type: 'datetime',
+			validation: (rule) => rule.required().error('Das Datum ist erforderlich.'),
+		}),
+		teaserField,
+		defineField({ name: 'photo', title: 'Foto', type: 'photo' }),
+		defineField({
+			name: 'body',
+			title: 'Text',
+			type: 'localeRichText',
+			validation: (rule) => rule.custom(requireGerman('Der Text ist erforderlich.')),
+		}),
+		defineField({
+			description: 'Die Meldung erscheint dann auch dort.',
+			name: 'relatedTo',
+			of: [
+				defineArrayMember({ to: [{ type: 'department' }, { type: 'group' }], type: 'reference' }),
+			],
+			title: 'Gehört zu',
+			type: 'array',
+			validation: (rule) => rule.unique(),
+		}),
+	],
+	icon: DocumentTextIcon,
+	name: 'newsArticle',
+	orderings: [
+		{
+			by: [{ direction: 'desc', field: 'publishedAt' }],
+			name: 'publishedAt',
+			title: 'Neueste zuerst',
+		},
+	],
+	preview: { select: { media: 'photo', subtitle: 'publishedAt', title: 'title.de' } },
+	title: 'Meldung',
+	type: 'document',
+});

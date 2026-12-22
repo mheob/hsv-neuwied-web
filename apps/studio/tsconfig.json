@@ -1,0 +1,5 @@
+{
+	"extends": "@mheob/tsconfig/react",
+	"compilerOptions": { "allowImportingTsExtensions": true, "types": ["vite-plus/client"] },
+	"include": ["src", "sanity.config.ts", "sanity.cli.ts"]
+}
