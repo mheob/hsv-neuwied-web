@@ -1,7 +1,7 @@
 import { useId, type ChangeEventHandler } from 'react';
 
-import { getDescribedBy } from '../lib/get-described-by.ts';
 import { FieldMessages } from './field-messages.tsx';
+import { getDescribedBy } from './get-described-by.ts';
 
 export interface RadioCardOption {
 	description?: string;
