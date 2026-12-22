@@ -1,8 +1,8 @@
 import { UsersIcon } from '@sanity/icons/Users';
-import type { FieldDefinition } from 'sanity';
 import { defineField, defineType } from 'sanity';
 
 import {
+	defineLabel,
 	defineTitleField,
 	heroField,
 	questionsField,
@@ -10,26 +10,6 @@ import {
 	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
-import { requireGerman } from '../lib/validation.ts';
-
-/**
- * Defines a short text that every profile shows. It starts with a proposal, so the page can go online
- * without filling in all of them.
- *
- * @param name - The name of the field.
- * @param title - The label for the editor.
- * @param proposal - The German text of a new document.
- * @returns The field.
- */
-function defineLabel(name: string, title: string, proposal: string): FieldDefinition {
-	return defineField({
-		initialValue: { de: proposal },
-		name,
-		title,
-		type: 'localeString',
-		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
-	});
-}
 
 /** The overview of all offers and the texts that the profiles of the teams and groups share. */
 export const offersPage = defineType({

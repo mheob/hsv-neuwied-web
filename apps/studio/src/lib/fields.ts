@@ -159,3 +159,22 @@ export const heroField = defineField({
 	type: 'hero',
 	validation: (rule) => rule.required().error('Der Einstieg ist erforderlich.'),
 });
+
+/**
+ * Defines a short text of a page, such as a heading. It starts with a proposal, so the page can go
+ * online without filling in all of them.
+ *
+ * @param name - The name of the field.
+ * @param title - The label for the editor.
+ * @param proposal - The German text of a new document.
+ * @returns The field.
+ */
+export function defineLabel(name: string, title: string, proposal: string): FieldDefinition {
+	return defineField({
+		initialValue: { de: proposal },
+		name,
+		title,
+		type: 'localeString',
+		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
+	});
+}
