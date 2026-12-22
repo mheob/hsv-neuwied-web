@@ -4,7 +4,7 @@ import { TextLink } from './text-link.tsx';
 
 export interface PersonCardProps {
 	/** A role address of the club, never a private one. */
-	email?: string;
+	email?: string | undefined;
 	name: string;
 	/** A portrait. Without one the card shows the initials. */
 	photo?: ReactNode;

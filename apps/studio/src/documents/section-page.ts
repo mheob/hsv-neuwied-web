@@ -12,7 +12,7 @@ import {
 import { validateReview } from '../lib/review.ts';
 
 /**
- * A page with a fixed address that shows a list, e.g. „Angebote“ or „Partner“. The entries of the
+ * A page with a fixed address that shows a list, e.g. „Aktuelles“ or „Partner“. The entries of the
  * list are documents of their own.
  */
 export const sectionPage = defineType({

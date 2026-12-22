@@ -30,6 +30,19 @@ export function useTranslations(locale: Locale): (key: TranslationKey) => string
 }
 
 /**
+ * Fills the placeholders of a text.
+ *
+ * @param text - The text, e.g. `ab {min} Jahren`.
+ * @param values - The value for each placeholder.
+ * @returns The text with the values. A placeholder without a value stays.
+ */
+export function fillText(text: string, values: Readonly<Record<string, number | string>>): string {
+	return text.replaceAll(/\{(?<name>\w+)\}/gu, (match, name: string) =>
+		String(values[name] ?? match),
+	);
+}
+
+/**
  * Reads the locale from the first segment of a pathname.
  *
  * @param pathname - The pathname of a URL, e.g. `/en/teams`.
