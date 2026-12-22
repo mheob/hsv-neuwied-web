@@ -36,7 +36,7 @@ const statusCodes: Record<Result, number> = {
 
 const maxBytes = 50_000;
 const maxLengths = { birthYear: 4, email: 254, message: 5000, name: 100, phone: 40 };
-const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/u;
+const emailPattern = /^[^\s@,;<>]+@(?:[^\s@,;<>.]+\.)+[^\s@,;<>.]+$/u;
 const birthYearPattern = /^(?:19|20)\d{2}$/u;
 
 function getText(form: FormData, name: string): string {
@@ -125,7 +125,7 @@ function writeText(
 
 async function readForm(request: Request): Promise<FormData | undefined> {
 	const length = Number(request.headers.get('content-length') ?? Number.NaN);
-	if (!(length <= maxBytes)) {
+	if (Number.isNaN(length) || length > maxBytes) {
 		return undefined;
 	}
 

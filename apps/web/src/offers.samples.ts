@@ -87,8 +87,8 @@ export const course: Group = {
 	kind: 'course',
 	maxAge: 6,
 	minAge: 3,
-	slug: 'turnkloetzen',
-	title: text('Turnklötzen'),
+	slug: 'turnkloetzchen',
+	title: text('Turnklötzchen'),
 };
 
 export const department: Department = {

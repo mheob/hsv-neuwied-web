@@ -11,6 +11,7 @@ import {
 import type { Topic } from '../contact.ts';
 import type { Locale } from '../i18n/config.ts';
 import { useTranslations } from '../i18n/utils.ts';
+import { sendForm } from './send-form.ts';
 
 /** The texts of the form from Sanity. */
 export interface ContactFormTexts {
@@ -60,19 +61,6 @@ function getField(target: EventTarget): Field | undefined {
 		target instanceof HTMLTextAreaElement
 		? target
 		: undefined;
-}
-
-async function send(form: HTMLFormElement): Promise<boolean> {
-	try {
-		const response = await fetch(form.action, {
-			body: new FormData(form),
-			headers: { accept: 'application/json' },
-			method: 'POST',
-		});
-		return response.ok;
-	} catch {
-		return false;
-	}
 }
 
 /**
@@ -139,7 +127,7 @@ export function ContactForm({
 		}
 
 		setStatus('sending');
-		setStatus((await send(event.currentTarget)) ? 'sent' : 'failed');
+		setStatus((await sendForm(event.currentTarget)) ? 'sent' : 'failed');
 	}
 
 	const title = (

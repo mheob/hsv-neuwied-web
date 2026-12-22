@@ -14,6 +14,15 @@ describe('server code', () => {
 		expect(environment.ASSETS.fetch).not.toHaveBeenCalled();
 	});
 
+	it('hands messages of the contact forms over', async () => {
+		const response = await worker.fetch(
+			new Request('https://example.com/api/contact'),
+			environment,
+		);
+
+		expect(response.status).toBe(405);
+	});
+
 	it('leaves every other address to the static files', async () => {
 		const response = await worker.fetch(new Request('https://example.com/nix'), environment);
 
