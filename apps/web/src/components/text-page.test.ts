@@ -53,6 +53,75 @@ describe(TextPage, () => {
 		expect(html).toContain('↗');
 	});
 
+	it('renders subheadings, lists and photos with their credit', () => {
+		const item = { _type: 'block' as const, level: 1, style: 'normal' as const };
+		const photo = {
+			alt: { _type: 'localeString' as const, de: 'Sportplatz' },
+			asset: { _ref: 'image-abc123-1200x800-jpg', _type: 'reference' as const },
+			credit: 'Erika Muster',
+			crop: null,
+			hotspot: null,
+		};
+		const html = render({
+			...content,
+			body: {
+				de: [
+					{
+						_key: 'c',
+						_type: 'block',
+						children: [{ _key: 'c1', _type: 'span', text: 'Unterpunkt' }],
+						style: 'h3',
+					},
+					{
+						...item,
+						_key: 'd',
+						children: [{ _key: 'd1', _type: 'span', text: 'Punkt' }],
+						listItem: 'bullet',
+					},
+					{
+						...item,
+						_key: 'e',
+						children: [{ _key: 'e1', _type: 'span', text: 'Schritt' }],
+						listItem: 'number',
+					},
+					{ ...photo, _key: 'f', _type: 'photo' },
+				],
+				en: null,
+			},
+		});
+
+		expect(html).toContain('>Unterpunkt</h3>');
+		expect(html).toMatch(/<ul[^>]*><li>Punkt<\/li><\/ul>/u);
+		expect(html).toMatch(/<ol[^>]*><li>Schritt<\/li><\/ol>/u);
+		expect(html).toContain('alt="Sportplatz"');
+		expect(html).toContain('© Erika Muster');
+	});
+
+	it('renders questions, and only downloads that have a file', () => {
+		const download = {
+			description: null,
+			title: { _type: 'localeString' as const, de: 'Satzung' },
+		};
+		const html = render({
+			...content,
+			downloads: [
+				{ ...download, id: 'a', url: 'https://cdn.sanity.io/satzung.pdf' },
+				{ ...download, id: 'b', title: { _type: 'localeString', de: 'Leer' }, url: null },
+			],
+			questions: [
+				{
+					_key: 'q',
+					answer: null,
+					question: { _type: 'localeString', de: 'Wann?' },
+				},
+			],
+		});
+
+		expect(html).toContain('Wann?');
+		expect(html).toContain('href="https://cdn.sanity.io/satzung.pdf"');
+		expect(html).not.toContain('Leer');
+	});
+
 	it('stops the build when the text is missing', () => {
 		expect(() => render({ ...content, body: null })).toThrow('„Text“');
 	});
