@@ -25,7 +25,7 @@ export interface PageHeroProps {
  * @param props.place - Where editors find the page in the Studio.
  * @returns The rendered section.
  */
-export function PageHero({ content, locale, place }: PageHeroProps) {
+export function PageHero({ content, locale, place }: Readonly<PageHeroProps>) {
 	const { buttons, eyebrow, lead, photo, title } = requireContent(content, `${place} → „Einstieg“`);
 	const links = resolveLinks(buttons, locale);
 	const image = getPhotoAttributes(photo, locale);
