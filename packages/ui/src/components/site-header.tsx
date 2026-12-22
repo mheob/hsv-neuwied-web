@@ -21,8 +21,8 @@ export interface LanguageItem {
 }
 
 export interface SiteHeaderProps {
-	/** The button next to the navigation. */
-	action: { href: string; label: string };
+	/** The button next to the navigation. Without one the space stays empty. */
+	action?: { href: string; label: string } | undefined;
 	homeHref: string;
 	labels: {
 		/** The name of the language list. */
@@ -139,9 +139,11 @@ export function SiteHeader({
 						<LanguageList label={labels.language} languages={languages} />
 						{themeControl}
 					</div>
-					<div className="hidden md:block">
-						<ButtonLink href={action.href}>{action.label}</ButtonLink>
-					</div>
+					{action === undefined ? null : (
+						<div className="hidden md:block">
+							<ButtonLink href={action.href}>{action.label}</ButtonLink>
+						</div>
+					)}
 					<button
 						aria-label={labels.menu}
 						className="hover:bg-night-raised flex size-12 cursor-pointer items-center justify-center border-2 border-white xl:hidden"
@@ -193,9 +195,11 @@ export function SiteHeader({
 							))}
 						</ul>
 					</nav>
-					<div className="grid md:hidden">
-						<ButtonLink href={action.href}>{action.label}</ButtonLink>
-					</div>
+					{action === undefined ? null : (
+						<div className="grid md:hidden">
+							<ButtonLink href={action.href}>{action.label}</ButtonLink>
+						</div>
+					)}
 					<div className="flex items-center justify-between gap-4">
 						<LanguageList label={labels.language} languages={languages} />
 						{menuThemeControl}

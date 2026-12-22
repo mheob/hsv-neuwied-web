@@ -1,0 +1,75 @@
+import { dataset, projectId } from '@hsv-web/shared';
+import { createImageUrlBuilder } from '@sanity/image-url';
+
+import type { Locale } from '../i18n/config.ts';
+import { localize } from './localize.ts';
+import type { HomePageQueryResult } from './types.generated.ts';
+
+type HeroContent = NonNullable<NonNullable<HomePageQueryResult>['hero']>;
+
+/** A `photo` as the queries load it. */
+export type PhotoContent = NonNullable<HeroContent['photo']>;
+
+export interface PhotoAttributes {
+	alt: string;
+	/** The part of the photo that stays visible when the page crops it, as CSS `object-position`. */
+	position: string;
+	src: string;
+	srcSet: string;
+}
+
+const widths = [480, 768, 1200, 1600, 2000];
+const defaultWidth = 1200;
+const percent = 100;
+
+const builder = createImageUrlBuilder({ dataset, projectId });
+
+function toPercent(focus: number, start: number, end: number): string {
+	const share = (focus - start) / (1 - start - end);
+	return `${Math.round(Math.min(Math.max(share, 0), 1) * percent)}%`;
+}
+
+/**
+ * Translates the focus the editor set into the cropped photo, which is what the visitor gets.
+ *
+ * @param photo - The photo.
+ * @returns The value for `object-position`.
+ */
+export function getPhotoPosition(photo: PhotoContent): string {
+	const { crop, hotspot } = photo;
+	const { bottom = 0, left = 0, right = 0, top = 0 } = crop ?? {};
+	const { x = 0.5, y = 0.5 } = hotspot ?? {};
+
+	return hotspot === null ? '50% 50%' : `${toPercent(x, left, right)} ${toPercent(y, top, bottom)}`;
+}
+
+/**
+ * Builds the attributes of an image from a photo in Sanity, in several sizes.
+ *
+ * @param photo - The photo.
+ * @param locale - The locale of the current page.
+ * @returns The attributes, or `undefined` if no photo is uploaded.
+ */
+export function getPhotoAttributes(
+	photo: PhotoContent | null | undefined,
+	locale: Locale,
+): PhotoAttributes | undefined {
+	if (photo?.asset === null || photo?.asset === undefined) {
+		return undefined;
+	}
+
+	const { asset, crop, hotspot } = photo;
+	const image = builder.image({
+		asset,
+		...(crop === null ? {} : { crop }),
+		...(hotspot === null ? {} : { hotspot }),
+	});
+	const getUrl = (width: number): string => image.width(width).fit('max').auto('format').url();
+
+	return {
+		alt: localize(photo.alt, locale) ?? '',
+		position: getPhotoPosition(photo),
+		src: getUrl(defaultWidth),
+		srcSet: widths.map((width) => `${getUrl(width)} ${width}w`).join(', '),
+	};
+}

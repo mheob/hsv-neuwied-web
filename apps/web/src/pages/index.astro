@@ -1,12 +1,17 @@
 ---
-import { Hero } from '@hsv-web/ui';
-
-import { getLocaleFromPathname, useTranslations } from '../i18n/utils.ts';
+import { PageHero } from '../components/page-hero.tsx';
+import { getLocaleFromPathname } from '../i18n/utils.ts';
 import PageLayout from '../layouts/page-layout.astro';
+import { client } from '../sanity/client.ts';
+import { localize } from '../sanity/localize.ts';
+import { homePageQuery } from '../sanity/queries.ts';
+import { requireContent } from '../sanity/require-content.ts';
 
-const t = useTranslations(getLocaleFromPathname(Astro.url.pathname));
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = '„Startseite und Hauptseiten“ → „Startseite“';
+const { hero, teaser } = requireContent(await client.fetch(homePageQuery), place);
 ---
 
-<PageLayout>
-	<Hero eyebrow={t('home.eyebrow')} lead={t('home.intro')} title={t('home.title')} />
+<PageLayout description={localize(teaser, locale)}>
+	<PageHero content={hero} locale={locale} place={place} />
 </PageLayout>

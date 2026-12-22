@@ -49,5 +49,6 @@ The Studio enforces this step, the Sanity API does not. It protects against mist
 ```bash
 pnpm --filter @hsv-web/studio run dev        # http://localhost:3333
 pnpm --filter @hsv-web/studio run validate   # check the schema
+pnpm --filter @hsv-web/studio run typegen    # types of the queries of the website
 pnpm --filter @hsv-web/studio run deploy     # publish the Studio, needs a Sanity login as administrator
 ```

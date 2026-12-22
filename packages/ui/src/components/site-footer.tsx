@@ -14,10 +14,10 @@ export interface FooterColumn {
 }
 
 export interface SiteFooterProps {
-	claim: string;
+	claim?: string | undefined;
 	/** The groups of links. A group without links is left out. */
 	columns: FooterColumn[];
-	copyright: string;
+	copyright?: string | undefined;
 	logoAlt: string;
 }
 
@@ -52,9 +52,11 @@ export function SiteFooter({ claim, columns, copyright, logoAlt }: SiteFooterPro
 						src={logo}
 						width="923"
 					/>
-					<p className="font-display text-heading-m mt-3 font-extrabold uppercase italic">
-						{claim}
-					</p>
+					{claim === undefined ? null : (
+						<p className="font-display text-heading-m mt-3 font-extrabold uppercase italic">
+							{claim}
+						</p>
+					)}
 				</div>
 				{columns
 					.filter(({ links }) => links.length > 0)

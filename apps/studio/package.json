@@ -13,6 +13,7 @@
 		"test": "vp test run",
 		"test:coverage": "vp test run --coverage",
 		"typecheck": "tsc --noEmit",
+		"typegen": "sanity schema extract --path .sanity/schema.json --force && sanity typegen generate",
 		"validate": "sanity schema validate --level warning"
 	},
 	"dependencies": {

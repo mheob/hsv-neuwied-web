@@ -8,7 +8,7 @@ describe(useTranslations, () => {
 	});
 
 	it('falls back to German for an untranslated English text', () => {
-		expect(useTranslations('en')('home.intro')).toBe('Die neue Website ist in Arbeit.');
+		expect(useTranslations('en')('header.menu')).toBe('Menü');
 	});
 });
 

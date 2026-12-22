@@ -1,3 +1,4 @@
+import { apiVersion } from '@hsv-web/shared';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { ClockIcon } from '@sanity/icons/Clock';
 import { UsersIcon } from '@sanity/icons/Users';
@@ -13,7 +14,6 @@ import {
 	requestReview,
 	type Review,
 } from './lib/review.ts';
-import { apiVersion } from './project.ts';
 
 /**
  * Builds the function that saves the review in the draft and creates the draft if there is none.

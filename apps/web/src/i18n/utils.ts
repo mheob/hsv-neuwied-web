@@ -23,7 +23,7 @@ function lookup(dictionary: PartialDictionary, key: TranslationKey): string | un
  * back to German, so a page never shows a bare key.
  *
  * @param locale - The locale of the current page.
- * @returns A function that returns the text for a key such as `home.title`.
+ * @returns A function that returns the text for a key such as `header.menu`.
  */
 export function useTranslations(locale: Locale): (key: TranslationKey) => string {
 	return (key) => lookup(dictionaries[locale], key) ?? lookup(de satisfies Dictionary, key) ?? key;

@@ -1,52 +1,41 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { getFooterColumns, getMainNavigation, getTrialAction } from './navigation.ts';
+import { getFooterColumns, getMainNavigation } from './navigation.ts';
+import type { LinkContent } from './sanity/links.ts';
 
-function getCurrentLabels(pathname: string): string[] {
-	return getMainNavigation(pathname, 'de')
-		.filter(({ isCurrent }) => isCurrent === true)
-		.map(({ label }) => label);
+const offers: LinkContent & { _key: string } = {
+	_key: 'offers',
+	anchor: null,
+	kind: 'internal',
+	label: { _type: 'localeString', de: 'Angebote' },
+	page: { id: 'offersPage', slug: null, type: 'sectionPage' },
+	url: null,
+};
+
+function isOffersCurrent(pathname: string): boolean | undefined {
+	return getMainNavigation([offers], pathname, 'de').at(0)?.isCurrent;
 }
 
 describe(getMainNavigation, () => {
-	it('marks no entry on the home page', () => {
-		expect(getCurrentLabels('/')).toStrictEqual([]);
-	});
-
 	it('marks the entry of the current page and of the pages below it', () => {
-		expect(getCurrentLabels('/angebote')).toStrictEqual(['Angebote']);
-		expect(getCurrentLabels('/angebote/e-jugend')).toStrictEqual(['Angebote']);
+		expect(isOffersCurrent('/angebote')).toBe(true);
+		expect(isOffersCurrent('/angebote/e-jugend')).toBe(true);
 	});
 
-	it('ignores a page that only starts with the same letters', () => {
-		expect(getCurrentLabels('/vereinsheim')).toStrictEqual([]);
-	});
-
-	it('links to the pages of the locale', () => {
-		expect(getMainNavigation('/en', 'en').at(0)?.href).toBe('/en/angebote');
-	});
-});
-
-describe(getTrialAction, () => {
-	it('links to the section about trial training', () => {
-		expect(getTrialAction('de')).toStrictEqual({
-			href: '/mitglied-werden#probetraining',
-			label: 'Probetraining',
-		});
+	it('marks no entry on other pages', () => {
+		expect(isOffersCurrent('/')).toBe(false);
+		expect(isOffersCurrent('/angebotsliste')).toBe(false);
 	});
 });
 
 describe(getFooterColumns, () => {
-	it('contains the imprint and the privacy policy', () => {
-		const labels = getFooterColumns('de').flatMap(({ links }) => links.map(({ label }) => label));
+	it('keeps the columns with the links that lead somewhere', () => {
+		const title = { _type: 'localeString', de: 'Mehr' } as const;
+		const links = [offers, { ...offers, page: null }];
 
-		expect(labels).toStrictEqual(expect.arrayContaining(['Impressum', 'Datenschutz']));
-	});
-
-	it('marks the social channels as external', () => {
-		const channels = getFooterColumns('de').find(({ title }) => title === 'Folg uns')?.links;
-
-		expect(channels?.map(({ label }) => label)).toStrictEqual(['Instagram', 'Facebook', 'YouTube']);
-		expect(channels?.every(({ isExternal }) => isExternal === true)).toBe(true);
+		expect(getFooterColumns([{ _key: 'more', links, title }], 'de')).toStrictEqual([
+			{ links: [{ href: '/angebote', isExternal: false, label: 'Angebote' }], title: 'Mehr' },
+		]);
+		expect(getFooterColumns(null, 'de')).toStrictEqual([]);
 	});
 });

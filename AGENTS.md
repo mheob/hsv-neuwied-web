@@ -29,12 +29,12 @@ pnpm run changeset     # changelog entry
 
 ### Code
 
-- The site is German only for the MVP, but every visible text and content field must be ready for a second language. Visible texts live in `apps/web/src/i18n/de.ts` (source of truth, typed keys); other locales are partial and fall back to German. Pages read the locale with `getLocaleFromPathname` and call `useTranslations(locale)`; never hard-code a visible text in a page. German has no URL prefix, English will live under `/en/`.
+- The site is German only for the MVP, but every visible text and content field must be ready for a second language. The texts that are part of the code live in `apps/web/src/i18n/de.ts` (source of truth, typed keys); other locales are partial and fall back to German. Pages read the locale with `getLocaleFromPathname` and call `useTranslations(locale)`; never hard-code a visible text in a page. German has no URL prefix, English will live under `/en/`.
 - No trackers, no cookies, no embeds: the site needs no cookie banner.
 - Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
 - `packages/ui/src/styles/tokens.css` holds the design tokens of corporate design 2027. The Tailwind default colors, radii and shadows are off. Use the semantic colors (`bg-surface`, `text-heading`, …), they carry a light and a dark value; the palette (`blue-500`) and the `night` colors look the same in both themes. The theme follows the system unless `data-theme` on the root element forces one. A new foreground color goes into the contrast pairs in `tokens.test.ts`.
 - Header, hero and footer are dark blue in both themes. They use the `night-area` utility, which switches the semantic colors inside to their dark values, so components need no variant for dark areas.
-- Pages use `apps/web/src/layouts/page-layout.astro`; the links of header and footer live in `apps/web/src/navigation.ts`. `/komponenten` shows every component and exists only in `pnpm run dev`; add new components there.
+- Pages use `apps/web/src/layouts/page-layout.astro`, which loads header and footer from Sanity. The opening of a page is `PageHero`. `/komponenten` shows every component and exists only in `pnpm run dev`; add new components there.
 - Domain logic without a UI lives in `packages/shared`. Youth teams store only their age class; season (from 1 July) and birth years come from `getSeason` and `getBirthYears`, never from a text somebody maintains.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
 - Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.
@@ -47,6 +47,9 @@ pnpm run changeset     # changelog entry
 - Photos of children and topics of the board pass a four-eyes step (`src/lib/review.ts`). A document type with a `photo` or a rich text needs `reviewField` and `validateReview`. Roles and the step are described in `apps/studio/README.md`.
 - Every text, link, button and photo a visitor sees comes from Sanity: `navigation` (header), `footer`, `homePage`, `membershipPage` and `sectionPage` (one per overview page). Code keeps only names for screen readers, form labels and messages, and the theme switch.
 - These documents exist exactly once, with a fixed id (`src/lib/singletons.ts`). The ids and paths of the pages are in `sitePages` of `@hsv-web/shared`. An entry of a menu or a button is a `siteLink`, never a plain URL to a page of the site.
+- The website reads Sanity only while it is built, with the code in `apps/web/src/sanity`: queries in `queries.ts` (`defineQuery`), `localize` for the language, `resolveLink` for a `siteLink` (it returns nothing when the page is not published), `requireContent` for content no page works without. A new document type with its own page gets its address in `links.ts`.
+- After a change of a query or of the schema run `pnpm --filter @hsv-web/studio run typegen` and commit `types.generated.ts`.
+- The build of `apps/web` is not cached by Turbo, because the content can change without a change of the code.
 - Published content depends on field names and stored values: rename or remove one only together with a migration.
 
 ### CI and automation
