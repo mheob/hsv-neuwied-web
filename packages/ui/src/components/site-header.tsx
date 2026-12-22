@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-import logo from '../assets/logo-white-border.svg?url';
+import logo from '../assets/logo-compact.svg?url';
 import { joinClassNames } from '../lib/class-names.ts';
 import { ButtonLink } from './button.tsx';
 
