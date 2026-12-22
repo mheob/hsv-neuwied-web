@@ -60,5 +60,6 @@ pnpm run changeset     # changelog entry
 
 - The site is static and runs as Cloudflare Workers static assets (`apps/web/wrangler.jsonc`, `assets.directory` is `./dist`). Add the `@astrojs/cloudflare` adapter only when a page needs server code.
 - Previews and production come from Cloudflare Workers Builds (Git integration), not from a GitHub Actions workflow, so no Cloudflare token lives in this repository. Build settings there: root directory `/`, build command `pnpm run build`, deploy command `pnpm --filter @hsv-web/web exec wrangler deploy`.
+- A webhook of Sanity starts a build through a deploy hook of Cloudflare after content is published or removed. Both are set up in the web interfaces, `apps/studio/README.md` describes the values. The URL of the hook is a secret and never goes into this repository.
 - `minimumReleaseAgeExclude` holds `@mheob/*` and nothing else. pnpm adds an entry itself when an install hits a package that is too new; remove such entries and pick an older version instead.
 - The lint rule `import/exports-last` is off: exports stay next to their declaration.
