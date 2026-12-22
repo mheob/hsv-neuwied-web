@@ -1,7 +1,6 @@
 ---
 /* The overview of the shared components, only served by `astro dev` (see `astro.config.ts`). The
    texts are samples, so they are not part of the i18n files. */
-import { FilterChip } from '@hsv-web/ui';
 
 import ArticleCard from '../components/article-card.astro';
 import Breadcrumbs from '../components/breadcrumbs.astro';
@@ -10,12 +9,14 @@ import ContactCards from '../components/contact-cards.astro';
 import DownloadList from '../components/download-list.astro';
 import Facts from '../components/facts.astro';
 import FaqItem from '../components/faq-item.astro';
+import FilterChip from '../components/filter-chip.astro';
 import { Button } from '../components/forms/button.tsx';
 import { SelectField, TextareaField, TextField } from '../components/forms/form-field.tsx';
 import { RadioCardGroup } from '../components/forms/radio-card-group.tsx';
 import Hero from '../components/hero.astro';
 import NewsCard from '../components/news-card.astro';
 import OfferCard from '../components/offer-card.astro';
+import OfferFinder from '../components/offer-finder.astro';
 import PageHero from '../components/page-hero.astro';
 import PartnerCard from '../components/partner-card.astro';
 import PartnerTile from '../components/partner-tile.astro';
@@ -64,6 +65,14 @@ const textPage: TextPageContent = {
 	teaser: null,
 	title: label('Textseite'),
 };
+
+const finderCard = { category: 'Fußball · Jugend', href: '#finder', linkLabel: 'Zum Steckbrief' };
+const finderOffers = [
+	{ ages: ['a'], description: '1 bis 4 Jahre', id: '1', title: 'Turnklötzchen' },
+	{ ages: ['a', 'b'], description: 'Jahrgänge 2020 und 2021', id: '2', title: 'G-Jugend' },
+	{ ages: ['b'], description: 'Jahrgänge 2016 und 2017', id: '3', title: 'E-Jugend' },
+	{ ages: ['b'], description: 'Jahrgänge 2018 und 2019', id: '4', title: 'F-Jugend' },
+].map((offer) => ({ ...finderCard, ...offer }));
 ---
 
 <PageLayout title="Komponenten">
@@ -99,6 +108,23 @@ const textPage: TextPageContent = {
 		<p class="mt-8">
 			<TextLink href="https://www.fussball.de" isExternal>Spielplan auf fussball.de</TextLink>
 		</p>
+	</section>
+
+	<section class="page-container pb-18" id="finder">
+		<h2 class="headline-section text-heading mb-6" id="finder-titel">
+			Angebotsfinder
+		</h2>
+		<OfferFinder
+			ages={[
+				{ id: 'a', label: '1 bis 4 Jahre' },
+				{ id: 'b', label: '5 bis 10 Jahre' },
+			]}
+			initialAge="b"
+			labelledBy="finder-titel"
+			locale="de"
+			offers={finderOffers}
+			photoSizes="100vw"
+		/>
 	</section>
 
 	<section class="page-container pb-18" id="karten">

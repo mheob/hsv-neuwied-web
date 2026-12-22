@@ -1,0 +1,26 @@
+---
+/* A toggle that filters a list, e.g. the ages of the offer finder. Put several into an element with
+   `role="group"` and a name. The look follows `aria-pressed`, so a script only changes that. */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'aria-pressed' | 'type'> {
+	/** Whether the filter is on. */
+	isSelected: boolean;
+}
+
+const { class: className, isSelected, ...rest } = Astro.props;
+---
+
+<button
+	aria-pressed={isSelected ? 'true' : 'false'}
+	class:list={[
+		'button-label border-primary min-h-13 cursor-pointer border-2 px-5 py-3',
+		'aria-pressed:bg-primary aria-pressed:text-primary-foreground',
+		'not-aria-pressed:bg-background not-aria-pressed:text-heading not-aria-pressed:hover:bg-selected',
+		className,
+	]}
+	type="button"
+	{...rest}
+>
+	<slot />
+</button>

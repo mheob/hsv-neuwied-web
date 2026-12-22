@@ -1,0 +1,52 @@
+---
+/* The latest messages beside a card that leads to social media. Renders nothing without messages and
+   card. */
+import type { Locale } from '../i18n/config.ts';
+import type { Article } from '../news.ts';
+import { resolveLinks } from '../sanity/links.ts';
+import { localize } from '../sanity/localize.ts';
+import ArticleCard from './article-card.astro';
+import SectionHead from './section-head.astro';
+import TextLink from './text-link.astro';
+import type { HomeContent } from './types.ts';
+
+interface Props {
+	/** All messages, the newest first. */
+	articles: readonly Article[];
+	/** The section from Sanity. */
+	content: HomeContent['news'];
+	locale: Locale;
+}
+
+/** Beside the card for social media there is room for two messages. */
+const maxArticles = 2;
+
+const { articles, content, locale } = Astro.props;
+const socialEyebrow = localize(content?.socialEyebrow, locale);
+const socialTitle = localize(content?.socialTitle, locale);
+---
+
+{content && (articles.length > 0 || socialTitle !== undefined) && (
+	<section aria-labelledby="aktuelles-titel" class="page-container py-12 md:py-18">
+		<SectionHead id="aktuelles-titel" links={content.links} locale={locale} title={content.title} />
+		<div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+			{articles.slice(0, maxArticles).map((article) => (
+				<ArticleCard article={article} locale={locale} />
+			))}
+			{socialTitle !== undefined && (
+				<div class="night-area flex flex-col items-start gap-2.5 p-6">
+					{socialEyebrow !== undefined && (
+						<p class="eyebrow-small text-night-muted">{socialEyebrow}</p>
+					)}
+					<h3 class="headline-block">{socialTitle}</h3>
+					<p class="text-night-soft whitespace-pre-line">{localize(content.socialLead, locale)}</p>
+					{resolveLinks(content.socialLinks, locale).map(({ href, isExternal, label }) => (
+						<TextLink href={href} isExternal={isExternal}>
+							{label}
+						</TextLink>
+					))}
+				</div>
+			)}
+		</div>
+	</section>
+)}

@@ -1,0 +1,76 @@
+---
+/* The way into the club on a blue band: photo, steps and buttons. Renders nothing until the section
+   is filled in. */
+import type { Locale } from '../i18n/config.ts';
+import { resolveLinks } from '../sanity/links.ts';
+import { localize } from '../sanity/localize.ts';
+import { getPhotoAttributes } from '../sanity/photo.ts';
+import ButtonLink from './button-link.astro';
+import ResponsivePhoto from './responsive-photo.astro';
+import type { HomeContent } from './types.ts';
+
+interface Props {
+	/** The section from Sanity. */
+	content: HomeContent['membership'];
+	locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const image = getPhotoAttributes(content?.photo, locale);
+const lead = localize(content?.lead, locale);
+const links = resolveLinks(content?.buttons, locale);
+const steps = content?.steps ?? [];
+---
+
+{content && (
+	<section
+		aria-labelledby="mitglied-titel"
+		class="text-night-foreground relative overflow-hidden bg-blue-500 scheme-dark"
+	>
+		{image && (
+			<div class="aspect-4/3 w-full sm:aspect-video lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:h-full lg:w-[55%] lg:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] [&_img]:size-full [&_img]:object-cover">
+				<ResponsivePhoto image={image} sizes="(min-width: 64rem) 55vw, 100vw" />
+			</div>
+		)}
+		<div class="page-container">
+			<div
+				class={
+					image === undefined
+						? 'max-w-180 py-12 md:py-18'
+						: 'py-12 lg:ml-auto lg:flex lg:min-h-105 lg:w-[45%] lg:flex-col lg:justify-center lg:py-18 lg:pl-8'
+				}
+			>
+				<h2 class="headline-section wrap-break-word hyphens-auto" id="mitglied-titel">
+					{localize(content.title, locale)}
+				</h2>
+				{lead !== undefined && (
+					<p class="text-lead text-night-soft mt-4 max-w-130 whitespace-pre-line">{lead}</p>
+				)}
+				{steps.length > 0 && (
+					<ol class="mt-6 grid gap-2.5">
+						{steps.map((step, index) => (
+							<li class="flex items-baseline gap-4">
+								<span
+									aria-hidden="true"
+									class="font-display text-heading-m text-night-soft font-extrabold italic"
+								>
+									{index + 1}
+								</span>
+								{localize(step, locale)}
+							</li>
+						))}
+					</ol>
+				)}
+				{links.length > 0 && (
+					<div class="mt-7 flex flex-wrap gap-3">
+						{links.map(({ href, label }, index) => (
+							<ButtonLink href={href} variant={index === 0 ? 'filled' : 'outline'}>
+								{label}
+							</ButtonLink>
+						))}
+					</div>
+				)}
+			</div>
+		</div>
+	</section>
+)}
