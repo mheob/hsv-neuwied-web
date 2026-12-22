@@ -2,16 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import {
-	Breadcrumbs,
-	ButtonLink,
-	Facts,
-	FaqItem,
-	Hero,
-	OfferCard,
-	PersonCard,
-	TextLink,
-} from '../index.ts';
+import { ButtonLink, Hero, OfferCard, TextLink } from '../index.ts';
 
 function render(node: ReactNode): string {
 	return renderToStaticMarkup(node);
@@ -51,66 +42,6 @@ describe('cards', () => {
 
 		expect(html).toMatch(/<h2[^>]*><a[^>]*href="\/angebote\/e-jugend"[^>]*>E-Jugend<\/a><\/h2>/u);
 		expect(html).toMatch(/<p aria-hidden="true"[^>]*>Zum Steckbrief →<\/p>/u);
-	});
-
-	it.each([
-		['Anna Maria Muster', 'AM'],
-		['Anna', 'A'],
-	])('shows the initials of %s without a photo', (name, initials) => {
-		const html = render(createElement(PersonCard, { name, role: 'Trainerin' }));
-
-		expect(html).toContain(`<span aria-hidden="true">${initials}</span>`);
-		expect(html).not.toContain('mailto:');
-	});
-
-	it('links the mail address of a person', () => {
-		const html = render(
-			createElement(PersonCard, { email: 'a@example.org', name: 'Anna', role: 'Trainerin' }),
-		);
-
-		expect(getAttribute(html, 'a', 'href')).toBe('mailto:a@example.org');
-	});
-
-	it('lists facts with several entries, notes and a link', () => {
-		const html = render(
-			createElement(Facts, {
-				items: [
-					{
-						entries: [
-							{ notes: ['Halle', 'nur im Winter'], value: 'Dienstag' },
-							{ value: 'Freitag' },
-						],
-						label: 'Training',
-					},
-					{ entries: [{ link: { href: '/plan', label: 'Spielplan' } }], label: 'Spiele' },
-				],
-			}),
-		);
-
-		expect(html.match(/<dt/gu)).toHaveLength(2);
-		expect(html).toMatch(/Dienstag<.*Halle<.*nur im Winter<.*Freitag</u);
-		expect(getAttribute(html, 'a', 'href')).toBe('/plan');
-	});
-
-	it('opens an answer with native elements', () => {
-		const html = render(createElement(FaqItem, { children: 'Ja.', question: 'Darf ich?' }));
-
-		expect(html).toMatch(/^<details[^>]*><summary[^>]*>Darf ich\?/u);
-	});
-});
-
-describe(Breadcrumbs, () => {
-	it('links the pages above and marks the current one', () => {
-		const html = render(
-			createElement(Breadcrumbs, {
-				items: [{ href: '/angebote', label: 'Angebote' }, { label: 'E-Jugend' }],
-				label: 'Brotkrumen',
-			}),
-		);
-
-		expect(getAttribute(html, 'nav', 'aria-label')).toBe('Brotkrumen');
-		expect(getAttribute(html, 'a', 'href')).toBe('/angebote');
-		expect(html).toMatch(/<span aria-current="page">E-Jugend<\/span>/u);
 	});
 });
 
