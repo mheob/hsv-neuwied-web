@@ -1,10 +1,7 @@
-import type { MailEnvironment } from './mail.ts';
+import { type ContactEnvironment, handleContact } from './contact.ts';
 
 /** What the Worker gets from `wrangler.jsonc` and its secrets. */
-export interface WorkerEnvironment extends MailEnvironment {
-	/** The static files in `dist`. */
-	ASSETS: { fetch: (request: Request) => Promise<Response> };
-}
+export type WorkerEnvironment = ContactEnvironment;
 
 /**
  * Server code of the website. Cloudflare calls it for `/api/*` (`run_worker_first` in
@@ -13,8 +10,12 @@ export interface WorkerEnvironment extends MailEnvironment {
  */
 const worker = {
 	async fetch(request: Request, environment: WorkerEnvironment): Promise<Response> {
-		if (!new URL(request.url).pathname.startsWith('/api/')) {
+		const { pathname } = new URL(request.url);
+		if (!pathname.startsWith('/api/')) {
 			return environment.ASSETS.fetch(request);
+		}
+		if (pathname === '/api/contact') {
+			return handleContact(request, environment);
 		}
 
 		return Response.json(

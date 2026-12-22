@@ -3,8 +3,11 @@
    published in Sanity neither exists, just like the links to it. */
 import type { GetStaticPaths } from 'astro';
 
+import { ContactForm } from '../../components/contact-form.tsx';
 import { GroupProfile } from '../../components/group-profile.tsx';
 import { OffersOverview } from '../../components/offers-overview.tsx';
+import { RichText } from '../../components/rich-text.tsx';
+import { type ContactPage, getContactFormGroup, getContactFormTexts } from '../../contact.ts';
 import { getLocaleFromPathname } from '../../i18n/utils.ts';
 import PageLayout from '../../layouts/page-layout.astro';
 import {
@@ -16,17 +19,22 @@ import {
 } from '../../offers.ts';
 import { client } from '../../sanity/client.ts';
 import { localize } from '../../sanity/localize.ts';
-import { offersQuery } from '../../sanity/queries.ts';
+import { contactPageQuery, offersQuery } from '../../sanity/queries.ts';
 import { requireContent } from '../../sanity/require-content.ts';
 
 interface Props {
+	/** Holds the texts of the contact form. Without it the profiles have none. */
+	contactPage?: ContactPage | null;
 	departments: Department[];
 	page: OffersPage;
 	profile?: { department: Department; group: Group };
 }
 
 export const getStaticPaths = (async () => {
-	const { departments, page } = await client.fetch(offersQuery);
+	const [{ departments, page }, contactPage] = await Promise.all([
+		client.fetch(offersQuery),
+		client.fetch(contactPageQuery),
+	]);
 	if (page === null) {
 		return [];
 	}
@@ -34,20 +42,22 @@ export const getStaticPaths = (async () => {
 	const profiles = departments.flatMap((department) =>
 		department.groups.map((group) => ({
 			params: { slug: group.slug },
-			props: { departments, page, profile: { department, group } },
+			props: { contactPage, departments, page, profile: { department, group } },
 		})),
 	);
 
 	return [{ params: { slug: undefined }, props: { departments, page } }, ...profiles];
 }) satisfies GetStaticPaths;
 
-const { departments, page, profile } = Astro.props;
+const { contactPage, departments, page, profile } = Astro.props;
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const date = new Date();
 const title =
 	profile === undefined
 		? requireContent(localize(page.title, locale), `${offersPlace} → „Titel“`)
 		: getOfferTitle(profile.group, locale);
+const formGroup = profile === undefined ? undefined : getContactFormGroup(profile.group);
+const hasForm = Boolean(contactPage) && formGroup !== undefined;
 const teaser = profile === undefined ? page.teaser : profile.group.teaser;
 ---
 
@@ -59,8 +69,20 @@ const teaser = profile === undefined ? page.teaser : profile.group.teaser;
 			date={date}
 			department={profile.department}
 			group={profile.group}
+			hasForm={hasForm}
 			locale={locale}
 			page={page}
-		/>
+		>
+			{contactPage && formGroup && (
+				<ContactForm
+					client:visible
+					group={formGroup}
+					locale={locale}
+					texts={getContactFormTexts(contactPage, locale)}
+				>
+					<RichText content={contactPage.form?.privacyNote} locale={locale} />
+				</ContactForm>
+			)}
+		</GroupProfile>
 	)}
 </PageLayout>

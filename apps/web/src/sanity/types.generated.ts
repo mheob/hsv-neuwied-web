@@ -70,6 +70,13 @@ export type OffersPageReference = {
   [internalGroqTypeReferenceTo]?: "offersPage";
 };
 
+export type ContactPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "contactPage";
+};
+
 export type SectionPageReference = {
   _ref: string;
   _type: "reference";
@@ -114,6 +121,7 @@ export type SiteLink = {
     | HomePageReference
     | MembershipPageReference
     | OffersPageReference
+    | ContactPageReference
     | SectionPageReference
     | PageReference
     | DepartmentReference
@@ -258,6 +266,38 @@ export type Navigation = {
     } & SiteLink
   >;
   button?: SiteLink;
+};
+
+export type ContactPage = {
+  _id: string;
+  _type: "contactPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  teaser?: LocaleText;
+  hero?: Hero;
+  body?: LocaleRichText;
+  addressesTitle?: LocaleString;
+  questions?: Array<
+    {
+      _key: string;
+    } & Question
+  >;
+  topics?: Array<{
+    label?: LocaleString;
+    email?: string;
+    asksBirthYear?: boolean;
+    _type: "topic";
+    _key: string;
+  }>;
+  form?: {
+    title?: LocaleString;
+    button?: LocaleString;
+    privacyNote?: LocaleRichText;
+    success?: LocaleText;
+  };
+  review?: Review;
 };
 
 export type DownloadReference = {
@@ -775,6 +815,7 @@ export type AllSanitySchemaTypes =
   | HomePageReference
   | MembershipPageReference
   | OffersPageReference
+  | ContactPageReference
   | SectionPageReference
   | PageReference
   | DepartmentReference
@@ -794,6 +835,7 @@ export type AllSanitySchemaTypes =
   | LocaleString
   | Footer
   | Navigation
+  | ContactPage
   | DownloadReference
   | MembershipPage
   | ClubPage
@@ -840,6 +882,11 @@ export type FrameQueryResult = {
               id: string;
               slug: null;
               type: "clubPage";
+            }
+          | {
+              id: string;
+              slug: null;
+              type: "contactPage";
             }
           | {
               id: string;
@@ -903,6 +950,11 @@ export type FrameQueryResult = {
         | {
             id: string;
             slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
             type: "homePage";
           }
         | {
@@ -953,6 +1005,11 @@ export type FrameQueryResult = {
             id: string;
             slug: null;
             type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
           }
         | {
             id: string;
@@ -1015,6 +1072,11 @@ export type HomePageQueryResult = {
             id: string;
             slug: null;
             type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
           }
         | {
             id: string;
@@ -1470,6 +1532,11 @@ export type OffersQueryResult = {
           | {
               id: string;
               slug: null;
+              type: "contactPage";
+            }
+          | {
+              id: string;
+              slug: null;
               type: "homePage";
             }
           | {
@@ -1547,6 +1614,11 @@ export type OffersQueryResult = {
             id: string;
             slug: null;
             type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
           }
         | {
             id: string;
@@ -1757,6 +1829,11 @@ export type PartnersPageQueryResult = {
         | {
             id: string;
             slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
             type: "homePage";
           }
         | {
@@ -1880,6 +1957,308 @@ export type PartnersPageQueryResult = {
   teaser: LocaleText | null;
   title: LocaleString | null;
 } | null;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: contactPageQuery
+// Query: *[_type == "contactPage" && _id == "contactPage"][0]{		addressesTitle,		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		form{ button, privacyNote{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		teaser,		title,		topics[]{ _key, asksBirthYear, email, label }	}
+export type ContactPageQueryResult = {
+  addressesTitle: LocaleString | null;
+  body: {
+    de: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "h2" | "h3" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "photo";
+          asset: SanityImageAssetReference | null;
+          media?: unknown;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+          alt: LocaleString | null;
+          people?: "adults" | "children" | "none";
+          hasConsent?: boolean;
+          credit: string | null;
+        }
+    > | null;
+    en: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "h2" | "h3" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "photo";
+          asset: SanityImageAssetReference | null;
+          media?: unknown;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+          alt: LocaleString | null;
+          people?: "adults" | "children" | "none";
+          hasConsent?: boolean;
+          credit: string | null;
+        }
+    > | null;
+  } | null;
+  form: {
+    button: LocaleString | null;
+    privacyNote: {
+      de: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+      en: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+    } | null;
+    success: LocaleText | null;
+    title: LocaleString | null;
+  } | null;
+  hero: {
+    buttons: Array<{
+      _key: string;
+      anchor: string | null;
+      kind: "external" | "internal" | null;
+      label: LocaleString | null;
+      page:
+        | {
+            id: string;
+            slug: null;
+            type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "homePage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "membershipPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "offersPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "sectionPage";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "department";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "group";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "newsArticle";
+          }
+        | {
+            id: string;
+            slug: string | null;
+            type: "page";
+          }
+        | null;
+      url: string | null;
+    }> | null;
+    eyebrow: LocaleString | null;
+    lead: LocaleText | null;
+    photo: {
+      alt: LocaleString | null;
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+    } | null;
+    title: LocaleText | null;
+  } | null;
+  questions: Array<{
+    _key: string;
+    answer: {
+      de: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+      en: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+    } | null;
+    question: LocaleString | null;
+  }> | null;
+  teaser: LocaleText | null;
+  title: LocaleString | null;
+  topics: Array<{
+    _key: string;
+    asksBirthYear: boolean | null;
+    email: string | null;
+    label: LocaleString | null;
+  }> | null;
+} | null;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: contactGroupsQuery
+// Query: *[_type == "group" && defined(slug.current) && defined(email) && defined(department->slug.current)]{		email,		"id": _id,		"slug": slug.current,		title	}
+export type ContactGroupsQueryResult = Array<{
+  email: string;
+  id: string;
+  slug: string;
+  title: LocaleString | null;
+}>;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: partnersQuery
@@ -2069,6 +2448,11 @@ export type NewsQueryResult = {
               id: string;
               slug: null;
               type: "clubPage";
+            }
+          | {
+              id: string;
+              slug: null;
+              type: "contactPage";
             }
           | {
               id: string;
@@ -2291,6 +2675,11 @@ export type MembershipPageQueryResult = {
             id: string;
             slug: null;
             type: "clubPage";
+          }
+        | {
+            id: string;
+            slug: null;
+            type: "contactPage";
           }
         | {
             id: string;
@@ -2589,6 +2978,11 @@ export type ClubQueryResult = {
           | {
               id: string;
               slug: null;
+              type: "contactPage";
+            }
+          | {
+              id: string;
+              slug: null;
               type: "homePage";
             }
           | {
@@ -2747,6 +3141,8 @@ declare global {
     '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
     '{\n\t"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\t\tageClass,\n\t\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t\tdescription{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t\temail,\n\t\t\tfixturesUrl,\n\t\t\t"id": _id,\n\t\t\tkind,\n\t\t\tmaxAge,\n\t\t\tminAge,\n\t\t\tpartnerClubs[]{ _key, name, url },\n\t\t\tphoto{ alt, asset, crop, hotspot },\n\t\t\t"slug": slug.current,\n\t\t\tteaser,\n\t\t\ttitle,\n\t\t\ttrainingNote,\n\t\t\ttrainingTimes[]{\n\t\t\t\t_key,\n\t\t\t\tendTime,\n\t\t\t\tnote,\n\t\t\t\tstartTime,\n\t\t\t\tvenue->{ city, directions, "id": _id, mapUrl, postalCode, street, title },\n\t\t\t\tweekday\n\t\t\t}\n\t\t},\n\t\t"id": _id,\n\t\tphoto{ alt, asset, crop, hotspot },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "offersPage" && _id == "offersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tprofileButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n}': OffersQueryResult;
     '\n\t*[_type == "sectionPage" && _id == "partnersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n': PartnersPageQueryResult;
+    '\n\t*[_type == "contactPage" && _id == "contactPage"][0]{\n\t\taddressesTitle,\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle,\n\t\ttopics[]{ _key, asksBirthYear, email, label }\n\t}\n': ContactPageQueryResult;
+    '\n\t*[_type == "group" && defined(slug.current) && defined(email) && defined(department->slug.current)]{\n\t\temail,\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\ttitle\n\t}\n': ContactGroupsQueryResult;
     '\n\t*[_type == "partner"] | order(coalesce(sortOrder, 999999) asc, name asc){\n\t\t_id,\n\t\tdescription,\n\t\tisMainPartner,\n\t\tlogo{ asset, crop, hotspot },\n\t\tname,\n\t\turl\n\t}\n': PartnersQueryResult;
     '{\n\t"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t"id": _id,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tpublishedAt,\n\t\t"relatedTo": relatedTo[]->{ "id": _id, title },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "sectionPage" && _id == "newsPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n}': NewsQueryResult;
     '\n\t*[_type == "membershipPage" && _id == "membershipPage"][0]{\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tfees[]{ _key, amount, label },\n\t\tfeesNote,\n\t\thandIn{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsteps,\n\t\tteaser,\n\t\ttitle,\n\t\ttrial{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }\n\t}\n': MembershipPageQueryResult;

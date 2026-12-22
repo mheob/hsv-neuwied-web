@@ -50,7 +50,7 @@ describe(OffersOverview, () => {
 	it('links every offer and tells who it is for', () => {
 		expect(html).toContain('href="/angebote/e-jugend"');
 		expect(html).toContain('Jahrgänge: 2016 und 2017');
-		expect(html).toContain('href="/angebote/turnkloetzen"');
+		expect(html).toContain('href="/angebote/turnkloetzchen"');
 		expect(html).toContain('Alter: 3 bis 6 Jahre');
 	});
 
@@ -83,6 +83,13 @@ describe(GroupProfile, () => {
 		expect(renderProfile()).toContain('mailto:e-jugend@hsv-neuwied.de');
 	});
 
+	it('shows a contact form next to the contact persons', () => {
+		const html = renderProfile({ children: 'Formular', hasForm: true });
+
+		expect(html).toMatch(/lg:grid-cols-\[1fr_1\.6fr\].*Ansprechpersonen.*Formular/u);
+		expect(renderProfile()).not.toContain('lg:grid-cols-[1fr_1.6fr]');
+	});
+
 	it('shows the second button once its page is published', () => {
 		const profileButton = {
 			_key: null,
@@ -109,7 +116,7 @@ describe(GroupProfile, () => {
 	});
 
 	it('leads to the neighbours in the department', () => {
-		expect(renderProfile()).toMatch(/href="\/angebote\/turnkloetzen"[^>]*>Turnklötzen</u);
+		expect(renderProfile()).toMatch(/href="\/angebote\/turnkloetzchen"[^>]*>Turnklötzchen</u);
 		expect(renderProfile({ group: course })).toMatch(
 			/href="\/angebote\/e-jugend"[^>]*><span aria-hidden="true">← <\/span>E-Jugend</u,
 		);

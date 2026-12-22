@@ -127,6 +127,30 @@ export const partnersPageQuery = defineQuery(`
 	}
 `);
 
+/** The contact page and the texts of every contact form. */
+export const contactPageQuery = defineQuery(`
+	*[_type == "contactPage" && _id == "contactPage"][0]{
+		addressesTitle,
+		body${localeRichText},
+		form{ button, privacyNote${localeRichText}, success, title },
+		hero{ ${heroFields} },
+		questions[]{ _key, answer${localeRichText}, question },
+		teaser,
+		title,
+		topics[]{ _key, asksBirthYear, email, label }
+	}
+`);
+
+/** The teams and groups that get a contact form in their profile. */
+export const contactGroupsQuery = defineQuery(`
+	*[_type == "group" && defined(slug.current) && defined(email) && defined(department->slug.current)]{
+		email,
+		"id": _id,
+		"slug": slug.current,
+		title
+	}
+`);
+
 /** Every partner in the order of the editor; a partner without a number comes last. */
 export const partnersQuery = defineQuery(`
 	*[_type == "partner"] | order(coalesce(sortOrder, 999999) asc, name asc){

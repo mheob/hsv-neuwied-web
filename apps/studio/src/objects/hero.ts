@@ -9,7 +9,7 @@ const maxButtons = 2;
 export const hero = defineType({
 	fields: [
 		defineField({
-			description: 'Die kleine Zeile über der Überschrift, z. B. „Fußball · Turnklötzen“.',
+			description: 'Die kleine Zeile über der Überschrift, z. B. „Fußball · Turnklötzchen“.',
 			name: 'eyebrow',
 			title: 'Dachzeile',
 			type: 'localeString',

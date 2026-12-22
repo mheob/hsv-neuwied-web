@@ -66,10 +66,10 @@ describe(getNewsCategory, () => {
 	it('names the teams and departments a message belongs to', () => {
 		const relatedTo = [
 			{ id: 'f', title: { _type: 'localeString' as const, de: 'Fußball' } },
-			{ id: 't', title: { _type: 'localeString' as const, de: 'Turnklötzen' } },
+			{ id: 't', title: { _type: 'localeString' as const, de: 'Turnklötzchen' } },
 		];
 
-		expect(getNewsCategory({ ...article, relatedTo }, 'de')).toBe('Fußball, Turnklötzen');
+		expect(getNewsCategory({ ...article, relatedTo }, 'de')).toBe('Fußball, Turnklötzchen');
 		expect(getNewsCategory(article, 'de')).toBeUndefined();
 	});
 });
