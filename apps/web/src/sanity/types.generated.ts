@@ -938,11 +938,170 @@ export type HomePageQueryResult = {
   teaser: LocaleText | null;
 } | null;
 
+// Source: ../web/src/sanity/queries.ts
+// Variable: textPagesQuery
+// Query: *[_type == "page" && defined(slug.current)]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		photo{ alt, asset, credit, crop, hotspot },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		"slug": slug.current,		teaser,		title	}
+export type TextPagesQueryResult = Array<{
+  body: {
+    de: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "h2" | "h3" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "photo";
+          asset: SanityImageAssetReference | null;
+          media?: unknown;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+          alt: LocaleString | null;
+          people?: "adults" | "children" | "none";
+          hasConsent?: boolean;
+          credit: string | null;
+        }
+    > | null;
+    en: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "h2" | "h3" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "photo";
+          asset: SanityImageAssetReference | null;
+          media?: unknown;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+          alt: LocaleString | null;
+          people?: "adults" | "children" | "none";
+          hasConsent?: boolean;
+          credit: string | null;
+        }
+    > | null;
+  } | null;
+  downloads: Array<{
+    id: string;
+    description: LocaleText | null;
+    title: LocaleString | null;
+    url: string | null;
+  }> | null;
+  photo: {
+    alt: LocaleString | null;
+    asset: SanityImageAssetReference | null;
+    credit: string | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+  } | null;
+  questions: Array<{
+    _key: string;
+    answer: {
+      de: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+      en: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?: "h2" | "h3" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "photo";
+            asset: SanityImageAssetReference | null;
+            media?: unknown;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+            alt: LocaleString | null;
+            people?: "adults" | "children" | "none";
+            hasConsent?: boolean;
+            credit: string | null;
+          }
+      > | null;
+    } | null;
+    question: LocaleString | null;
+  }> | null;
+  slug: string;
+  teaser: LocaleText | null;
+  title: LocaleString | null;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '{\n\t"footer": *[_type == "footer" && _id == "footer"][0]{\n\t\tclaim,\n\t\tcolumns[]{ _key, links[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, title },\n\t\tcopyright\n\t},\n\t"navigation": *[_type == "navigation" && _id == "navigation"][0]{\n\t\tbutton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tmainMenu[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }\n\t}\n}': FrameQueryResult;
     '\n\t*[_type == "homePage" && _id == "homePage"][0]{ hero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n }, teaser }\n': HomePageQueryResult;
+    '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

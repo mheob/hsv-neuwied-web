@@ -34,3 +34,25 @@ export const frameQuery = defineQuery(`{
 export const homePageQuery = defineQuery(`
 	*[_type == "homePage" && _id == "homePage"][0]{ hero{ ${heroFields} }, teaser }
 `);
+
+/**
+ * The blocks of one language of a `localeRichText`, for `RichText`: `de[]{ ${richTextFields} }`. A
+ * photo between paragraphs needs the same fields as any other photo.
+ */
+export const richTextFields = `
+	...,
+	_type == "photo" => { alt, asset, credit, crop, hotspot }
+`;
+
+/** Every published page that mostly consists of text, each with an address of its own. */
+export const textPagesQuery = defineQuery(`
+	*[_type == "page" && defined(slug.current)]{
+		body{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } },
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		photo{ alt, asset, credit, crop, hotspot },
+		questions[]{ _key, answer{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }, question },
+		"slug": slug.current,
+		teaser,
+		title
+	}
+`);

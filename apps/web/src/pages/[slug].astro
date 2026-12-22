@@ -1,0 +1,31 @@
+---
+/* Every published „Seite“ without a route of its own, e.g. „Impressum“ and „Datenschutz“. A page
+   that is not published has no address, and links to it are left out. */
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+
+import { TextPage } from '../components/text-page.tsx';
+import { getLocaleFromPathname } from '../i18n/utils.ts';
+import PageLayout from '../layouts/page-layout.astro';
+import { client } from '../sanity/client.ts';
+import { localize } from '../sanity/localize.ts';
+import { textPagesQuery } from '../sanity/queries.ts';
+import { requireContent } from '../sanity/require-content.ts';
+
+export const getStaticPaths = (async () => {
+	const pages = await client.fetch(textPagesQuery);
+	return pages.flatMap((content) =>
+		content.slug === null ? [] : [{ params: { slug: content.slug }, props: { content } }],
+	);
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { content } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = `„Seiten“ → „${localize(content.title, locale) ?? content.slug}“`;
+const title = requireContent(localize(content.title, locale), `${place} → „Titel“`);
+---
+
+<PageLayout description={localize(content.teaser, locale)} title={title}>
+	<TextPage content={content} locale={locale} place={place} />
+</PageLayout>
