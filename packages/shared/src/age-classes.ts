@@ -1,0 +1,50 @@
+/** Youth age classes of German football, youngest first. */
+export const ageClasses = ['G', 'F', 'E', 'D', 'C', 'B', 'A'] as const;
+
+export type AgeClass = (typeof ageClasses)[number];
+
+export interface Season {
+	/** Calendar year in which the season begins. */
+	startYear: number;
+	/** The usual short form, e.g. `2026/27`. */
+	label: string;
+}
+
+export interface BirthYears {
+	oldest: number;
+	/** `null` for the youngest class, which also takes every younger child. */
+	youngest: number | null;
+}
+
+/** Seasons begin on 1 July. */
+const firstMonthOfSeason = 7;
+
+// The site is built in UTC, so the date has to be read in German time.
+const germanDate = new Intl.DateTimeFormat('en-US', {
+	month: 'numeric',
+	timeZone: 'Europe/Berlin',
+	year: 'numeric',
+});
+
+export function getSeason(date: Date): Season {
+	const parts = germanDate.formatToParts(date);
+	const read = (type: 'month' | 'year'): number =>
+		Number(parts.find((part) => part.type === type)?.value);
+	const startYear = read('month') >= firstMonthOfSeason ? read('year') : read('year') - 1;
+	const endYear = String((startYear + 1) % 100).padStart(2, '0');
+
+	return { label: `${startYear}/${endYear}`, startYear };
+}
+
+/**
+ * The reference date is 1 January (§ 4 Jugendordnung of the Fußballverband Rheinland): a class
+ * takes the children who reach its age in the calendar year in which the season begins. Every
+ * class spans two years, the G youth has no lower age limit.
+ */
+export function getBirthYears(ageClass: AgeClass, seasonStartYear: number): BirthYears {
+	// G reaches 6 at most, every class above it is two years older.
+	const highestAge = 6 + ageClasses.indexOf(ageClass) * 2;
+	const oldest = seasonStartYear - highestAge;
+
+	return { oldest, youngest: ageClass === 'G' ? null : oldest + 1 };
+}

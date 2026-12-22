@@ -1,0 +1,24 @@
+{
+	"name": "@hsv-web/shared",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"lint": "vp lint",
+		"lint:fix": "vp lint --fix",
+		"lint:github": "vp lint --format=github",
+		"test": "vp test run --passWithNoTests",
+		"test:coverage": "vp test run --coverage --passWithNoTests",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@mheob/tsconfig": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
+	}
+}
