@@ -1,4 +1,4 @@
-import { useId, useRef, useSyncExternalStore } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 
 import { joinClassNames } from '../lib/class-names.ts';
 import {
@@ -21,7 +21,7 @@ const ICONS: Record<ThemePreference, string> = {
 	system: 'M3 4h18v12H3zm5 17h8m-4-5v5',
 };
 
-function Icon({ className = 'size-5', path }: { className?: string; path: string }) {
+function Icon({ className = 'size-5', path }: Readonly<{ className?: string; path: string }>) {
 	return (
 		<svg
 			aria-hidden="true"
@@ -36,6 +36,43 @@ function Icon({ className = 'size-5', path }: { className?: string; path: string
 			<path d={path} />
 		</svg>
 	);
+}
+
+/** An option of the menu, as far as closing the menu needs it. */
+interface MenuOption {
+	closest: (selector: string) => (Element & { hidePopover: () => void }) | null;
+}
+
+function closeMenu(option: MenuOption): void {
+	option.closest('[popover]')?.hidePopover();
+}
+
+/**
+ * Closes the menu after a click on an option. The arrow keys also fire a click, but without a count:
+ * the menu stays open then.
+ *
+ * @param event - The click on an option.
+ */
+export function closeAfterClick(
+	event: Readonly<{ currentTarget: MenuOption; detail: number }>,
+): void {
+	if (event.detail > 0) {
+		closeMenu(event.currentTarget);
+	}
+}
+
+/**
+ * Closes the menu when Enter or the space bar confirms the choice.
+ *
+ * @param event - The key press on an option.
+ */
+export function closeAfterKey(
+	event: Readonly<{ currentTarget: MenuOption; key: string; preventDefault: () => void }>,
+): void {
+	if (event.key === 'Enter' || event.key === ' ') {
+		event.preventDefault();
+		closeMenu(event.currentTarget);
+	}
 }
 
 function getServerPreference(): null {
@@ -57,13 +94,8 @@ export function ThemeSwitch({ labels }: ThemeSwitchProps) {
 	const id = useId();
 	// `useId` contains characters that a CSS identifier must not have.
 	const anchor = `--theme-${id.replaceAll(/[^\w-]/gu, '')}`;
-	const menuRef = useRef<HTMLDivElement>(null);
 	const current = useSyncExternalStore(subscribeToTheme, getThemePreference, getServerPreference);
 	const name = current ? `${labels.legend}: ${labels[current]}` : labels.legend;
-
-	function close() {
-		menuRef.current?.hidePopover();
-	}
 
 	return (
 		<div className={current ? undefined : 'invisible'}>
@@ -82,7 +114,6 @@ export function ThemeSwitch({ labels }: ThemeSwitchProps) {
 				className="night-area border-night-raised inset-auto m-0 border-2 p-1 [position-area:block-end_span-inline-start] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
 				id={id}
 				popover="auto"
-				ref={menuRef}
 				style={{ positionAnchor: anchor }}
 			>
 				<fieldset className="m-0 grid border-0 p-0">
@@ -96,21 +127,11 @@ export function ThemeSwitch({ labels }: ThemeSwitchProps) {
 								checked={current === preference}
 								className="sr-only"
 								name={id}
-								// The arrow keys also fire a click, without a count: the menu stays open then.
-								onClick={(event) => {
-									if (event.detail > 0) {
-										close();
-									}
-								}}
+								onClick={closeAfterClick}
 								onChange={() => {
 									chooseTheme(preference);
 								}}
-								onKeyDown={(event) => {
-									if (event.key === 'Enter' || event.key === ' ') {
-										event.preventDefault();
-										close();
-									}
-								}}
+								onKeyDown={closeAfterKey}
 								type="radio"
 								value={preference}
 							/>
