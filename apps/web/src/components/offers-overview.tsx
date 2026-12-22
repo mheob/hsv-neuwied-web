@@ -3,22 +3,19 @@ import { OfferCard } from '@hsv-web/ui';
 import type { Locale } from '../i18n/config.ts';
 import {
 	type Department,
-	getAudience,
+	getOfferCard,
 	getOfferLabels,
 	getOfferTitle,
 	type OfferContext,
 	type OffersPage,
 	offersPlace,
 } from '../offers.ts';
-import { getOfferPath } from '../sanity/links.ts';
 import { localize } from '../sanity/localize.ts';
 import { ContactCards } from './contact-cards.tsx';
 import { PageHero } from './page-hero.tsx';
-import { renderPhoto } from './photo-image.tsx';
+import { offerPhotoSizes, renderPhoto } from './photo-image.tsx';
 import { QuestionList } from './question-list.tsx';
 import { RichText } from './rich-text.tsx';
-
-const cardPhotoSizes = '(min-width: 64rem) 19rem, (min-width: 40rem) 50vw, 100vw';
 
 interface DepartmentSectionProps {
 	context: OfferContext;
@@ -26,7 +23,7 @@ interface DepartmentSectionProps {
 }
 
 function DepartmentSection({ context, department }: Readonly<DepartmentSectionProps>) {
-	const { labels, locale } = context;
+	const { locale } = context;
 	const { contacts, groups, photo, slug, teaser } = department;
 	const title = getOfferTitle(department, locale);
 
@@ -40,25 +37,13 @@ function DepartmentSection({ context, department }: Readonly<DepartmentSectionPr
 			</p>
 			{groups.length === 0 ? null : (
 				<div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-					{groups.map((group) => {
-						const audience = getAudience(group, context);
-
-						return (
-							<OfferCard
-								key={group.id}
-								category={title}
-								description={
-									audience === undefined
-										? (localize(group.teaser, locale) ?? '')
-										: `${audience.label}: ${audience.value}`
-								}
-								href={getOfferPath(group.slug, locale)}
-								linkLabel={labels.profileLink}
-								photo={renderPhoto(group.photo ?? photo, locale, { sizes: cardPhotoSizes })}
-								title={getOfferTitle(group, locale)}
-							/>
-						);
-					})}
+					{groups.map((group) => (
+						<OfferCard
+							key={group.id}
+							{...getOfferCard(group, title, context)}
+							photo={renderPhoto(group.photo ?? photo, locale, { sizes: offerPhotoSizes })}
+						/>
+					))}
 				</div>
 			)}
 			{contacts === null || contacts.length === 0 ? null : (

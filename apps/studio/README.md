@@ -22,7 +22,7 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 | --- | --- |
 | Main menu and the button „Probetraining“ | „Kopf- und Fußzeile“ → „Kopfzeile“ |
 | Footer: claim, link groups with contact and social media, last line | „Kopf- und Fußzeile“ → „Fußzeile“ |
-| Hero, buttons and texts of the home page | „Startseite und Hauptseiten“ → „Startseite“ |
+| Home page: hero, texts, photos, buttons; the ages of the offer finder | „Startseite und Hauptseiten“ → „Startseite“ |
 | Offers: hero, text, questions; the labels and the second button of all profiles | „Startseite und Hauptseiten“ → „Angebote“ |
 | Departments, teams and groups, venues | „Abteilungen“, „Mannschaften und Gruppen“, „Sportstätten“ |
 | Contact: hero, text, questions; the topics with their addresses and the texts of all contact forms | „Startseite und Hauptseiten“ → „Kontakt“ |

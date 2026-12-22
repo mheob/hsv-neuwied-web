@@ -1,8 +1,9 @@
-import { getBirthYears, getSeason } from '@hsv-web/shared';
-import type { Fact, FactEntry } from '@hsv-web/ui';
+import { type AgeRange, getAges, getBirthYears, getSeason } from '@hsv-web/shared';
+import type { Fact, FactEntry, OfferCardProps } from '@hsv-web/ui';
 
 import type { Locale } from './i18n/config.ts';
 import { fillText, useTranslations } from './i18n/utils.ts';
+import { getOfferPath } from './sanity/links.ts';
 import { localize } from './sanity/localize.ts';
 import { requireContent } from './sanity/require-content.ts';
 import type { OffersQueryResult } from './sanity/types.generated.ts';
@@ -119,6 +120,51 @@ export function getAudience(
 	return value === undefined
 		? undefined
 		: { label: isYouthTeam ? labels.birthYears : labels.age, value };
+}
+
+/** Senior teams start where the youth ends, unless the editor says otherwise. */
+const minSeniorAge = 18;
+
+/**
+ * Tells which ages an offer is open to, for the offer finder.
+ *
+ * @param group - The team or group.
+ * @returns The lowest and the highest age.
+ */
+export function getAgeRange({ ageClass, kind, maxAge, minAge }: Group): AgeRange {
+	if (kind === 'youthTeam' && ageClass !== null) {
+		return getAges(ageClass);
+	}
+
+	return { max: maxAge, min: minAge ?? (kind === 'seniorTeam' ? minSeniorAge : null) };
+}
+
+/**
+ * Collects the texts and the target for the card of a team or group.
+ *
+ * @param group - The team or group.
+ * @param department - The name of its department.
+ * @param context - The day, the labels and the locale.
+ * @returns The props of the card without the photo.
+ */
+export function getOfferCard(
+	group: Group,
+	department: string,
+	context: OfferContext,
+): Omit<OfferCardProps, 'photo'> {
+	const { labels, locale } = context;
+	const audience = getAudience(group, context);
+
+	return {
+		category: department,
+		description:
+			audience === undefined
+				? (localize(group.teaser, locale) ?? '')
+				: `${audience.label}: ${audience.value}`,
+		href: getOfferPath(group.slug, locale),
+		linkLabel: labels.profileLink,
+		title: getOfferTitle(group, locale),
+	};
 }
 
 /**

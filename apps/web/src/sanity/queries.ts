@@ -34,7 +34,27 @@ export const frameQuery = defineQuery(`{
 }`);
 
 export const homePageQuery = defineQuery(`
-	*[_type == "homePage" && _id == "homePage"][0]{ hero{ ${heroFields} }, teaser }
+	*[_type == "homePage" && _id == "homePage"][0]{
+		gallery{ photos[]{ _key, alt, asset, credit, crop, hotspot }, title },
+		hero{ ${heroFields} },
+		membership{ buttons[]{ ${linkFields} }, lead, photo{ ${photoFields} }, steps, title },
+		news{
+			links[]{ ${linkFields} },
+			socialEyebrow,
+			socialLead,
+			socialLinks[]{ ${linkFields} },
+			socialTitle,
+			title
+		},
+		offers{
+			ages[]{ _key, isPreselected, label, maxAge, minAge },
+			lead,
+			links[]{ ${linkFields} },
+			title
+		},
+		partners{ links[]{ ${linkFields} }, title },
+		teaser
+	}
 `);
 
 /**

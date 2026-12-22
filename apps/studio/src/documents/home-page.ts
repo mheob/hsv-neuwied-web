@@ -1,5 +1,5 @@
 import { HomeIcon } from '@sanity/icons/Home';
-import type { FieldDefinition } from 'sanity';
+import type { CustomValidatorResult, FieldDefinition } from 'sanity';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import {
@@ -13,9 +13,10 @@ import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
 
 const maxButtons = 2;
+const maxAge = 99;
 
 /**
- * Defines a section of the home page. Its heading is required, because the section always appears.
+ * Defines a section of the home page. Its heading is required, because it names the section.
  *
  * @param name - The name of the field.
  * @param title - The label for the editor.
@@ -45,9 +46,72 @@ function defineSection(
 	});
 }
 
+/**
+ * Checks that the upper age of a button is not below the lower one.
+ *
+ * @param value - The button of the offer finder.
+ * @returns `true` or the message for the editor.
+ */
+export function validateAges(
+	value: { maxAge?: number; minAge?: number } | undefined,
+): CustomValidatorResult {
+	const { maxAge: max, minAge: min } = value ?? {};
+
+	return min !== undefined && max !== undefined && max < min
+		? { message: 'Das Höchstalter liegt unter dem Mindestalter.', path: ['maxAge'] }
+		: true;
+}
+
+function defineAgeField(name: string, title: string): FieldDefinition<'number'> {
+	return defineField({
+		description: 'Leer lassen, wenn es keine Grenze gibt.',
+		name,
+		title,
+		type: 'number',
+		validation: (rule) => rule.integer().min(0).max(maxAge),
+	});
+}
+
+const agesField = defineField({
+	description:
+		'Ein Klick zeigt alle Mannschaften und Gruppen, die zu diesem Alter passen. Ein Button ohne passendes Angebot erscheint nicht.',
+	name: 'ages',
+	of: [
+		defineArrayMember({
+			fields: [
+				defineField({
+					description: 'Zum Beispiel „5 bis 10 Jahre“ oder „Für mich“.',
+					name: 'label',
+					title: 'Beschriftung',
+					type: 'localeString',
+					validation: (rule) => rule.custom(requireGerman('Die Beschriftung ist erforderlich.')),
+				}),
+				defineAgeField('minAge', 'Von (Jahre)'),
+				defineAgeField('maxAge', 'Bis einschließlich (Jahre)'),
+				defineField({
+					description: 'Ohne Auswahl ist es der erste Button.',
+					initialValue: false,
+					name: 'isPreselected',
+					title: 'Beim Öffnen der Seite ausgewählt',
+					type: 'boolean',
+				}),
+			],
+			name: 'age',
+			preview: { select: { title: 'label.de' } },
+			title: 'Alter',
+			type: 'object',
+			validation: (rule) => rule.custom(validateAges),
+		}),
+	],
+	title: 'Alter zur Auswahl',
+	type: 'array',
+	validation: (rule) => rule.required().min(1).error('Mindestens ein Alter ist erforderlich.'),
+});
+
 const leadField = defineField({ name: 'lead', title: 'Text', type: 'localeText' });
 
 const photosField = defineField({
+	description: 'Das erste Foto steht groß. Am besten passen fünf.',
 	name: 'photos',
 	of: [defineArrayMember({ type: 'photo' })],
 	options: { layout: 'grid' },
@@ -66,6 +130,7 @@ export const homePage = defineType({
 		},
 		defineSection('offers', 'Angebotsfinder', [
 			leadField,
+			agesField,
 			defineLinksField({
 				description: 'Steht neben der Überschrift, z. B. „Alle Angebote ansehen“.',
 				max: 1,
@@ -81,6 +146,18 @@ export const homePage = defineType({
 		]),
 		defineSection('gallery', 'Fotos', [photosField]),
 		defineSection('news', 'Aktuelles', [
+			defineLinksField({
+				description: 'Steht neben der Überschrift, z. B. „Alle Meldungen“.',
+				max: 1,
+				name: 'links',
+				title: 'Link',
+			}),
+			defineField({
+				description: 'Die kleine Zeile über der Überschrift der Karte, z. B. „Social Media“.',
+				name: 'socialEyebrow',
+				title: 'Social Media: Dachzeile',
+				type: 'localeString',
+			}),
 			defineField({
 				description: 'Die Überschrift der Karte neben den Meldungen, z. B. „Mehr vom Platz“.',
 				name: 'socialTitle',
