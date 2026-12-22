@@ -45,6 +45,8 @@ pnpm run changeset     # changelog entry
 - A text the visitor reads is a `localeString`, `localeText` or `localeRichText`, stored as `{ de, en }`. German is required (`requireGerman`), English stays hidden until `isVisible` is set in `src/lib/languages.ts`; the site falls back to German. Proper names, addresses and slugs are not translated: English pages share the slug below `/en/`.
 - A youth team stores only its age class (`G` to `A`), never birth years. Mail addresses are club addresses (`validateClubEmail`).
 - Photos of children and topics of the board pass a four-eyes step (`src/lib/review.ts`). A document type with a `photo` or a rich text needs `reviewField` and `validateReview`. Roles and the step are described in `apps/studio/README.md`.
+- Every text, link, button and photo a visitor sees comes from Sanity: `navigation` (header), `footer`, `homePage`, `membershipPage` and `sectionPage` (one per overview page). Code keeps only names for screen readers, form labels and messages, and the theme switch.
+- These documents exist exactly once, with a fixed id (`src/lib/singletons.ts`). The ids and paths of the pages are in `sitePages` of `@hsv-web/shared`. An entry of a menu or a button is a `siteLink`, never a plain URL to a page of the site.
 - Published content depends on field names and stored values: rename or remove one only together with a migration.
 
 ### CI and automation

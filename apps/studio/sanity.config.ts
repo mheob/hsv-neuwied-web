@@ -3,6 +3,7 @@ import { visionTool } from '@sanity/vision';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 
+import { filterActions, filterNewDocuments } from './src/lib/singletons.ts';
 import { dataset, projectId } from './src/project.ts';
 import { useReviewAction } from './src/review-action.ts';
 import { reviewedTypes, schemaTypes } from './src/schema-types.ts';
@@ -11,8 +12,11 @@ import { structure } from './src/structure.ts';
 export default defineConfig({
 	dataset,
 	document: {
-		actions: (actions, { schemaType }) =>
-			reviewedTypes.includes(schemaType) ? [useReviewAction, ...actions] : actions,
+		actions: (actions, { schemaType }) => {
+			const allowed = filterActions(actions, schemaType);
+			return reviewedTypes.includes(schemaType) ? [useReviewAction, ...allowed] : allowed;
+		},
+		newDocumentOptions: filterNewDocuments,
 	},
 	name: 'default',
 	plugins: [

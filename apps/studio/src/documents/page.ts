@@ -1,9 +1,11 @@
 import { DocumentIcon } from '@sanity/icons/Document';
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
 
 import {
 	boardTopicField,
 	defineTitleField,
+	downloadsField,
+	questionsField,
 	reviewField,
 	slugField,
 	teaserField,
@@ -24,19 +26,8 @@ export const page = defineType({
 			type: 'localeRichText',
 			validation: (rule) => rule.custom(requireGerman('Der Text ist erforderlich.')),
 		}),
-		defineField({
-			name: 'questions',
-			of: [defineArrayMember({ type: 'question' })],
-			title: 'Häufige Fragen',
-			type: 'array',
-		}),
-		defineField({
-			name: 'downloads',
-			of: [defineArrayMember({ to: [{ type: 'download' }], type: 'reference' })],
-			title: 'Downloads',
-			type: 'array',
-			validation: (rule) => rule.unique(),
-		}),
+		questionsField,
+		downloadsField,
 		boardTopicField,
 		reviewField,
 	],

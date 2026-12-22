@@ -1,5 +1,5 @@
 import type { FieldDefinition, FieldDefinitionBase, TypeAliasDefinition } from 'sanity';
-import { defineField } from 'sanity';
+import { defineArrayMember, defineField } from 'sanity';
 
 import { requireGerman, validateClubEmail } from './validation.ts';
 
@@ -95,4 +95,67 @@ export const boardTopicField = defineField({
 	name: 'isBoardTopic',
 	title: 'Vorstandsthema',
 	type: 'boolean',
+});
+
+/**
+ * Defines a list of links or buttons.
+ *
+ * @param options - The settings of the field.
+ * @param options.description - The hint for the editor.
+ * @param options.max - How many links fit.
+ * @param options.name - The name of the field.
+ * @param options.title - The label for the editor.
+ * @returns The field.
+ */
+export function defineLinksField({
+	description,
+	max,
+	name,
+	title,
+}: {
+	description?: string;
+	max: number;
+	name: string;
+	title: string;
+}): FieldDefinition<'array'> {
+	return defineField({
+		description,
+		name,
+		of: [defineArrayMember({ type: 'siteLink' })],
+		title,
+		type: 'array',
+		validation: (rule) => rule.max(max).error(`Hier ist Platz für höchstens ${max} Einträge.`),
+	});
+}
+
+/** The numbered steps of the way into the club. */
+export const stepsField = defineField({
+	description: 'Die Website nummeriert die Schritte selbst.',
+	name: 'steps',
+	of: [defineArrayMember({ title: 'Schritt', type: 'localeString' })],
+	title: 'Schritte',
+	type: 'array',
+});
+
+export const questionsField = defineField({
+	name: 'questions',
+	of: [defineArrayMember({ type: 'question' })],
+	title: 'Häufige Fragen',
+	type: 'array',
+});
+
+export const downloadsField = defineField({
+	name: 'downloads',
+	of: [defineArrayMember({ to: [{ type: 'download' }], type: 'reference' })],
+	title: 'Downloads',
+	type: 'array',
+	validation: (rule) => rule.unique(),
+});
+
+/** Without `required`, Sanity skips the fields inside, so a page could go online with no heading. */
+export const heroField = defineField({
+	name: 'hero',
+	title: 'Einstieg',
+	type: 'hero',
+	validation: (rule) => rule.required().error('Der Einstieg ist erforderlich.'),
 });

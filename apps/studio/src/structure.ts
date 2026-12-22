@@ -1,8 +1,28 @@
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
-import type { StructureResolver } from 'sanity/structure';
+import { CogIcon } from '@sanity/icons/Cog';
+import { DashboardIcon } from '@sanity/icons/Dashboard';
+import type { ListBuilder, StructureBuilder, StructureResolver } from 'sanity/structure';
 
+import { frameSingletons, pageSingletons, type Singleton } from './lib/singletons.ts';
 import { apiVersion } from './project.ts';
 import { reviewedTypes } from './schema-types.ts';
+
+/**
+ * Opens documents that exist exactly once directly, without a list to create more of them.
+ *
+ * @param S - The structure builder.
+ * @param title - The title of the list.
+ * @param singletons - The documents.
+ * @returns The list.
+ */
+function listSingletons(S: StructureBuilder, title: string, singletons: Singleton[]): ListBuilder {
+	const items = singletons.map(({ id, title: name, type }) => {
+		const form = S.document().schemaType(type).documentId(id).title(name);
+		return S.listItem().id(id).title(name).schemaType(type).child(form);
+	});
+
+	return S.list().title(title).items(items);
+}
 
 // The content list of the Studio, in the order the editorial team needs it.
 export const structure: StructureResolver = (S) =>
@@ -31,6 +51,17 @@ export const structure: StructureResolver = (S) =>
 			S.documentTypeListItem('person').title('Personen'),
 			S.documentTypeListItem('role').title('Vereinsrollen'),
 			S.divider(),
-			S.documentTypeListItem('page').title('Seiten'),
+			S.listItem()
+				.id('sitePages')
+				.title('Startseite und Hauptseiten')
+				.icon(DashboardIcon)
+				.child(listSingletons(S, 'Startseite und Hauptseiten', pageSingletons)),
+			S.documentTypeListItem('page').title('Weitere Seiten'),
 			S.documentTypeListItem('download').title('Downloads'),
+			S.divider(),
+			S.listItem()
+				.id('frame')
+				.title('Kopf- und Fußzeile')
+				.icon(CogIcon)
+				.child(listSingletons(S, 'Kopf- und Fußzeile', frameSingletons)),
 		]);

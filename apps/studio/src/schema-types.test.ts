@@ -24,10 +24,24 @@ describe('schema', () => {
 			'partner',
 			'download',
 			'page',
+			'homePage',
+			'sectionPage',
+			'membershipPage',
+			'navigation',
+			'footer',
 		]);
 	});
 
 	it('covers every type with photos or topics of the board by the four-eyes step', () => {
-		expect(reviewedTypes).toStrictEqual(['department', 'group', 'person', 'newsArticle', 'page']);
+		expect(reviewedTypes).toStrictEqual([
+			'department',
+			'group',
+			'person',
+			'newsArticle',
+			'page',
+			'homePage',
+			'sectionPage',
+			'membershipPage',
+		]);
 	});
 });
