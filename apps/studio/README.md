@@ -1,6 +1,8 @@
 # Sanity Studio
 
-The editorial team of the club maintains the content of the website here. The Studio itself is in German.
+The editorial team of the club maintains the content of the website on <https://hsv-neuwied.sanity.studio>. Only members of the Sanity project get in. The Studio itself is in German.
+
+A merge does not update it: run the `deploy` script below after a change.
 
 ## Roles
 
