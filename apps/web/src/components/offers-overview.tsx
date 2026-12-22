@@ -13,7 +13,8 @@ import {
 import { localize } from '../sanity/localize.ts';
 import { ContactCards } from './contact-cards.tsx';
 import { PageHero } from './page-hero.tsx';
-import { offerPhotoSizes, renderPhoto } from './photo-image.tsx';
+import { renderPhoto } from './photo-image.tsx';
+import { offerPhotoSizes } from './photo-sizes.ts';
 import { QuestionList } from './question-list.tsx';
 import { RichText } from './rich-text.tsx';
 

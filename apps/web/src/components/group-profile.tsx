@@ -15,7 +15,8 @@ import {
 import { getOfferPath, resolveLink } from '../sanity/links.ts';
 import { localize } from '../sanity/localize.ts';
 import { ContactCards } from './contact-cards.tsx';
-import { heroPhotoSizes, renderPhoto } from './photo-image.tsx';
+import { renderPhoto } from './photo-image.tsx';
+import { heroPhotoSizes } from './photo-sizes.ts';
 import { RichText } from './rich-text.tsx';
 
 const siblingClassName =

@@ -4,10 +4,9 @@ import type { Locale } from '../i18n/config.ts';
 import { resolveLinks } from '../sanity/links.ts';
 import { localize } from '../sanity/localize.ts';
 import { requireContent } from '../sanity/require-content.ts';
-import type { HomePageQueryResult } from '../sanity/types.generated.ts';
-import { heroPhotoSizes, renderPhoto } from './photo-image.tsx';
-
-export type HeroContent = NonNullable<HomePageQueryResult>['hero'];
+import { renderPhoto } from './photo-image.tsx';
+import { heroPhotoSizes } from './photo-sizes.ts';
+import type { HeroContent } from './types.ts';
 
 export interface PageHeroProps {
 	content: HeroContent;

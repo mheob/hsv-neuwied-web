@@ -1,0 +1,23 @@
+---
+/* A link in or below a text. */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+	href: string;
+	/** Marks a link that leaves the site with an arrow. */
+	isExternal?: boolean | undefined;
+}
+
+const { class: className, isExternal = false, ...rest } = Astro.props;
+---
+
+<a
+	class:list={[
+		'text-link hover:text-link-hover font-medium underline underline-offset-2',
+		className,
+	]}
+	{...rest}
+>
+	<slot />
+	{isExternal ? <span aria-hidden="true">{' ↗'}</span> : null}
+</a>

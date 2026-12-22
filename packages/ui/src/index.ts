@@ -4,8 +4,8 @@ export {
 	ButtonLink,
 	type ButtonLinkProps,
 	type ButtonProps,
-	type ButtonVariant,
 } from './components/button.tsx';
+export type { ButtonVariant } from './components/button-classes.ts';
 export type { HeadingLevel } from './components/card-title.tsx';
 export { Eyebrow, type EyebrowProps } from './components/eyebrow.tsx';
 export { type Fact, type FactEntry, Facts, type FactsProps } from './components/facts.tsx';

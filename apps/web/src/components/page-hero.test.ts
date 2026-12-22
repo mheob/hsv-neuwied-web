@@ -2,7 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { type HeroContent, PageHero } from './page-hero.tsx';
+import { PageHero } from './page-hero.tsx';
+import type { HeroContent } from './types.ts';
 
 const content: NonNullable<HeroContent> = {
 	buttons: null,

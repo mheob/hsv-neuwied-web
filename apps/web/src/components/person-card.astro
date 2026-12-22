@@ -1,0 +1,37 @@
+---
+/* A contact person. Made for a tinted section. The slot `photo` takes a portrait; without one the
+   card shows the initials. */
+import { getInitials } from './initials.ts';
+import { renderSlot } from './render-slot.ts';
+import TextLink from './text-link.astro';
+
+interface Props {
+	/** A role address of the club, never a private one. */
+	email?: string | undefined;
+	name: string;
+	/** The role in the club or team. */
+	role: string;
+}
+
+const { email, name, role } = Astro.props;
+const photo = await renderSlot(Astro.slots, 'photo');
+---
+
+<div class="bg-surface-raised flex items-center gap-5 p-5">
+	<div class="bg-surface-photo border-line text-heading font-display text-heading-m rounded-round flex size-22 shrink-0 items-center justify-center overflow-hidden border-2 font-bold [&_img]:size-full [&_img]:object-cover">
+		{photo === undefined ? (
+			<span aria-hidden="true">{getInitials(name)}</span>
+		) : (
+			<Fragment set:html={photo} />
+		)}
+	</div>
+	<div class="min-w-0">
+		<p class="font-display text-heading-m text-heading font-bold">{name}</p>
+		<p class="text-foreground-muted">{role}</p>
+		{email === undefined ? null : (
+			<p class="mt-1.5 wrap-anywhere">
+				<TextLink href={`mailto:${email}`}>{email}</TextLink>
+			</p>
+		)}
+	</div>
+</div>

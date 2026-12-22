@@ -1,6 +1,8 @@
-import { defineConfig } from 'vite-plus';
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config';
 
-export default defineConfig({
+/* Through Astro, so the tests can import and render `.astro` files. */
+export default getViteConfig({
 	test: {
 		coverage: {
 			exclude: ['**/*.test.ts', '**/*.config.ts', '**/*.d.ts'],

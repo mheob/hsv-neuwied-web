@@ -1,0 +1,92 @@
+---
+/* A `localeRichText` from Sanity in the language of the page. Long words such as web addresses wrap
+   on small screens. Renders nothing if the field is empty. */
+import { PortableText } from 'astro-portabletext';
+import type {
+	Block,
+	Component,
+	List,
+	Mark,
+	Props as NodeProps,
+	TypedObject,
+} from 'astro-portabletext/types';
+
+import type { Locale } from '../i18n/config.ts';
+import { type Localized, localize } from '../sanity/localize.ts';
+import PhotoFigure from './photo-figure.astro';
+import TextLink from './text-link.astro';
+import type { RichTextContent } from './types.ts';
+
+interface Props {
+	/** A `localeRichText`, loaded with `richTextFields`. */
+	content: Localized<RichTextContent> | null | undefined;
+	locale: Locale;
+}
+
+/** What the slots of `PortableText` get: the default component with its props. */
+interface SlotContent<Node extends TypedObject> {
+	children?: unknown;
+	Component: (props: NodeProps<Node> & Record<string, unknown>) => ReturnType<Component>;
+	props: NodeProps<Node>;
+}
+
+const { content, locale } = Astro.props;
+const blocks = localize(content, locale);
+
+const blockClasses: Record<string, string> = {
+	h2: 'text-heading font-display text-heading-m mt-6 font-bold hyphens-auto',
+	h3: 'text-heading text-lead mt-2 font-semibold hyphens-auto',
+	// A line break inside a paragraph is kept, e.g. in an address.
+	normal: 'whitespace-pre-line',
+};
+
+const listClasses: Record<string, string> = {
+	bullet: 'flex list-disc flex-col gap-2 pl-6',
+	number: 'flex list-decimal flex-col gap-2 pl-6',
+};
+
+// The slot `type` below passes the props the figure needs.
+const components = { type: { photo: PhotoFigure as unknown as Component } };
+---
+
+{blocks === undefined ? null : (
+	<div class="flex flex-col gap-4 wrap-break-word">
+		<PortableText components={components} value={blocks}>
+			<fragment slot="block">
+				{({ children, Component, props }: SlotContent<Block>) => (
+					<Component {...props} class={blockClasses[props.node.style]}>
+						{children}
+					</Component>
+				)}
+			</fragment>
+			<fragment slot="list">
+				{({ children, Component, props }: SlotContent<List>) => (
+					<Component {...props} class={listClasses[props.node.listItem]}>
+						{children}
+					</Component>
+				)}
+			</fragment>
+			<fragment slot="mark">
+				{({ children, Component, props }: SlotContent<Mark<{ href?: unknown }>>) => {
+					if (props.node.markType !== 'link') {
+						return <Component {...props}>{children}</Component>;
+					}
+
+					const href = props.node.markDef.href;
+					return typeof href === 'string' ? (
+						<TextLink href={href} isExternal={/^https?:/iu.test(href)}>
+							{children}
+						</TextLink>
+					) : (
+						children
+					);
+				}}
+			</fragment>
+			<fragment slot="type">
+				{({ Component, props }: SlotContent<TypedObject>) => (
+					<Component {...props} locale={locale} photo={props.node} />
+				)}
+			</fragment>
+		</PortableText>
+	</div>
+)}

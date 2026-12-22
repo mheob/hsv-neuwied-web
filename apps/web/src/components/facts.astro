@@ -1,0 +1,37 @@
+---
+/* The key facts of a team or group at a glance: birth years, training times, place. */
+import TextLink from './text-link.astro';
+import type { Fact } from './types.ts';
+
+interface Props {
+	/** The facts in reading order. */
+	items: Fact[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-6">
+	{items.map(({ entries, label }) => (
+		<div class="border-accent border-t-4 pt-4">
+			<dt class="eyebrow-small text-eyebrow">{label}</dt>
+			{entries.map(({ link, notes, value }) => (
+				<dd class="mt-2 not-first-of-type:mt-4">
+					{value === undefined ? null : (
+						<p class="font-display text-heading-m text-heading font-bold">{value}</p>
+					)}
+					{notes?.map((note) => (
+						<p class="text-small text-foreground-muted mt-1 whitespace-pre-line">{note}</p>
+					))}
+					{link === undefined ? null : (
+						<p class="text-small mt-1">
+							<TextLink href={link.href} isExternal={link.isExternal}>
+								{link.label}
+							</TextLink>
+						</p>
+					)}
+				</dd>
+			))}
+		</div>
+	))}
+</dl>

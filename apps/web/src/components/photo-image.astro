@@ -1,0 +1,23 @@
+---
+/* A photo from Sanity for the photo slot of a component. It renders nothing if no photo is uploaded,
+   so the component shows its placeholder. */
+import type { Locale } from '../i18n/config.ts';
+import { getPhotoAttributes, type PhotoContent } from '../sanity/photo.ts';
+import ResponsivePhoto from './responsive-photo.astro';
+
+interface Props {
+	/** For the photo at the top of a page. Every other one loads when it comes into view. */
+	isPriority?: boolean;
+	locale: Locale;
+	photo: PhotoContent | null | undefined;
+	/** How wide the photo is shown, as the attribute `sizes`. */
+	sizes: string;
+}
+
+const { isPriority = false, locale, photo, sizes } = Astro.props;
+const image = getPhotoAttributes(photo, locale);
+---
+
+{image === undefined ? null : (
+	<ResponsivePhoto image={image} isPriority={isPriority} sizes={sizes} />
+)}

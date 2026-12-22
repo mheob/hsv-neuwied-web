@@ -4,12 +4,6 @@ import type { Locale } from '../i18n/config.ts';
 import { getPhotoAttributes, type PhotoContent } from '../sanity/photo.ts';
 import { ResponsivePhoto } from './responsive-photo.tsx';
 
-/** The hero shows its photo over the full width, on large screens beside the text. */
-export const heroPhotoSizes = '(min-width: 64rem) 62vw, 100vw';
-
-/** The card of a team or group: four in a row on large screens. */
-export const offerPhotoSizes = '(min-width: 64rem) 19rem, (min-width: 40rem) 50vw, 100vw';
-
 export interface PhotoOptions {
 	/** For the photo at the top of a page. Every other one loads when it comes into view. */
 	isPriority?: boolean;

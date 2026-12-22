@@ -8,7 +8,7 @@ The website of the Heimatsportverein Neuwied 2014 e.V. A pnpm and Turborepo mono
 | --- | --- |
 | `apps/web` | The public website (Astro, German only, ready for a second language) |
 | `apps/studio` | The Sanity Studio with the content types, for the editorial team |
-| `packages/ui` | Design tokens and React components shared by the website and a later dashboard |
+| `packages/ui` | Design tokens, fonts and theme shared by the website and a later dashboard; the React components in it move to `apps/web` |
 | `packages/shared` | Domain logic without a UI, such as the youth age classes per season |
 
 A dashboard (`apps/dashboard`, TanStack Start) will join `apps/` later.
