@@ -43,7 +43,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<ThemeHead />
 	</head>
-	<body>
+	<body class="flex min-h-dvh flex-col">
 		<a
 			class="bg-background text-link sr-only z-20 font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:px-4 focus:py-3"
 			href="#inhalt"
@@ -65,7 +65,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 			<ThemeControl slot="themeControl" />
 			<ThemeControl slot="menuThemeControl" />
 		</SiteHeader>
-		<main id="inhalt" tabindex="-1" class="focus:outline-none">
+		<main id="inhalt" tabindex="-1" class="grow focus:outline-none">
 			<slot />
 		</main>
 		<SiteFooter
