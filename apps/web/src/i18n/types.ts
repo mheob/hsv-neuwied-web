@@ -10,7 +10,7 @@ type DeepPartial<T> = { [K in keyof T]?: DeepPartial<T[K]> };
 /** A locale may translate only part of the texts; the rest falls back to German. */
 export type PartialDictionary = DeepPartial<Dictionary>;
 
-/** The dot-separated paths of all texts, e.g. `home.title`. */
+/** The dot-separated paths of all texts, e.g. `header.menu`. */
 export type TranslationKey = Paths<Dictionary>;
 
 type Paths<T, Prefix extends string = ''> = {

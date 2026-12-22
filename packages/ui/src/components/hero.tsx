@@ -5,7 +5,7 @@ import { Eyebrow } from './eyebrow.tsx';
 export interface HeroProps {
 	/** Buttons below the text. */
 	children?: ReactNode;
-	eyebrow: string;
+	eyebrow?: string | undefined;
 	lead: string;
 	/** An image; it is cropped to fill its area. Without one the area stays blue. */
 	photo?: ReactNode;
@@ -32,7 +32,7 @@ export function Hero({ children, eyebrow, lead, photo, title }: HeroProps) {
 				{photo}
 			</div>
 			<div className="bg-night relative -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 lg:mt-0 lg:min-h-155 lg:w-[52%] lg:py-18 lg:pr-35 lg:pl-[max(2rem,calc(50%-38rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)]">
-				<Eyebrow>{eyebrow}</Eyebrow>
+				{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
 				<h1 className="headline-hero mt-5 whitespace-pre-line">{title}</h1>
 				<p className="text-lead text-night-soft mt-6 max-w-120">{lead}</p>
 				{children === undefined ? null : (

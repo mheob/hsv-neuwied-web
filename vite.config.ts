@@ -5,11 +5,17 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
 	fmt: {
 		...fmtBaseConfig,
-		ignorePatterns: ['**/.astro/**', '**/.sanity/**', '**/dist/**', 'pnpm-lock.yaml'],
+		ignorePatterns: [
+			'**/.astro/**',
+			'**/.sanity/**',
+			'**/dist/**',
+			'**/*.generated.ts',
+			'pnpm-lock.yaml',
+		],
 	},
 	lint: {
 		extends: [baseConfig, reactConfig],
-		ignorePatterns: ['**/.astro/**', '**/.sanity/**', '**/dist/**'],
+		ignorePatterns: ['**/.astro/**', '**/.sanity/**', '**/dist/**', '**/*.generated.ts'],
 		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
 		options: {
 			reportUnusedDisableDirectives: 'warn',

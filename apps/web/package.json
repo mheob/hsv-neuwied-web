@@ -19,9 +19,13 @@
 	},
 	"dependencies": {
 		"@astrojs/react": "catalog:",
+		"@hsv-web/shared": "workspace:*",
 		"@hsv-web/ui": "workspace:*",
+		"@sanity/client": "catalog:",
+		"@sanity/image-url": "catalog:",
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:",
+		"groq": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
 		"tailwindcss": "catalog:"

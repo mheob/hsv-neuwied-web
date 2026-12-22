@@ -4,20 +4,31 @@ import { SiteFooter, SiteHeader } from '@hsv-web/ui';
 import ThemeControl from '../components/theme-control.astro';
 import ThemeHead from '../components/theme-head.astro';
 import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '../i18n/utils.ts';
-import { getFooterColumns, getMainNavigation, getTrialAction } from '../navigation.ts';
+import { getFooterColumns, getMainNavigation } from '../navigation.ts';
+import { client } from '../sanity/client.ts';
+import { resolveLink } from '../sanity/links.ts';
+import { localize } from '../sanity/localize.ts';
+import { frameQuery } from '../sanity/queries.ts';
+import { requireContent } from '../sanity/require-content.ts';
 
 import '../styles.css';
 
 interface Props {
 	/** The name of the page; the home page has none. */
 	title?: string;
+	/** One or two sentences for search engines. */
+	description?: string | undefined;
 }
 
-const { title } = Astro.props;
+const { description, title } = Astro.props;
 const { pathname } = Astro.url;
 const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
 const siteName = t('meta.siteName');
+
+const frame = await client.fetch(frameQuery);
+const navigation = requireContent(frame.navigation, '„Kopf- und Fußzeile“ → „Kopfzeile“');
+const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fußzeile“');
 ---
 
 <!doctype html>
@@ -26,6 +37,7 @@ const siteName = t('meta.siteName');
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title === undefined ? siteName : `${title} · ${siteName}`}</title>
+		{description === undefined ? null : <meta name="description" content={description} />}
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -39,7 +51,7 @@ const siteName = t('meta.siteName');
 			{t('header.skipToContent')}
 		</a>
 		<SiteHeader
-			action={getTrialAction(locale)}
+			action={resolveLink(navigation.button, locale)}
 			homeHref={getLocalizedPath('/', locale)}
 			labels={{
 				language: t('header.language'),
@@ -47,7 +59,7 @@ const siteName = t('meta.siteName');
 				menu: t('header.menu'),
 			}}
 			languages={[{ code: 'DE', name: 'Deutsch' }]}
-			navigation={getMainNavigation(pathname, locale)}
+			navigation={getMainNavigation(navigation.mainMenu, pathname, locale)}
 			wordMark={{ name: t('header.wordMarkName'), prefix: t('header.wordMarkPrefix') }}
 		>
 			<ThemeControl slot="themeControl" />
@@ -57,9 +69,9 @@ const siteName = t('meta.siteName');
 			<slot />
 		</main>
 		<SiteFooter
-			claim={t('footer.claim')}
-			columns={getFooterColumns(locale)}
-			copyright={t('footer.copyright')}
+			claim={localize(footer.claim, locale)}
+			columns={getFooterColumns(footer.columns, locale)}
+			copyright={localize(footer.copyright, locale)}
 			logoAlt={t('footer.logoAlt')}
 		/>
 	</body>

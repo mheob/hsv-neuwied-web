@@ -1,10 +1,10 @@
+import { apiVersion } from '@hsv-web/shared';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { CogIcon } from '@sanity/icons/Cog';
 import { DashboardIcon } from '@sanity/icons/Dashboard';
 import type { ListBuilder, StructureBuilder, StructureResolver } from 'sanity/structure';
 
 import { frameSingletons, pageSingletons, type Singleton } from './lib/singletons.ts';
-import { apiVersion } from './project.ts';
 import { reviewedTypes } from './schema-types.ts';
 
 /**

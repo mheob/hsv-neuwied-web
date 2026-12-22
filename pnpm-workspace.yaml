@@ -66,11 +66,14 @@ catalog:
   react: ^19.3.1
   react-dom: ^19.3.1
 
-  # Sanity: the Studio
+  # Sanity: the Studio and the client of the website
+  "@sanity/client": ^8.18.0
   "@sanity/icons": ^5.4.1
+  "@sanity/image-url": ^2.2.0
   "@sanity/locale-de-de": ^1.1.39
   "@sanity/ui": ^4.4.16
   "@sanity/vision": ^7.1.0
+  groq: ^7.1.0
   sanity: ^7.1.0
   styled-components: ^6.7.0
 
