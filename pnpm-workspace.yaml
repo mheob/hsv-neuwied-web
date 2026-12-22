@@ -27,6 +27,12 @@ overrides:
   # 8.1.0. Drop these once svgo accepts css-select 7.
   "svgo>css-select": ^7.0.0
   "svgo>css-what": ^8.1.0
+  # The Sanity CLI pulls these through @vercel/frameworks and @oclif/core, which have no fixed
+  # release. js-yaml 3.15.2 and smol-toml 1.9.0 fix denial of service in the parsers; minimatch 10
+  # amplifies brace patterns and 11 only drops API that @oclif/core does not use.
+  "js-yaml@^3": ^3.15.2
+  "minimatch@^10": ^11.0.10
+  "smol-toml@^1.5": ^1.9.0
   vite@*: "catalog:"
 
 catalog:
@@ -59,6 +65,13 @@ catalog:
   "@types/react-dom": ^19.3.0
   react: ^19.3.1
   react-dom: ^19.3.1
+
+  # Sanity: the Studio
+  "@sanity/icons": ^5.4.1
+  "@sanity/locale-de-de": ^1.1.39
+  "@sanity/vision": ^7.1.0
+  sanity: ^7.1.0
+  styled-components: ^6.7.0
 
   # Hosting
   wrangler: 4.176.0

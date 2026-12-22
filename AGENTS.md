@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for coding agents in this repository. It is the website of the Heimatsportverein Neuwied 2014 e.V., a German sports club: an Astro site in a pnpm and Turborepo monorepo (`apps/web`, `packages/ui`, `packages/shared`). Sanity (CMS) and a TanStack Start dashboard follow later.
+Guidance for coding agents in this repository. It is the website of the Heimatsportverein Neuwied 2014 e.V., a German sports club: an Astro site in a pnpm and Turborepo monorepo (`apps/web`, `apps/studio`, `packages/ui`, `packages/shared`) with Sanity as the CMS. A TanStack Start dashboard follows later.
 
 ## Commands
 
@@ -38,6 +38,13 @@ pnpm run changeset     # changelog entry
 - Domain logic without a UI lives in `packages/shared`. Youth teams store only their age class; season (from 1 July) and birth years come from `getSeason` and `getBirthYears`, never from a text somebody maintains.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
 - Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.
+
+### Content (Sanity)
+
+- `apps/studio` holds the content types: documents in `src/documents`, shared objects in `src/objects`, all registered in `src/schema-types.ts`. Labels, hints and messages are German, names and comments English.
+- A text the visitor reads is a `localeString`, `localeText` or `localeRichText`, stored as `{ de, en }`. German is required (`requireGerman`), English stays hidden until `isVisible` is set in `src/lib/languages.ts`; the site falls back to German. Proper names, addresses and slugs are not translated: English pages share the slug below `/en/`.
+- A youth team stores only its age class (`G` to `A`), never birth years. Mail addresses are club addresses (`validateClubEmail`).
+- Published content depends on field names and stored values: rename or remove one only together with a migration.
 
 ### CI and automation
 
