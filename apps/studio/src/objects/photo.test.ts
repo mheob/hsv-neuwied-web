@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { validateAlt, validateConsent, validatePeople } from './photo.ts';
+import {
+	isConsentHidden,
+	isHiddenWithoutImage,
+	validateAlt,
+	validateConsent,
+	validatePeople,
+} from './photo.ts';
 
 describe('photo description', () => {
 	it('is required once an image is uploaded', () => {
@@ -12,6 +18,24 @@ describe('photo description', () => {
 
 	it.each([undefined, {}])('is optional for the empty photo %o', (parent) => {
 		expect(validateAlt(undefined, { parent })).toBe(true);
+	});
+});
+
+describe('questions about a photo', () => {
+	it('appear once an image is uploaded', () => {
+		expect(isHiddenWithoutImage({ parent: undefined })).toBe(true);
+		expect(isHiddenWithoutImage({ parent: {} })).toBe(true);
+		expect(isHiddenWithoutImage({ parent: { asset: { _ref: 'image-1' } } })).toBe(false);
+	});
+});
+
+describe('consent', () => {
+	const asset = { _ref: 'image-1' };
+
+	it('is asked for only if an uploaded photo shows people', () => {
+		expect(isConsentHidden({ parent: { asset, people: 'children' } })).toBe(false);
+		expect(isConsentHidden({ parent: { asset, people: 'none' } })).toBe(true);
+		expect(isConsentHidden({ parent: { people: 'children' } })).toBe(true);
 	});
 });
 

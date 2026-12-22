@@ -1,6 +1,7 @@
 import { DownloadIcon } from '@sanity/icons/Download';
 import { defineField, defineType } from 'sanity';
 
+import { formatDate } from '../lib/dates.ts';
 import { defineTitleField, sortOrderField, sortOrderings } from '../lib/fields.ts';
 
 export const download = defineType({
@@ -38,7 +39,13 @@ export const download = defineType({
 	icon: DownloadIcon,
 	name: 'download',
 	orderings: sortOrderings,
-	preview: { select: { subtitle: 'validFrom', title: 'title.de' } },
+	preview: {
+		prepare: ({ title, validFrom }: Record<string, string | undefined>) => ({
+			subtitle: formatDate(validFrom),
+			title,
+		}),
+		select: { title: 'title.de', validFrom: 'validFrom' },
+	},
 	title: 'Download',
 	type: 'document',
 });

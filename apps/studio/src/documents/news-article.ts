@@ -1,6 +1,8 @@
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
+import type { PreviewValue } from 'sanity';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
+import { formatDate } from '../lib/dates.ts';
 import {
 	boardTopicField,
 	defineTitleField,
@@ -10,6 +12,12 @@ import {
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
+
+interface NewsPreview {
+	media?: PreviewValue['media'];
+	publishedAt?: string;
+	title?: string;
+}
 
 export const newsArticle = defineType({
 	fields: [
@@ -53,7 +61,14 @@ export const newsArticle = defineType({
 			title: 'Neueste zuerst',
 		},
 	],
-	preview: { select: { media: 'photo', subtitle: 'publishedAt', title: 'title.de' } },
+	preview: {
+		prepare: ({ media, publishedAt, title }: NewsPreview) => ({
+			media,
+			subtitle: formatDate(publishedAt),
+			title,
+		}),
+		select: { media: 'photo', publishedAt: 'publishedAt', title: 'title.de' },
+	},
 	title: 'Meldung',
 	type: 'document',
 	validation: (rule) => rule.custom(validateReview),
