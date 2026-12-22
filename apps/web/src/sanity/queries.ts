@@ -115,3 +115,26 @@ export const offersQuery = defineQuery(`{
 		title
 	}
 }`);
+
+export const partnersPageQuery = defineQuery(`
+	*[_type == "sectionPage" && _id == "partnersPage"][0]{
+		body${localeRichText},
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		hero{ ${heroFields} },
+		questions[]{ _key, answer${localeRichText}, question },
+		teaser,
+		title
+	}
+`);
+
+/** Every partner in the order of the editor; a partner without a number comes last. */
+export const partnersQuery = defineQuery(`
+	*[_type == "partner"] | order(coalesce(sortOrder, 999999) asc, name asc){
+		_id,
+		description,
+		isMainPartner,
+		logo{ asset, crop, hotspot },
+		name,
+		url
+	}
+`);

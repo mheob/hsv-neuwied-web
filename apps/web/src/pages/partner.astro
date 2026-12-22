@@ -1,0 +1,52 @@
+---
+import { DownloadList } from '../components/download-list.tsx';
+import { PageHero } from '../components/page-hero.tsx';
+import { PartnerList } from '../components/partner-list.tsx';
+import { QuestionList } from '../components/question-list.tsx';
+import { RichText } from '../components/rich-text.tsx';
+import { getLocaleFromPathname } from '../i18n/utils.ts';
+import PageLayout from '../layouts/page-layout.astro';
+import { client } from '../sanity/client.ts';
+import { localize } from '../sanity/localize.ts';
+import { partnersPageQuery, partnersQuery } from '../sanity/queries.ts';
+import { requireContent } from '../sanity/require-content.ts';
+
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = '„Startseite und Hauptseiten“ → „Partner“';
+const [page, partners] = await Promise.all([
+	client.fetch(partnersPageQuery),
+	client.fetch(partnersQuery),
+]);
+const { body, downloads, hero, questions, teaser, title } = requireContent(page, place);
+const hasBody = localize(body, locale) !== undefined;
+const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
+---
+
+<PageLayout
+	description={localize(teaser, locale)}
+	title={requireContent(localize(title, locale), `${place} → „Titel“`)}
+>
+	<PageHero content={hero} locale={locale} place={place} />
+	{
+		hasBody && (
+			<div class="page-container pt-12 md:pt-18">
+				<div class="max-w-180">
+					<RichText content={body} locale={locale} />
+				</div>
+			</div>
+		)
+	}
+	<PartnerList locale={locale} partners={partners} />
+	{
+		hasExtras && (
+			<div class="page-container pb-12 md:pb-18">
+				<div class="flex max-w-180 flex-col gap-10">
+					{questions !== null && questions.length > 0 && (
+						<QuestionList locale={locale} questions={questions} />
+					)}
+					<DownloadList downloads={downloads} locale={locale} />
+				</div>
+			</div>
+		)
+	}
+</PageLayout>

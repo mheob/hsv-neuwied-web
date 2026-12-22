@@ -22,6 +22,7 @@ export {
 export { Hero, type HeroProps } from './components/hero.tsx';
 export { NewsCard, type NewsCardProps } from './components/news-card.tsx';
 export { OfferCard, type OfferCardProps } from './components/offer-card.tsx';
+export { PartnerCard, type PartnerCardProps } from './components/partner-card.tsx';
 export { PartnerTile, type PartnerTileProps } from './components/partner-tile.tsx';
 export { PersonCard, type PersonCardProps } from './components/person-card.tsx';
 export {

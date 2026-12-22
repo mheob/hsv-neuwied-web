@@ -1,9 +1,8 @@
-import { TextLink } from '@hsv-web/ui';
-
 import type { Locale } from '../i18n/config.ts';
 import { localize } from '../sanity/localize.ts';
 import { requireContent } from '../sanity/require-content.ts';
 import type { TextPagesQueryResult } from '../sanity/types.generated.ts';
+import { DownloadList } from './download-list.tsx';
 import { QuestionList } from './question-list.tsx';
 import { PhotoFigure, RichText } from './rich-text.tsx';
 
@@ -45,18 +44,7 @@ export function TextPage({ content, locale, place }: Readonly<TextPageProps>) {
 					{questions === null || questions.length === 0 ? null : (
 						<QuestionList locale={locale} questions={questions} />
 					)}
-					{downloads === null || downloads.length === 0 ? null : (
-						<ul className="flex flex-col gap-4">
-							{downloads.map(({ description, id, title: name, url }) =>
-								url === null ? null : (
-									<li key={id}>
-										<TextLink href={url}>{localize(name, locale)}</TextLink>
-										<p className="text-foreground-soft">{localize(description, locale)}</p>
-									</li>
-								),
-							)}
-						</ul>
-					)}
+					<DownloadList downloads={downloads} locale={locale} />
 				</div>
 			</div>
 		</>

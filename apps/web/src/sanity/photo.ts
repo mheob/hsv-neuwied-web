@@ -3,12 +3,15 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 
 import type { Locale } from '../i18n/config.ts';
 import { localize } from './localize.ts';
-import type { HomePageQueryResult } from './types.generated.ts';
+import type { HomePageQueryResult, PartnersQueryResult } from './types.generated.ts';
 
 type HeroContent = NonNullable<NonNullable<HomePageQueryResult>['hero']>;
 
 /** A `photo` as the queries load it. */
 export type PhotoContent = NonNullable<HeroContent['photo']>;
+
+/** A partner `logo` as the queries load it. */
+export type LogoContent = NonNullable<PartnersQueryResult[number]['logo']>;
 
 export interface PhotoAttributes {
 	alt: string;
@@ -20,6 +23,7 @@ export interface PhotoAttributes {
 
 const widths = [480, 768, 1200, 1600, 2000];
 const defaultWidth = 1200;
+const logoWidth = 640;
 const percent = 100;
 
 const builder = createImageUrlBuilder({ dataset, projectId });
@@ -72,4 +76,25 @@ export function getPhotoAttributes(
 		src: getUrl(defaultWidth),
 		srcSet: widths.map((width) => `${getUrl(width)} ${width}w`).join(', '),
 	};
+}
+
+/**
+ * Builds the address of a logo. It is never cropped to a ratio; SVG files stay as they are.
+ *
+ * @param logo - The logo.
+ * @returns The address, or `undefined` if no logo is uploaded.
+ */
+export function getLogoUrl(logo: LogoContent | null | undefined): string | undefined {
+	if (logo?.asset === undefined) {
+		return undefined;
+	}
+
+	const { asset, crop, hotspot } = logo;
+	const source = {
+		asset,
+		...(crop === null ? {} : { crop }),
+		...(hotspot === null ? {} : { hotspot }),
+	};
+
+	return builder.image(source).width(logoWidth).fit('max').auto('format').url();
 }

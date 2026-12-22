@@ -29,6 +29,11 @@ export const de = {
 		moreOffers: 'Weitere Angebote',
 		time: '{start}–{end} Uhr',
 	},
+	partners: {
+		mainList: 'Hauptpartner',
+		otherList: 'Weitere Partner',
+		singleList: 'Unsere Partner',
+	},
 	theme: {
 		dark: 'Dunkel',
 		legend: 'Farbschema',
