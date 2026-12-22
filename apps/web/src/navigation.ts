@@ -19,8 +19,16 @@ const trialPath = '/mitglied-werden#probetraining';
 
 const contactEmail = 'verwaltung@hsv-neuwied.de';
 
-/** The channels of the club. The footer hides the column while the list is empty. */
-const socialChannels: FooterLink[] = [];
+/** The channels of the club. */
+const socialChannels: FooterLink[] = [
+	{ href: 'https://www.instagram.com/hsvneuwied', isExternal: true, label: 'Instagram' },
+	{ href: 'https://www.facebook.com/haesvauseit2014', isExternal: true, label: 'Facebook' },
+	{
+		href: 'https://www.youtube.com/@heimatsportvereinneuwied7445',
+		isExternal: true,
+		label: 'YouTube',
+	},
+];
 
 /**
  * Builds the main navigation and marks the page the visitor is on. A page below an entry, e.g. a

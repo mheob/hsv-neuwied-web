@@ -42,4 +42,11 @@ describe(getFooterColumns, () => {
 
 		expect(labels).toStrictEqual(expect.arrayContaining(['Impressum', 'Datenschutz']));
 	});
+
+	it('marks the social channels as external', () => {
+		const channels = getFooterColumns('de').find(({ title }) => title === 'Folg uns')?.links;
+
+		expect(channels?.map(({ label }) => label)).toStrictEqual(['Instagram', 'Facebook', 'YouTube']);
+		expect(channels?.every(({ isExternal }) => isExternal === true)).toBe(true);
+	});
 });
