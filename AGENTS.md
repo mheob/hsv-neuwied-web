@@ -33,6 +33,8 @@ pnpm run changeset     # changelog entry
 - No trackers, no cookies, no embeds: the site needs no cookie banner.
 - Shared design tokens and components live in `packages/ui` (React, so a later dashboard can use them). The apps import them through the workspace dependency; Tailwind needs an `@source` entry for the package.
 - `packages/ui/src/styles/tokens.css` holds the design tokens of corporate design 2027. The Tailwind default colors, radii and shadows are off. Use the semantic colors (`bg-surface`, `text-heading`, …), they carry a light and a dark value; the palette (`blue-500`) and the `night` colors look the same in both themes. The theme follows the system unless `data-theme` on the root element forces one. A new foreground color goes into the contrast pairs in `tokens.test.ts`.
+- Header, hero and footer are dark blue in both themes. They use the `night-area` utility, which switches the semantic colors inside to their dark values, so components need no variant for dark areas.
+- Pages use `apps/web/src/layouts/page-layout.astro`; the links of header and footer live in `apps/web/src/navigation.ts`. `/komponenten` shows every component and exists only in `pnpm run dev`; add new components there.
 - Files in kebab-case; camelCase for variables and functions, PascalCase for types and components. Function declarations for React components, named exports.
 - Commits follow Conventional Commits (commitlint). Pull requests close their issue with `Closes #N`.
 

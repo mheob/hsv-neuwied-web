@@ -1,6 +1,22 @@
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
+import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
+
+/** Serves an overview of the shared components under `/komponenten`, only in `astro dev`. */
+const componentOverview: AstroIntegration = {
+	hooks: {
+		'astro:config:setup': ({ command, injectRoute }) => {
+			if (command === 'dev') {
+				injectRoute({
+					entrypoint: './src/dev/components.astro',
+					pattern: '/komponenten',
+				});
+			}
+		},
+	},
+	name: 'component-overview',
+};
 
 /** @see {@link https://astro.build/config} */
 export default defineConfig({
@@ -11,7 +27,7 @@ export default defineConfig({
 		locales: ['de', 'en'],
 		routing: { prefixDefaultLocale: false },
 	},
-	integrations: [react()],
+	integrations: [react(), componentOverview],
 	output: 'static',
 	// One URL per page: the sitemap and canonical URLs match.
 	trailingSlash: 'never',

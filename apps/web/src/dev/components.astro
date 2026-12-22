@@ -1,0 +1,166 @@
+---
+/* The overview of the shared components, only served by `astro dev` (see `astro.config.ts`). The
+   texts are samples, so they are not part of the i18n files. */
+import {
+	Button,
+	ButtonLink,
+	Facts,
+	FaqItem,
+	FilterChip,
+	Hero,
+	NewsCard,
+	OfferCard,
+	PartnerTile,
+	PersonCard,
+	RadioCardGroup,
+	SelectField,
+	TextareaField,
+	TextField,
+	TextLink,
+} from '@hsv-web/ui';
+
+import PageLayout from '../layouts/page-layout.astro';
+---
+
+<PageLayout title="Komponenten">
+	<Hero
+		eyebrow="Fußball · Jugend · Saison 2026/27"
+		lead="Komm einfach vorbei und trainier zweimal unverbindlich mit. Schuhe mitbringen, den Rest regeln wir."
+		title="E-Jugend"
+	>
+		<ButtonLink href="#formular">Kontakt aufnehmen</ButtonLink>
+		<ButtonLink href="#karten" variant="outline">Mitglied werden</ButtonLink>
+	</Hero>
+
+	<section class="page-container py-18">
+		<h2 class="headline-section text-heading mb-6">Buttons und Filter</h2>
+		<div class="flex flex-wrap gap-3">
+			<Button>Nachricht senden</Button>
+			<Button variant="outline">Abbrechen</Button>
+			<Button disabled>Gesperrt</Button>
+		</div>
+		<div aria-label="Alter" class="mt-8 flex flex-wrap gap-2.5" role="group">
+			<FilterChip isSelected={false}>1 bis 4 Jahre</FilterChip>
+			<FilterChip isSelected>4 bis 10 Jahre</FilterChip>
+			<FilterChip isSelected={false}>10 bis 18 Jahre</FilterChip>
+		</div>
+		<p class="mt-8">
+			<TextLink href="https://www.fussball.de" isExternal>Spielplan auf fussball.de</TextLink>
+		</p>
+	</section>
+
+	<section class="page-container pb-18" id="karten">
+		<h2 class="headline-section text-heading mb-6">Karten</h2>
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+			{['G-Jugend', 'F-Jugend', 'E-Jugend', 'Turnklötzen'].map((title) => (
+				<OfferCard
+					category="Fußball · Jugend"
+					description="Jahrgänge 2016 und 2017"
+					href="#karten"
+					linkLabel="Zum Steckbrief"
+					title={title}
+				/>
+			))}
+		</div>
+		<div class="mt-12">
+			<Facts
+				items={[
+					{ label: 'Jahrgänge', note: 'Saison 2026/27', value: '2016 und 2017' },
+					{ label: 'Training', value: 'Dienstag, 17 Uhr' },
+					{
+						label: 'Spielbetrieb',
+						link: { href: 'https://www.fussball.de', isExternal: true, label: 'Spielplan' },
+						value: 'Kreisstaffel',
+					},
+				]}
+			/>
+		</div>
+		<div class="mt-12 grid gap-6 md:grid-cols-2">
+			<NewsCard
+				category="Verein"
+				date="1. Januar 2027"
+				dateTime="2027-01-01"
+				href="#karten"
+				teaser="Kurztext der Meldung, zwei bis drei Zeilen lang, damit die Karte echt aussieht."
+				title="Neue Mitgliedsanträge ab 1. Januar 2027"
+			/>
+			<NewsCard
+				category="Verein"
+				date="1. Januar 2027"
+				dateTime="2027-01-01"
+				teaser="Eine Meldung ohne eigene Seite."
+				title="Neue Vereinsordnungen gelten ab 2027"
+			/>
+		</div>
+	</section>
+
+	<section class="bg-surface-subtle" id="formular">
+		<div class="page-container grid items-start gap-12 py-18 lg:grid-cols-[1fr_1.6fr]">
+			<div class="grid gap-4">
+				<h2 class="headline-block text-heading">Dein Trainerteam</h2>
+				<PersonCard email="e-jugend@hsv-neuwied.de" name="Vorname Nachname" role="Trainer" />
+				<PersonCard name="Vorname Nachname" role="Co-Trainerin" />
+				<div class="grid grid-cols-2 gap-4">
+					<PartnerTile href="https://example.org" name="Partner mit Link" />
+					<PartnerTile name="Partner" />
+				</div>
+			</div>
+			<form class="bg-surface-raised border-accent grid gap-4.5 border-t-6 p-6 md:p-8">
+				<h2 class="headline-block text-heading">Schreib uns</h2>
+				<RadioCardGroup
+					client:load
+					defaultValue="football"
+					legend="Welchen Antrag brauchst du?"
+					name="kind"
+					options={[
+						{
+							description: 'Mit Passfoto zum Hochladen',
+							label: 'Fußball mit Spielerpass',
+							value: 'football',
+						},
+						{
+							description: 'Turnklötzen, Dance-Aerobic und alle ohne Spielerpass',
+							label: 'Mitgliedschaft allgemein',
+							value: 'general',
+						},
+					]}
+				/>
+				<SelectField label="Worum geht es?">
+					<option>Probetraining</option>
+					<option>Frage zum Training</option>
+				</SelectField>
+				<div class="grid gap-4 sm:grid-cols-2">
+					<TextField autoComplete="name" label="Dein Name" />
+					<TextField
+						autoComplete="email"
+						error="Bitte gib eine E-Mail-Adresse mit @ ein."
+						label="E-Mail"
+						type="email"
+					/>
+					<TextField
+						hint="Vier Ziffern, zum Beispiel 2017"
+						inputMode="numeric"
+						label="Jahrgang des Kindes"
+					/>
+					<TextField autoComplete="tel" label="Telefon (freiwillig)" type="tel" />
+				</div>
+				<TextareaField label="Nachricht" />
+				<div>
+					<Button type="submit">Nachricht senden</Button>
+				</div>
+			</form>
+		</div>
+	</section>
+
+	<section class="page-container py-18">
+		<h2 class="headline-section text-heading mb-5">Häufige Fragen</h2>
+		<div class="max-w-220">
+			<FaqItem question="Kann ich erst mal mittrainieren?">
+				<p>Ja, zweimal unverbindlich. Schreib dem Trainerteam über den Steckbrief deiner Gruppe.</p>
+			</FaqItem>
+			<FaqItem question="Brauche ich ein Passfoto?">
+				<p>Nur für den Fußball-Antrag mit Spielerpass.</p>
+			</FaqItem>
+		</div>
+	</section>
+</PageLayout>

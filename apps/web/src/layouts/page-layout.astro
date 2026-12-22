@@ -1,0 +1,63 @@
+---
+import { SiteFooter, SiteHeader } from '@hsv-web/ui';
+
+import ThemeControl from '../components/theme-control.astro';
+import ThemeHead from '../components/theme-head.astro';
+import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '../i18n/utils.ts';
+import { getFooterColumns, getMainNavigation, getTrialAction } from '../navigation.ts';
+
+import '../styles.css';
+
+interface Props {
+	/** The name of the page; the home page has none. */
+	title?: string;
+}
+
+const { title } = Astro.props;
+const { pathname } = Astro.url;
+const locale = getLocaleFromPathname(pathname);
+const t = useTranslations(locale);
+const siteName = t('meta.siteName');
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title === undefined ? siteName : `${title} · ${siteName}`}</title>
+		<ThemeHead />
+	</head>
+	<body>
+		<a
+			class="bg-background text-link sr-only z-10 font-medium focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:px-4 focus:py-3"
+			href="#inhalt"
+		>
+			{t('header.skipToContent')}
+		</a>
+		<SiteHeader
+			action={getTrialAction(locale)}
+			homeHref={getLocalizedPath('/', locale)}
+			labels={{
+				language: t('header.language'),
+				mainNavigation: t('header.mainNavigation'),
+				menu: t('header.menu'),
+			}}
+			languages={[{ code: 'DE', name: 'Deutsch' }]}
+			navigation={getMainNavigation(pathname, locale)}
+			wordMark={{ name: t('header.wordMarkName'), prefix: t('header.wordMarkPrefix') }}
+		>
+			<ThemeControl slot="themeControl" />
+			<ThemeControl slot="menuThemeControl" />
+		</SiteHeader>
+		<main id="inhalt" tabindex="-1" class="focus:outline-none">
+			<slot />
+		</main>
+		<SiteFooter
+			claim={t('footer.claim')}
+			columns={getFooterColumns(locale)}
+			copyright={t('footer.copyright')}
+			logoAlt={t('footer.logoAlt')}
+		/>
+	</body>
+</html>
