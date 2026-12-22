@@ -1,6 +1,7 @@
 ---
-import { Button } from '@hsv-web/ui';
+import { Button, ThemeSwitch } from '@hsv-web/ui';
 
+import ThemeHead from '../components/theme-head.astro';
 import { getLocaleFromPathname, useTranslations } from '../i18n/utils.ts';
 
 import '../styles.css';
@@ -15,8 +16,21 @@ const t = useTranslations(locale);
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{t('meta.siteName')}</title>
+		<ThemeHead />
 	</head>
 	<body>
+		{/* Stands in for the header of the base components. */}
+		<header class="bg-night flex justify-end px-8 py-4">
+			<ThemeSwitch
+				client:load
+				labels={{
+					dark: t('theme.dark'),
+					legend: t('theme.legend'),
+					light: t('theme.light'),
+					system: t('theme.system'),
+				}}
+			/>
+		</header>
 		<main class="max-w-page mx-auto p-8">
 			<h1 class="headline-section text-heading">{t('home.title')}</h1>
 			<p class="text-lead text-foreground-soft mt-4">{t('home.intro')}</p>

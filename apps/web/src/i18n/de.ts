@@ -8,4 +8,10 @@ export const de = {
 	meta: {
 		siteName: 'Heimatsportverein Neuwied 2014',
 	},
+	theme: {
+		dark: 'Dunkel',
+		legend: 'Farbschema',
+		light: 'Hell',
+		system: 'System',
+	},
 } as const;
