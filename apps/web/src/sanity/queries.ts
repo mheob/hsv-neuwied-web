@@ -139,6 +139,28 @@ export const partnersQuery = defineQuery(`
 	}
 `);
 
+/** The page „Aktuelles“ and all published messages, the newest first. */
+export const newsQuery = defineQuery(`{
+	"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {
+		body{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } },
+		"id": _id,
+		photo{ alt, asset, credit, crop, hotspot },
+		publishedAt,
+		"relatedTo": relatedTo[]->{ "id": _id, title },
+		"slug": slug.current,
+		teaser,
+		title
+	},
+	"page": *[_type == "sectionPage" && _id == "newsPage"][0]{
+		body{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } },
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		hero{ ${heroFields} },
+		questions[]{ _key, answer{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }, question },
+		teaser,
+		title
+	}
+}`);
+
 /** „Mitglied werden“; empty as long as it is not published. */
 export const membershipPageQuery = defineQuery(`
 	*[_type == "membershipPage" && _id == "membershipPage"][0]{

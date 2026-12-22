@@ -178,3 +178,35 @@ export function defineLabel(name: string, title: string, proposal: string): Fiel
 		validation: (rule) => rule.custom(requireGerman(`„${title}“ ist erforderlich.`)),
 	});
 }
+
+/**
+ * Defines the headings and other short texts of a page as one object.
+ *
+ * @param options - The settings of the field.
+ * @param options.description - The hint for the editor.
+ * @param options.fields - The texts, made with `defineLabel`.
+ * @param options.group - The tab of the form.
+ * @param options.title - The name of the field for the editor, a plural.
+ * @returns The field `labels`.
+ */
+export function defineLabelsField({
+	description,
+	fields,
+	group,
+	title,
+}: {
+	description?: string;
+	fields: FieldDefinition[];
+	group: string;
+	title: string;
+}): FieldDefinition {
+	return defineField({
+		...(description === undefined ? {} : { description }),
+		fields,
+		group,
+		name: 'labels',
+		title,
+		type: 'object',
+		validation: (rule) => rule.required().error(`Die ${title} sind erforderlich.`),
+	});
+}

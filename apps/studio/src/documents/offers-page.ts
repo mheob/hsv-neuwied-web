@@ -3,6 +3,7 @@ import { defineField, defineType } from 'sanity';
 
 import {
 	defineLabel,
+	defineLabelsField,
 	defineTitleField,
 	heroField,
 	questionsField,
@@ -33,7 +34,7 @@ export const offersPage = defineType({
 			title: 'Zweiter Button der Steckbriefe',
 			type: 'siteLink',
 		}),
-		defineField({
+		defineLabelsField({
 			description: 'Diese Texte sind in allen Steckbriefen und auf der Übersicht gleich.',
 			fields: [
 				defineLabel('profileLink', 'Hinweis auf den Karten der Übersicht', 'Zum Steckbrief'),
@@ -53,10 +54,7 @@ export const offersPage = defineType({
 				defineLabel('questions', 'Überschrift der Fragen auf der Übersicht', 'Häufige Fragen'),
 			],
 			group: 'profiles',
-			name: 'labels',
 			title: 'Beschriftungen',
-			type: 'object',
-			validation: (rule) => rule.required().error('Die Beschriftungen sind erforderlich.'),
 		}),
 		reviewField,
 	],

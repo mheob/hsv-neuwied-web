@@ -3,6 +3,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import {
 	defineLabel,
+	defineLabelsField,
 	defineTitleField,
 	downloadsField,
 	heroField,
@@ -79,7 +80,7 @@ export const membershipPage = defineType({
 			title: 'Anträge auf Papier',
 		},
 		{ ...questionsField, group: 'questions' },
-		defineField({
+		defineLabelsField({
 			fields: [
 				defineLabel('trial', 'Überschrift Probetraining', 'Probetraining'),
 				defineLabel('handIn', 'Überschrift der Abgabe', 'So gibst du den Antrag ab'),
@@ -88,10 +89,7 @@ export const membershipPage = defineType({
 				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
 			],
 			group: 'headings',
-			name: 'labels',
 			title: 'Überschriften',
-			type: 'object',
-			validation: (rule) => rule.required().error('Die Überschriften sind erforderlich.'),
 		}),
 		reviewField,
 	],
