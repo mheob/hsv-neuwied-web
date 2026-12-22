@@ -1,5 +1,4 @@
 import type { AgeRange } from '@hsv-web/shared';
-import type { OfferCardProps } from '@hsv-web/ui';
 
 import {
 	type Department,
@@ -20,8 +19,8 @@ export interface FinderAge {
 	label: string;
 }
 
-/** An offer with everything its card needs. It has to stay plain data, because the browser gets it. */
-export interface FinderOffer extends Omit<OfferCardProps, 'photo'> {
+/** An offer with everything its card needs. */
+export interface FinderOffer extends ReturnType<typeof getOfferCard> {
 	/** The ids of the ages it fits. */
 	ages: string[];
 	id: string;
@@ -40,6 +39,17 @@ function overlaps(first: AgeRange, second: AgeRange): boolean {
 		(first.min ?? 0) <= (second.max ?? Number.POSITIVE_INFINITY) &&
 		(second.min ?? 0) <= (first.max ?? Number.POSITIVE_INFINITY)
 	);
+}
+
+/**
+ * Finds the offers for a chosen age.
+ *
+ * @param offers - All offers of the finder.
+ * @param age - The id of the age.
+ * @returns The offers that fit, in their order.
+ */
+export function getOffersForAge(offers: readonly FinderOffer[], age: string): FinderOffer[] {
+	return offers.filter((offer) => offer.ages.includes(age));
 }
 
 /**
@@ -73,7 +83,7 @@ export function getFinder(
 		})),
 	);
 
-	const matching = choices.filter(({ id }) => offers.some((offer) => offer.ages.includes(id)));
+	const matching = choices.filter(({ id }) => getOffersForAge(offers, id).length > 0);
 	const initial = matching.find(({ isPreselected }) => isPreselected === true) ?? matching[0];
 
 	return initial === undefined

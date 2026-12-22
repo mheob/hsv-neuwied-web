@@ -56,7 +56,8 @@ export interface Fact {
 	label: string;
 }
 
-export type HeroContent = NonNullable<HomePageQueryResult>['hero'];
+export type HomeContent = NonNullable<HomePageQueryResult>;
+export type HeroContent = HomeContent['hero'];
 
 type LocalizedBody = NonNullable<TextPagesQueryResult[number]['body']>;
 

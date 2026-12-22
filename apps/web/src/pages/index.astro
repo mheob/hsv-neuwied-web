@@ -1,16 +1,14 @@
 ---
 /* A section appears as soon as there is something to show: the finder with the first team or group, the
    photos, news and partners with their first entry. */
-import {
-	MembershipBand,
-	NewsTeaser,
-	PartnerTeaser,
-	PhotoGallery,
-	SectionHead,
-} from '../components/home-sections.tsx';
-import { OfferFinder } from '../components/offer-finder.tsx';
-import { PageHero } from '../components/page-hero.tsx';
+import MembershipBand from '../components/membership-band.astro';
+import NewsTeaser from '../components/news-teaser.astro';
+import OfferFinder from '../components/offer-finder.astro';
+import PageHero from '../components/page-hero.astro';
+import PartnerTeaser from '../components/partner-teaser.astro';
+import PhotoGallery from '../components/photo-gallery.astro';
 import { offerPhotoSizes } from '../components/photo-sizes.ts';
+import SectionHead from '../components/section-head.astro';
 import { getFinder } from '../finder.ts';
 import { getLocaleFromPathname } from '../i18n/utils.ts';
 import PageLayout from '../layouts/page-layout.astro';
@@ -64,7 +62,6 @@ const finderLead = localize(offers?.lead, locale);
 				</p>
 			)}
 			<OfferFinder
-				client:visible
 				{...finder}
 				labelledBy={finderLead === undefined ? 'finder-titel' : 'finder-frage'}
 				locale={locale}
