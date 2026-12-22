@@ -1,0 +1,22 @@
+---
+/* A line icon of the theme switch. */
+interface Props {
+	class?: string;
+	path: string;
+}
+
+const { class: className = 'size-5', path } = Astro.props;
+---
+
+<svg
+	aria-hidden="true"
+	class:list={['shrink-0', className]}
+	fill="none"
+	stroke="currentColor"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	stroke-width="2"
+	viewBox="0 0 24 24"
+>
+	<path d={path}></path>
+</svg>

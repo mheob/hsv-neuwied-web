@@ -13,8 +13,6 @@ import {
 	OfferCard,
 	PartnerTile,
 	PersonCard,
-	SiteFooter,
-	SiteHeader,
 	TextLink,
 } from '../index.ts';
 
@@ -159,88 +157,5 @@ describe(Hero, () => {
 			/<h1[^>]*>E-Jugend<\/h1><p[^>]*>Text<\/p><\/div>/u,
 		);
 		expect(render(createElement(Hero, props, 'Knopf'))).toContain('Knopf');
-	});
-});
-
-describe(SiteHeader, () => {
-	const html = render(
-		createElement(SiteHeader, {
-			action: { href: '/probe', label: 'Probetraining' },
-			homeHref: '/',
-			labels: { language: 'Sprache', mainNavigation: 'Hauptmenü', menu: 'Menü' },
-			languages: [
-				{ code: 'DE', name: 'Deutsch' },
-				{ code: 'EN', href: '/en', name: 'English' },
-			],
-			menuThemeControl: 'Farbschema im Menü',
-			navigation: [
-				{ href: '/angebote', isCurrent: true, label: 'Angebote' },
-				{ href: '/kontakt', label: 'Kontakt' },
-			],
-			themeControl: 'Farbschema',
-			wordMark: { name: 'Neuwied', prefix: 'Heimatsportverein' },
-		}),
-	);
-
-	it('opens the menu with the named button', () => {
-		const target = getAttribute(html, 'button', 'popoverTarget');
-
-		expect(getAttribute(html, 'button', 'aria-label')).toBe('Menü');
-		expect(target).not.toBe('');
-		expect(html).toMatch(new RegExp(`id="${target}" popover="auto"`, 'u'));
-	});
-
-	it('marks the current page in both navigations', () => {
-		expect(html.match(/aria-current="page"[^>]*href="\/angebote"/gu)).toHaveLength(2);
-		expect(html).not.toMatch(/aria-current="page"[^>]*href="\/kontakt"/u);
-	});
-
-	it('leaves out the list with a single language', () => {
-		const single = render(
-			createElement(SiteHeader, {
-				homeHref: '/',
-				labels: { language: 'Sprache', mainNavigation: 'Hauptmenü', menu: 'Menü' },
-				languages: [{ code: 'DE', name: 'Deutsch' }],
-				navigation: [],
-				wordMark: { name: 'Neuwied', prefix: 'Heimatsportverein' },
-			}),
-		);
-
-		expect(single).not.toContain('Sprache');
-	});
-
-	it('links only to the other language', () => {
-		expect(html).toMatch(/href="\/en" hrefLang="en" lang="en"/u);
-		expect(html).not.toContain('lang="de"');
-	});
-
-	it('shows the theme control in the bar and in the menu', () => {
-		expect(html.match(/Farbschema/gu)).toHaveLength(2);
-	});
-});
-
-describe(SiteFooter, () => {
-	it('leaves out a group without links', () => {
-		const html = render(
-			createElement(SiteFooter, {
-				claim: 'In und für Neuwied.',
-				columns: [
-					{ links: [], title: 'Folg uns' },
-					{
-						links: [
-							{ href: '/impressum', label: 'Impressum' },
-							{ href: 'https://example.org', isExternal: true, label: 'Extern' },
-						],
-						title: 'Mehr',
-					},
-				],
-				copyright: '© Verein',
-				logoAlt: 'Wappen',
-			}),
-		);
-
-		expect(html).not.toContain('Folg uns');
-		expect(html).toContain('Impressum');
-		expect(html).toContain('Extern<span aria-hidden="true"> ↗</span>');
 	});
 });

@@ -14,6 +14,34 @@ export interface Breadcrumb {
 	label: string;
 }
 
+export interface FooterLink {
+	href: string;
+	/** Marks a link that leaves the site with an arrow. */
+	isExternal?: boolean;
+	label: string;
+}
+
+export interface FooterColumn {
+	links: FooterLink[];
+	title: string;
+}
+
+export interface LanguageItem {
+	/** The short form, e.g. `DE`. */
+	code: string;
+	/** The page in this language. Leave it out for the current language. */
+	href?: string;
+	/** The name in the language itself, e.g. „Deutsch“. */
+	name: string;
+}
+
+export interface NavigationItem {
+	href: string;
+	/** The page the visitor is on, or the section it belongs to. */
+	isCurrent?: boolean;
+	label: string;
+}
+
 export interface FactEntry {
 	/** A link below the value, e.g. to a map or a fixture list. */
 	link?: { href: string; isExternal?: boolean; label: string } | undefined;
