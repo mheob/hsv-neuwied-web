@@ -1,0 +1,41 @@
+---
+/* A page that mostly consists of text: the heading on the dark blue area, then photo, text, questions
+   and downloads. */
+import type { Locale } from '../i18n/config.ts';
+import { localize } from '../sanity/localize.ts';
+import { requireContent } from '../sanity/require-content.ts';
+import DownloadList from './download-list.astro';
+import PhotoFigure from './photo-figure.astro';
+import QuestionList from './question-list.astro';
+import RichText from './rich-text.astro';
+import type { TextPageContent } from './types.ts';
+
+interface Props {
+	/** The page from Sanity. */
+	content: TextPageContent;
+	locale: Locale;
+	/** Where editors find the page in the Studio, for the message when content is missing. */
+	place: string;
+}
+
+const { content, locale, place } = Astro.props;
+const { body, downloads, photo, questions, title } = content;
+const heading = requireContent(localize(title, locale), `${place} → „Titel“`);
+requireContent(localize(body, locale), `${place} → „Text“`);
+---
+
+<div class="night-area">
+	<div class="page-container py-12 md:py-18">
+		<h1 class="headline-section wrap-break-word hyphens-auto">{heading}</h1>
+	</div>
+</div>
+<div class="page-container py-12 md:py-18">
+	<div class="flex max-w-180 flex-col gap-10">
+		<PhotoFigure locale={locale} photo={photo} />
+		<RichText content={body} locale={locale} />
+		{questions === null || questions.length === 0 ? null : (
+			<QuestionList locale={locale} questions={questions} />
+		)}
+		<DownloadList downloads={downloads} locale={locale} />
+	</div>
+</div>

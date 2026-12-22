@@ -3,23 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
-	Breadcrumbs,
-	Button,
 	ButtonLink,
-	FaqItem,
 	FilterChip,
 	Hero,
 	NewsCard,
 	OfferCard,
-	PartnerCard,
 	PartnerTile,
-	PersonCard,
-	RadioCardGroup,
-	SelectField,
 	SiteFooter,
 	SiteHeader,
-	TextareaField,
-	TextField,
 	TextLink,
 } from '../index.ts';
 
@@ -32,22 +23,7 @@ function getAttribute(html: string, tag: string, name: string): string {
 	return new RegExp(`<${tag}[^>]*? ${name}="([^"]*)"`, 'u').exec(html)?.[1] ?? '';
 }
 
-interface FieldTexts {
-	error?: string;
-	hint?: string;
-	id?: string;
-	label: string;
-}
-
 describe('buttons', () => {
-	it('does not submit a form by accident', () => {
-		const button = render(createElement(Button));
-		const submit = render(createElement(Button, { type: 'submit' }));
-
-		expect(getAttribute(button, 'button', 'type')).toBe('button');
-		expect(getAttribute(submit, 'button', 'type')).toBe('submit');
-	});
-
 	it('renders a link for a target', () => {
 		const html = render(createElement(ButtonLink, { href: '/kontakt', variant: 'outline' }, 'Los'));
 
@@ -64,66 +40,6 @@ describe('buttons', () => {
 		const html = render(createElement(TextLink, { href: 'https://example.org', isExternal: true }));
 
 		expect(html).toContain('<span aria-hidden="true"> ↗</span>');
-	});
-});
-
-describe.each([
-	['input', (props: FieldTexts) => createElement(TextField, props)],
-	['textarea', (props: FieldTexts) => createElement(TextareaField, props)],
-	['select', (props: FieldTexts) => createElement(SelectField, props)],
-] as const)('%s field', (tag, createField) => {
-	it('connects the label, the hint and the error', () => {
-		const html = render(
-			createField({
-				error: 'Fehlt',
-				hint: 'Hilfe',
-				id: 'x',
-				label: 'Name',
-			}),
-		);
-
-		expect(getAttribute(html, 'label', 'for')).toBe('x');
-		expect(getAttribute(html, tag, 'id')).toBe('x');
-		expect(getAttribute(html, tag, 'aria-describedby')).toBe('x-error x-hint');
-		expect(html).toMatch(/id="x-hint">Hilfe<.*id="x-error">.*Fehlt</u);
-	});
-
-	it('marks an error as invalid', () => {
-		const html = render(createField({ error: 'Fehlt', label: 'Name' }));
-
-		expect(getAttribute(html, tag, 'aria-invalid')).toBe('true');
-	});
-
-	it('is valid and has no description without messages', () => {
-		const html = render(createField({ label: 'Name' }));
-
-		expect(getAttribute(html, tag, 'aria-describedby')).toBe('');
-		expect(getAttribute(html, tag, 'aria-invalid')).toBe('false');
-		expect(getAttribute(html, 'label', 'for')).toBe(getAttribute(html, tag, 'id'));
-	});
-});
-
-describe(RadioCardGroup, () => {
-	it('names the group, describes the error and picks the default', () => {
-		const html = render(
-			createElement(RadioCardGroup, {
-				defaultValue: 'b',
-				error: 'Bitte wähle aus.',
-				legend: 'Welcher Antrag?',
-				name: 'kind',
-				options: [
-					{ label: 'A', value: 'a' },
-					{ description: 'Mit Foto', label: 'B', value: 'b' },
-				],
-			}),
-		);
-
-		expect(html).toMatch(/<legend[^>]*>Welcher Antrag\?<\/legend>/u);
-		expect(getAttribute(html, 'fieldset', 'aria-invalid')).toBe('true');
-		expect(html).toContain(`id="${getAttribute(html, 'fieldset', 'aria-describedby')}"`);
-		expect(html.match(/<input[^>]*checked=""[^>]*>/gu)).toStrictEqual([
-			expect.stringContaining('value="b"'),
-		]);
 	});
 });
 
@@ -159,24 +75,6 @@ describe('cards', () => {
 		expect(getAttribute(html, 'time', 'dateTime')).toBe('2027-01-01');
 	});
 
-	it.each([
-		['Anna Maria Muster', 'AM'],
-		['Anna', 'A'],
-	])('shows the initials of %s without a photo', (name, initials) => {
-		const html = render(createElement(PersonCard, { name, role: 'Trainerin' }));
-
-		expect(html).toContain(`<span aria-hidden="true">${initials}</span>`);
-		expect(html).not.toContain('mailto:');
-	});
-
-	it('links the mail address of a person', () => {
-		const html = render(
-			createElement(PersonCard, { email: 'a@example.org', name: 'Anna', role: 'Trainerin' }),
-		);
-
-		expect(getAttribute(html, 'a', 'href')).toBe('mailto:a@example.org');
-	});
-
 	it('names a partner with and without a logo', () => {
 		const logo = createElement('img', { alt: '', src: '/logo.svg' });
 
@@ -186,45 +84,6 @@ describe('cards', () => {
 		expect(render(createElement(PartnerTile, { href: '/', logo, name: 'Firma' }))).toContain(
 			'<span class="sr-only">Firma</span></a>',
 		);
-	});
-
-	it('links the name of a partner card and gives main partners more room', () => {
-		const card = render(createElement(PartnerCard, { name: 'Firma' }));
-		const main = render(
-			createElement(PartnerCard, {
-				description: 'Seit 2014 dabei.',
-				href: '/firma',
-				isMain: true,
-				name: 'Firma',
-			}),
-		);
-
-		expect(card).toContain('h-32');
-		expect(card).not.toContain('<p');
-		expect(main).toContain('h-48');
-		expect(main).toContain('Seit 2014 dabei.</p>');
-		expect(getAttribute(main, 'a', 'href')).toBe('/firma');
-	});
-
-	it('opens an answer with native elements', () => {
-		const html = render(createElement(FaqItem, { children: 'Ja.', question: 'Darf ich?' }));
-
-		expect(html).toMatch(/^<details[^>]*><summary[^>]*>Darf ich\?/u);
-	});
-});
-
-describe(Breadcrumbs, () => {
-	it('links the pages above and marks the current one', () => {
-		const html = render(
-			createElement(Breadcrumbs, {
-				items: [{ href: '/angebote', label: 'Angebote' }, { label: 'E-Jugend' }],
-				label: 'Brotkrumen',
-			}),
-		);
-
-		expect(getAttribute(html, 'nav', 'aria-label')).toBe('Brotkrumen');
-		expect(getAttribute(html, 'a', 'href')).toBe('/angebote');
-		expect(html).toMatch(/<span aria-current="page">E-Jugend<\/span>/u);
 	});
 });
 

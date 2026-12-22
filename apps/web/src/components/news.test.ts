@@ -1,10 +1,9 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { type Article, formatNewsDate, getNewsCategory, type NewsPage } from '../news.ts';
-import { NewsArticle } from './news-article.tsx';
-import { NewsOverview } from './news-overview.tsx';
+import NewsArticle from './news-article.astro';
+import NewsOverview from './news-overview.astro';
+import { renderAstro } from './render-astro.ts';
 
 const article: Article = {
 	body: {
@@ -43,14 +42,12 @@ const page: NewsPage = {
 	title: { _type: 'localeString', de: 'Aktuelles' },
 };
 
-function renderOverview(articles: Article[]): string {
-	return renderToStaticMarkup(createElement(NewsOverview, { articles, locale: 'de', page }));
+async function renderOverview(articles: Article[]): Promise<string> {
+	return renderAstro(NewsOverview, { articles, locale: 'de', page });
 }
 
-function renderArticle(overviewTitle: string | undefined): string {
-	return renderToStaticMarkup(
-		createElement(NewsArticle, { article, locale: 'de', overviewTitle, place: 'Ort' }),
-	);
+async function renderArticle(overviewTitle: string | undefined): Promise<string> {
+	return renderAstro(NewsArticle, { article, locale: 'de', overviewTitle, place: 'Ort' });
 }
 
 describe(formatNewsDate, () => {
@@ -74,29 +71,29 @@ describe(getNewsCategory, () => {
 	});
 });
 
-describe(NewsOverview, () => {
-	it('links every message', () => {
-		const html = renderOverview([article]);
+describe('the news overview', () => {
+	it('links every message', async () => {
+		const html = await renderOverview([article]);
 
 		expect(html).toMatch(/<a [^>]*href="\/aktuelles\/neue-antraege">Neue Anträge<\/a>/u);
 		expect(html).toContain('Kurz gesagt.');
 		expect(html).toContain('1. Januar 2027</time>');
 	});
 
-	it('says when there are no messages', () => {
-		expect(renderOverview([])).toContain('Zurzeit gibt es keine Meldungen.');
+	it('says when there are no messages', async () => {
+		await expect(renderOverview([])).resolves.toContain('Zurzeit gibt es keine Meldungen.');
 	});
 });
 
-describe(NewsArticle, () => {
-	it('shows the text and leads back to the overview', () => {
-		const html = renderArticle('Aktuelles');
+describe('a message', () => {
+	it('shows the text and leads back to the overview', async () => {
+		const html = await renderArticle('Aktuelles');
 
 		expect(html).toContain('Ab Januar gilt der neue Antrag.');
 		expect(html).toContain('href="/aktuelles">Alle Meldungen</a>');
 	});
 
-	it('does not lead to an overview that is not published', () => {
-		expect(renderArticle(undefined)).not.toContain('href="/aktuelles"');
+	it('does not lead to an overview that is not published', async () => {
+		await expect(renderArticle(undefined)).resolves.not.toContain('href="/aktuelles"');
 	});
 });

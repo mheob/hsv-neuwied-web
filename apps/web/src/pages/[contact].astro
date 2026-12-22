@@ -1,12 +1,12 @@
 ---
 /* The contact page. It does not exist until „Kontakt“ is published in Sanity, just like the links to it. */
-import { TextLink } from '@hsv-web/ui';
 import type { GetStaticPaths } from 'astro';
 
 import { ContactForm } from '../components/contact-form.tsx';
-import { PageHero } from '../components/page-hero.tsx';
-import { QuestionList } from '../components/question-list.tsx';
-import { RichText } from '../components/rich-text.tsx';
+import PageHero from '../components/page-hero.astro';
+import QuestionList from '../components/question-list.astro';
+import RichText from '../components/rich-text.astro';
+import TextLink from '../components/text-link.astro';
 import {
 	contactPath,
 	type ContactPage,

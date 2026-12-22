@@ -1,8 +1,8 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 
-import { joinClassNames } from '../lib/class-names.ts';
-import { getDescribedBy } from '../lib/get-described-by.ts';
+import { joinClassNames } from './class-names.ts';
 import { FieldMessages } from './field-messages.tsx';
+import { getDescribedBy } from './get-described-by.ts';
 
 interface FieldTextProps {
 	/** What is wrong and how to fix it. Marks the field as invalid, so leave it out if it is fine. */

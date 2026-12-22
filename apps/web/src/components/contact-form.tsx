@@ -1,4 +1,3 @@
-import { Button, SelectField, TextareaField, TextField } from '@hsv-web/ui';
 import {
 	type ChangeEvent,
 	type ReactNode,
@@ -11,6 +10,8 @@ import {
 import type { Topic } from '../contact.ts';
 import type { Locale } from '../i18n/config.ts';
 import { useTranslations } from '../i18n/utils.ts';
+import { Button } from './forms/button.tsx';
+import { SelectField, TextareaField, TextField } from './forms/form-field.tsx';
 import { sendForm } from './send-form.ts';
 
 /** The texts of the form from Sanity. */

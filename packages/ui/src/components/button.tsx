@@ -8,29 +8,10 @@ interface ButtonStyleProps {
 	variant?: ButtonVariant;
 }
 
-export type ButtonProps = ButtonStyleProps & ComponentProps<'button'>;
 export type ButtonLinkProps = ButtonStyleProps & ComponentProps<'a'> & { href: string };
 
 /**
- * A button that does something on the page. For a link that looks the same use {@link ButtonLink}.
- *
- * @param props - The props of a native button and the variant.
- * @returns The rendered button.
- */
-export function Button(props: ButtonProps) {
-	const { className, variant = 'filled', ...rest } = props;
-
-	return (
-		<button
-			className={joinClassNames(getButtonClasses(variant), className)}
-			type="button"
-			{...rest}
-		/>
-	);
-}
-
-/**
- * A link to another page or section that looks like a {@link Button}.
+ * A link to another page or section that looks like a button.
  *
  * @param props - The props of a native link and the variant.
  * @returns The rendered link.

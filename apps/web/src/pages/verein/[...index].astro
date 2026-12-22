@@ -3,7 +3,8 @@
    like the links to it. */
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 
-import { ClubPage, clubPlace } from '../../components/club-page.tsx';
+import ClubPage from '../../components/club-page.astro';
+import { clubPlace } from '../../components/club-place.ts';
 import { getLocaleFromPathname } from '../../i18n/utils.ts';
 import PageLayout from '../../layouts/page-layout.astro';
 import { client } from '../../sanity/client.ts';

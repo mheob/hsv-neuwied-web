@@ -1,8 +1,8 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { ClubPage, type ClubPageContent, type ClubRole } from './club-page.tsx';
+import ClubPage from './club-page.astro';
+import { renderAstro } from './render-astro.ts';
+import type { ClubPageContent, ClubRole } from './types.ts';
 
 function text(de: string): { _type: 'localeString'; de: string } {
 	return { _type: 'localeString', de };
@@ -48,40 +48,40 @@ const youth: ClubRole = {
 	title: text('Jugendleitung'),
 };
 
-function render(content: ClubPageContent, roles: ClubRole[]): string {
-	return renderToStaticMarkup(createElement(ClubPage, { locale: 'de', page: content, roles }));
+async function render(content: ClubPageContent, roles: ClubRole[]): Promise<string> {
+	return renderAstro(ClubPage, { locale: 'de', page: content, roles });
 }
 
-describe(ClubPage, () => {
-	it('separates the board from the other contact persons', () => {
-		const html = render(page, [youth, chair]);
+describe('the page about the club', () => {
+	it('separates the board from the other contact persons', async () => {
+		const html = await render(page, [youth, chair]);
 
 		expect(html.indexOf('Erika Muster')).toBeLessThan(html.indexOf('Jugendleitung'));
 		expect(html).toContain('id="vorstand"');
 		expect(html).toContain('id="ansprechpersonen"');
 	});
 
-	it('shows the address of the role instead of the one of the person', () => {
-		const html = render(page, [chair]);
+	it('shows the address of the role instead of the one of the person', async () => {
+		const html = await render(page, [chair]);
 
 		expect(html).toContain('href="mailto:vorsitz@hsv-neuwied.de"');
 		expect(html).not.toContain('erika@hsv-neuwied.de');
 	});
 
-	it('names a role nobody holds', () => {
-		expect(render(page, [youth])).toContain('Zurzeit nicht besetzt');
+	it('names a role nobody holds', async () => {
+		await expect(render(page, [youth])).resolves.toContain('Zurzeit nicht besetzt');
 	});
 
-	it('leaves out sections without content', () => {
-		const html = render(page, []);
+	it('leaves out sections without content', async () => {
+		const html = await render(page, []);
 
 		expect(html).not.toContain('id="vorstand"');
 		expect(html).not.toContain('id="downloads"');
 		expect(html).not.toContain('id="ueber-uns"');
 	});
 
-	it('lists the downloads below their heading', () => {
-		const html = render(
+	it('lists the downloads below their heading', async () => {
+		const html = await render(
 			{
 				...page,
 				downloads: [
@@ -95,7 +95,7 @@ describe(ClubPage, () => {
 		expect(html).toContain('href="https://example.org/a.pdf"');
 	});
 
-	it('names the missing heading', () => {
-		expect(() => render({ ...page, labels: null }, [])).toThrow('Überschriften');
+	it('names the missing heading', async () => {
+		await expect(render({ ...page, labels: null }, [])).rejects.toThrow('Überschriften');
 	});
 });
