@@ -8,7 +8,6 @@ export {
 export type { ButtonVariant } from './components/button-classes.ts';
 export type { HeadingLevel } from './components/card-title.tsx';
 export { Eyebrow, type EyebrowProps } from './components/eyebrow.tsx';
-export { type Fact, type FactEntry, Facts, type FactsProps } from './components/facts.tsx';
 export { FaqItem, type FaqItemProps } from './components/faq-item.tsx';
 export { FilterChip, type FilterChipProps } from './components/filter-chip.tsx';
 export {

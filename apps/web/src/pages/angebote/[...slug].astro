@@ -4,9 +4,9 @@
 import type { GetStaticPaths } from 'astro';
 
 import { ContactForm } from '../../components/contact-form.tsx';
-import { GroupProfile } from '../../components/group-profile.tsx';
-import { OffersOverview } from '../../components/offers-overview.tsx';
-import { RichText } from '../../components/rich-text.tsx';
+import GroupProfile from '../../components/group-profile.astro';
+import OffersOverview from '../../components/offers-overview.astro';
+import RichText from '../../components/rich-text.astro';
 import { type ContactPage, getContactFormGroup, getContactFormTexts } from '../../contact.ts';
 import { getLocaleFromPathname } from '../../i18n/utils.ts';
 import PageLayout from '../../layouts/page-layout.astro';

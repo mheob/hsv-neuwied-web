@@ -1,0 +1,47 @@
+---
+/* All offers of the club, one section per department. */
+import type { Locale } from '../i18n/config.ts';
+import { type Department, getOfferLabels, type OffersPage, offersPlace } from '../offers.ts';
+import { localize } from '../sanity/localize.ts';
+import DepartmentSection from './department-section.astro';
+import PageHero from './page-hero.astro';
+import QuestionList from './question-list.astro';
+import RichText from './rich-text.astro';
+
+interface Props {
+	/** The day the page is built. The birth years depend on it. */
+	date: Date;
+	departments: Department[];
+	locale: Locale;
+	/** The texts of the page. */
+	page: OffersPage;
+}
+
+const { date, departments, locale, page } = Astro.props;
+const { body, questions } = page;
+const context = { date, labels: getOfferLabels(page, locale), locale };
+---
+
+<PageHero content={page.hero} locale={locale} place={offersPlace} />
+{localize(body, locale) === undefined ? null : (
+	<div class="page-container pt-18">
+		<div class="max-w-180">
+			<RichText content={body} locale={locale} />
+		</div>
+	</div>
+)}
+<div class="py-6">
+	{departments.map((department) => (
+		<DepartmentSection context={context} department={department} />
+	))}
+</div>
+{questions === null || questions.length === 0 ? null : (
+	<section aria-labelledby="fragen-titel" class="page-container pb-18">
+		<h2 class="headline-section text-heading mb-5" id="fragen-titel">
+			{context.labels.questions}
+		</h2>
+		<div class="max-w-220">
+			<QuestionList locale={locale} questions={questions} />
+		</div>
+	</section>
+)}

@@ -6,7 +6,6 @@ import {
 	Breadcrumbs,
 	Button,
 	ButtonLink,
-	Facts,
 	FaqItem,
 	FilterChip,
 	Hero,
@@ -205,27 +204,6 @@ describe('cards', () => {
 		expect(main).toContain('h-48');
 		expect(main).toContain('Seit 2014 dabei.</p>');
 		expect(getAttribute(main, 'a', 'href')).toBe('/firma');
-	});
-
-	it('lists facts with several entries, notes and a link', () => {
-		const html = render(
-			createElement(Facts, {
-				items: [
-					{
-						entries: [
-							{ notes: ['Halle', 'nur im Winter'], value: 'Dienstag' },
-							{ value: 'Freitag' },
-						],
-						label: 'Training',
-					},
-					{ entries: [{ link: { href: '/plan', label: 'Spielplan' } }], label: 'Spiele' },
-				],
-			}),
-		);
-
-		expect(html.match(/<dt/gu)).toHaveLength(2);
-		expect(html).toMatch(/Dienstag<.*Halle<.*nur im Winter<.*Freitag</u);
-		expect(getAttribute(html, 'a', 'href')).toBe('/plan');
 	});
 
 	it('opens an answer with native elements', () => {
