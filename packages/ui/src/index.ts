@@ -1,3 +1,4 @@
+export { type Breadcrumb, Breadcrumbs, type BreadcrumbsProps } from './components/breadcrumbs.tsx';
 export {
 	Button,
 	ButtonLink,
@@ -7,7 +8,7 @@ export {
 } from './components/button.tsx';
 export type { HeadingLevel } from './components/card-title.tsx';
 export { Eyebrow, type EyebrowProps } from './components/eyebrow.tsx';
-export { type Fact, Facts, type FactsProps } from './components/facts.tsx';
+export { type Fact, type FactEntry, Facts, type FactsProps } from './components/facts.tsx';
 export { FaqItem, type FaqItemProps } from './components/faq-item.tsx';
 export { FilterChip, type FilterChipProps } from './components/filter-chip.tsx';
 export {

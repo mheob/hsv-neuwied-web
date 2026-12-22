@@ -10,11 +10,13 @@ const linkFields = `
 	url
 `;
 
+const photoFields = 'alt, asset, crop, hotspot';
+
 const heroFields = `
 	buttons[]{ ${linkFields} },
 	eyebrow,
 	lead,
-	photo{ alt, asset, crop, hotspot },
+	photo{ ${photoFields} },
 	title
 `;
 
@@ -56,3 +58,60 @@ export const textPagesQuery = defineQuery(`
 		title
 	}
 `);
+
+const localeRichText = `{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }`;
+
+const contactFields = `
+	_key,
+	function,
+	person->{ email, name, photo{ ${photoFields} } }
+`;
+
+// Entries without a number come last, as in the lists of the Studio.
+const sortOrder = 'order(coalesce(sortOrder, 1000000) asc, title.de asc)';
+
+/** The overview of the offers and all profiles below it. */
+export const offersQuery = defineQuery(`{
+	"departments": *[_type == "department" && defined(slug.current)] | ${sortOrder} {
+		contacts[]{ ${contactFields} },
+		"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | ${sortOrder} {
+			ageClass,
+			contacts[]{ ${contactFields} },
+			description${localeRichText},
+			email,
+			fixturesUrl,
+			"id": _id,
+			kind,
+			maxAge,
+			minAge,
+			partnerClubs[]{ _key, name, url },
+			photo{ ${photoFields} },
+			"slug": slug.current,
+			teaser,
+			title,
+			trainingNote,
+			trainingTimes[]{
+				_key,
+				endTime,
+				note,
+				startTime,
+				venue->{ city, directions, "id": _id, mapUrl, postalCode, street, title },
+				weekday
+			}
+		},
+		"id": _id,
+		photo{ ${photoFields} },
+		"slug": slug.current,
+		teaser,
+		title
+	},
+	"page": *[_type == "offersPage" && _id == "offersPage"][0]{
+		body${localeRichText},
+		hero{ ${heroFields} },
+		labels,
+		profileButton{ ${linkFields} },
+		questions[]{ _key, answer${localeRichText}, question },
+		teaser,
+		title
+	}
+}`);

@@ -19,29 +19,45 @@ export interface ResolvedLink {
 	label: string;
 }
 
+const offersPath = '/angebote';
+
 const sitePagePaths = new Map<string, string>(sitePages.map(({ id, path }) => [id, path]));
 
 /** Where the documents with an address of their own live. */
 const parentPaths = new Map<string, string>([
-	['department', '/angebote'],
-	['group', '/angebote'],
+	['group', offersPath],
 	['newsArticle', '/aktuelles'],
 	['page', ''],
 ]);
 
 /**
- * Finds the German path of a document.
+ * Finds the German path of a document. A department is a section of the offers page.
  *
  * @param page - The document.
  * @returns The path, or `undefined` if the document has no page.
  */
 export function getPagePath(page: PageContent): string | undefined {
+	if (page.type === 'department') {
+		return page.slug === null ? undefined : `${offersPath}#${page.slug}`;
+	}
+
 	const parent = parentPaths.get(page.type);
 	if (parent === undefined) {
 		return sitePagePaths.get(page.id);
 	}
 
 	return page.slug === null ? undefined : `${parent}/${page.slug}`;
+}
+
+/**
+ * Builds the address of a profile or of the overview above it.
+ *
+ * @param slug - The slug of the team or group; none for the overview.
+ * @param locale - The locale of the current page.
+ * @returns The path.
+ */
+export function getOfferPath(slug: string | undefined, locale: Locale): string {
+	return getLocalizedPath(slug === undefined ? offersPath : `${offersPath}/${slug}`, locale);
 }
 
 function getHref({ anchor, kind, page, url }: LinkContent, locale: Locale): string | undefined {
@@ -55,7 +71,7 @@ function getHref({ anchor, kind, page, url }: LinkContent, locale: Locale): stri
 	}
 
 	const href = getLocalizedPath(path, locale);
-	return anchor === null ? href : `${href}#${anchor}`;
+	return anchor === null || path.includes('#') ? href : `${href}#${anchor}`;
 }
 
 /**

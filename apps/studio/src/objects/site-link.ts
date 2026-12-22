@@ -85,6 +85,7 @@ export const siteLink = defineType({
 			to: [
 				{ type: 'homePage' },
 				{ type: 'membershipPage' },
+				{ type: 'offersPage' },
 				{ type: 'sectionPage' },
 				{ type: 'page' },
 				{ type: 'department' },

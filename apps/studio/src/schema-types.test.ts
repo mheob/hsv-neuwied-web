@@ -25,6 +25,7 @@ describe('schema', () => {
 			'download',
 			'page',
 			'homePage',
+			'offersPage',
 			'sectionPage',
 			'membershipPage',
 			'navigation',
@@ -40,6 +41,7 @@ describe('schema', () => {
 			'newsArticle',
 			'page',
 			'homePage',
+			'offersPage',
 			'sectionPage',
 			'membershipPage',
 		]);

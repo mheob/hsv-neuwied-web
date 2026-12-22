@@ -1,9 +1,10 @@
-import { FaqItem, TextLink } from '@hsv-web/ui';
+import { TextLink } from '@hsv-web/ui';
 
 import type { Locale } from '../i18n/config.ts';
 import { localize } from '../sanity/localize.ts';
 import { requireContent } from '../sanity/require-content.ts';
 import type { TextPagesQueryResult } from '../sanity/types.generated.ts';
+import { QuestionList } from './question-list.tsx';
 import { PhotoFigure, RichText } from './rich-text.tsx';
 
 export type TextPageContent = TextPagesQueryResult[number];
@@ -42,13 +43,7 @@ export function TextPage({ content, locale, place }: Readonly<TextPageProps>) {
 					<PhotoFigure locale={locale} photo={photo} />
 					<RichText content={body} locale={locale} />
 					{questions === null || questions.length === 0 ? null : (
-						<div>
-							{questions.map(({ _key, answer, question }) => (
-								<FaqItem key={_key} question={localize(question, locale) ?? ''}>
-									<RichText content={answer} locale={locale} />
-								</FaqItem>
-							))}
-						</div>
+						<QuestionList locale={locale} questions={questions} />
 					)}
 					{downloads === null || downloads.length === 0 ? null : (
 						<ul className="flex flex-col gap-4">

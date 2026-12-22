@@ -14,7 +14,12 @@ import { validateReview } from '../lib/review.ts';
 export const department = defineType({
 	fields: [
 		defineTitleField('Name'),
-		slugField,
+		{
+			...slugField,
+			description:
+				'Der Name des Abschnitts auf der Seite „Angebote“, für Links wie /angebote#fussball. „Generieren“ bildet ihn aus dem Namen.',
+			title: 'Abschnitt der Seite',
+		},
 		teaserField,
 		defineField({ name: 'photo', title: 'Foto', type: 'photo' }),
 		defineField({

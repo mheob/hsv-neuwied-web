@@ -6,7 +6,7 @@ const offers: LinkContent = {
 	anchor: null,
 	kind: 'internal',
 	label: { _type: 'localeString', de: 'Angebote' },
-	page: { id: 'offersPage', slug: null, type: 'sectionPage' },
+	page: { id: 'offersPage', slug: null, type: 'offersPage' },
 	url: null,
 };
 
@@ -21,7 +21,7 @@ describe(getPagePath, () => {
 	it.each([
 		['page', '/e-jugend'],
 		['group', '/angebote/e-jugend'],
-		['department', '/angebote/e-jugend'],
+		['department', '/angebote#e-jugend'],
 		['newsArticle', '/aktuelles/e-jugend'],
 	] as const)('builds the address of a %s from its slug', (type, path) => {
 		expect(getPagePath({ id: 'x', slug: 'e-jugend', type })).toBe(path);
@@ -41,6 +41,15 @@ describe(resolveLink, () => {
 
 	it('jumps to a section', () => {
 		expect(resolveLink({ ...offers, anchor: 'fussball' }, 'de')?.href).toBe('/angebote#fussball');
+	});
+
+	it('jumps to the section of a department, whatever section the link names', () => {
+		const department = { id: 'x', slug: 'fussball', type: 'department' } as const;
+
+		expect(resolveLink({ ...offers, page: department }, 'en')?.href).toBe('/en/angebote#fussball');
+		expect(resolveLink({ ...offers, anchor: 'x', page: department }, 'de')?.href).toBe(
+			'/angebote#fussball',
+		);
 	});
 
 	it('marks only other websites as external', () => {

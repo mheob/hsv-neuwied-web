@@ -177,7 +177,9 @@ export const group = defineType({
 				rule.required().min(1).error('Mindestens eine Ansprechperson ist erforderlich.'),
 		}),
 		{
-			...defineEmailField('An diese Adresse gehen Anfragen über das Kontaktformular der Gruppe.'),
+			...defineEmailField(
+				'An diese Adresse gehen Anfragen über das Kontaktformular der Gruppe. Sie steht auch bei Ansprechpersonen ohne eigene Vereinsadresse.',
+			),
 			group: 'contact',
 		},
 		reviewField,

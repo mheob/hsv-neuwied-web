@@ -8,7 +8,7 @@ const offers: LinkContent & { _key: string } = {
 	anchor: null,
 	kind: 'internal',
 	label: { _type: 'localeString', de: 'Angebote' },
-	page: { id: 'offersPage', slug: null, type: 'sectionPage' },
+	page: { id: 'offersPage', slug: null, type: 'offersPage' },
 	url: null,
 };
 

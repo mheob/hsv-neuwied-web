@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+	Breadcrumbs,
 	Button,
 	ButtonLink,
 	Facts,
@@ -187,18 +188,24 @@ describe('cards', () => {
 		);
 	});
 
-	it('lists facts with a note and a link', () => {
+	it('lists facts with several entries, notes and a link', () => {
 		const html = render(
 			createElement(Facts, {
 				items: [
-					{ label: 'Training', note: 'Halle', value: 'Dienstag' },
-					{ label: 'Spiele', link: { href: '/plan', label: 'Spielplan' }, value: 'Staffel' },
+					{
+						entries: [
+							{ notes: ['Halle', 'nur im Winter'], value: 'Dienstag' },
+							{ value: 'Freitag' },
+						],
+						label: 'Training',
+					},
+					{ entries: [{ link: { href: '/plan', label: 'Spielplan' } }], label: 'Spiele' },
 				],
 			}),
 		);
 
 		expect(html.match(/<dt/gu)).toHaveLength(2);
-		expect(html).toContain('Halle');
+		expect(html).toMatch(/Dienstag<.*Halle<.*nur im Winter<.*Freitag</u);
 		expect(getAttribute(html, 'a', 'href')).toBe('/plan');
 	});
 
@@ -206,6 +213,21 @@ describe('cards', () => {
 		const html = render(createElement(FaqItem, { children: 'Ja.', question: 'Darf ich?' }));
 
 		expect(html).toMatch(/^<details[^>]*><summary[^>]*>Darf ich\?/u);
+	});
+});
+
+describe(Breadcrumbs, () => {
+	it('links the pages above and marks the current one', () => {
+		const html = render(
+			createElement(Breadcrumbs, {
+				items: [{ href: '/angebote', label: 'Angebote' }, { label: 'E-Jugend' }],
+				label: 'Brotkrumen',
+			}),
+		);
+
+		expect(getAttribute(html, 'nav', 'aria-label')).toBe('Brotkrumen');
+		expect(getAttribute(html, 'a', 'href')).toBe('/angebote');
+		expect(html).toMatch(/<span aria-current="page">E-Jugend<\/span>/u);
 	});
 });
 
