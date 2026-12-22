@@ -2589,6 +2589,11 @@ export type MembershipPageQueryResult = {
         | {
             id: string;
             slug: null;
+            type: "contactPage";
+          }
+        | {
+            id: string;
+            slug: null;
             type: "homePage";
           }
         | {
