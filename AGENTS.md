@@ -21,7 +21,7 @@ pnpm run changeset     # changelog entry
 
 ### Monorepo
 
-- Every external dependency resolves through the default catalog in `pnpm-workspace.yaml`; manifests reference it with `catalog:`. `catalogMode: strict` makes `pnpm add` / `vp add` write new dependencies there. Only workspace packages stay on `workspace:*`. The two Vite+ entries (`vite`, `vite-plus`) are re-pinned by `vp migrate`, not by hand.
+- Every external dependency resolves through the default catalog in `pnpm-workspace.yaml`; manifests reference it with `catalog:`. `catalogMode: strict` makes `pnpm add` / `vp add` write new dependencies there. Only workspace packages stay on `workspace:*`. The Vite+ toolchain entries (`vite`, `vite-plus`, `vitest`, `@vitest/coverage-v8`) move together and are re-pinned by `vp migrate`, not by hand.
 - A dependency between workspace packages has to be declared in the dependent package's `package.json`, otherwise Turbo does not see it.
 - A new environment variable goes into the root `turbo.json` too (`globalEnv` or the matching task), otherwise Turbo hides it from the build.
 - TypeScript stays on 6 until the Astro language tools (`astro check`) support 7.
@@ -46,5 +46,5 @@ pnpm run changeset     # changelog entry
 
 - The site is static and runs as Cloudflare Workers static assets (`apps/web/wrangler.jsonc`, `assets.directory` is `./dist`). Add the `@astrojs/cloudflare` adapter only when a page needs server code.
 - Previews and production come from Cloudflare Workers Builds (Git integration), not from a GitHub Actions workflow, so no Cloudflare token lives in this repository. Build settings there: root directory `/`, build command `pnpm run build`, deploy command `pnpm --filter @hsv-web/web exec wrangler deploy`.
-- `minimumReleaseAgeExclude` holds `@mheob/*` and nothing else. pnpm adds an entry itself when an install hits a package that is too new (it did for `wrangler`, `miniflare` and `@cloudflare/workers-utils`); remove such entries and pick an older version instead.
+- `minimumReleaseAgeExclude` holds `@mheob/*` and nothing else. pnpm adds an entry itself when an install hits a package that is too new; remove such entries and pick an older version instead.
 - The lint rule `import/exports-last` is off: exports stay next to their declaration.
