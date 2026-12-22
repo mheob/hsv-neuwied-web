@@ -160,3 +160,20 @@ export const newsQuery = defineQuery(`{
 		title
 	}
 }`);
+
+/** „Mitglied werden“; empty as long as it is not published. */
+export const membershipPageQuery = defineQuery(`
+	*[_type == "membershipPage" && _id == "membershipPage"][0]{
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		fees[]{ _key, amount, label },
+		feesNote,
+		handIn${localeRichText},
+		hero{ ${heroFields} },
+		labels,
+		questions[]{ _key, answer${localeRichText}, question },
+		steps,
+		teaser,
+		title,
+		trial${localeRichText}
+	}
+`);

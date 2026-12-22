@@ -2,6 +2,8 @@ import { AddUserIcon } from '@sanity/icons/AddUser';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import {
+	defineLabel,
+	defineLabelsField,
 	defineTitleField,
 	downloadsField,
 	heroField,
@@ -64,6 +66,13 @@ export const membershipPage = defineType({
 			title: 'Hinweis zu den Beiträgen',
 			type: 'localeText',
 		}),
+		defineField({
+			description: 'Wie und wo der unterschriebene Antrag abgegeben wird.',
+			group: 'forms',
+			name: 'handIn',
+			title: 'Abgabe',
+			type: 'localeRichText',
+		}),
 		{
 			...downloadsField,
 			description: 'Die Anträge zum Ausdrucken.',
@@ -71,6 +80,17 @@ export const membershipPage = defineType({
 			title: 'Anträge auf Papier',
 		},
 		{ ...questionsField, group: 'questions' },
+		defineLabelsField({
+			fields: [
+				defineLabel('trial', 'Überschrift Probetraining', 'Probetraining'),
+				defineLabel('handIn', 'Überschrift der Abgabe', 'So gibst du den Antrag ab'),
+				defineLabel('forms', 'Überschrift der Anträge', 'Anträge auf Papier'),
+				defineLabel('fees', 'Überschrift der Beiträge', 'Beiträge'),
+				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
+			],
+			group: 'headings',
+			title: 'Überschriften',
+		}),
 		reviewField,
 	],
 	groups: [
@@ -79,6 +99,7 @@ export const membershipPage = defineType({
 		{ name: 'fees', title: 'Beiträge' },
 		{ name: 'forms', title: 'Anträge' },
 		{ name: 'questions', title: 'Fragen' },
+		{ name: 'headings', title: 'Überschriften' },
 	],
 	icon: AddUserIcon,
 	name: 'membershipPage',
