@@ -1,14 +1,7 @@
 ---
 /* The overview of the shared components, only served by `astro dev` (see `astro.config.ts`). The
    texts are samples, so they are not part of the i18n files. */
-import {
-	Button,
-	FilterChip,
-	RadioCardGroup,
-	SelectField,
-	TextareaField,
-	TextField,
-} from '@hsv-web/ui';
+import { FilterChip } from '@hsv-web/ui';
 
 import ArticleCard from '../components/article-card.astro';
 import Breadcrumbs from '../components/breadcrumbs.astro';
@@ -17,6 +10,9 @@ import ContactCards from '../components/contact-cards.astro';
 import DownloadList from '../components/download-list.astro';
 import Facts from '../components/facts.astro';
 import FaqItem from '../components/faq-item.astro';
+import { Button } from '../components/forms/button.tsx';
+import { SelectField, TextareaField, TextField } from '../components/forms/form-field.tsx';
+import { RadioCardGroup } from '../components/forms/radio-card-group.tsx';
 import Hero from '../components/hero.astro';
 import NewsCard from '../components/news-card.astro';
 import OfferCard from '../components/offer-card.astro';
