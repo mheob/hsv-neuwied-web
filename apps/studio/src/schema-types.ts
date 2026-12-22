@@ -16,7 +16,6 @@ import { question } from './objects/question.ts';
 import { richText } from './objects/rich-text.ts';
 import { trainingTime } from './objects/training-time.ts';
 
-/** The order is the order of the content list in the Studio. */
 export const documentTypes = [
 	department,
 	group,
@@ -28,6 +27,11 @@ export const documentTypes = [
 	download,
 	page,
 ];
+
+/** The types that can hold photos of children or topics of the board. */
+export const reviewedTypes: string[] = documentTypes
+	.filter(({ fields }) => fields.some(({ name }) => name === 'review'))
+	.map(({ name }) => name);
 
 const objectTypes = [
 	localeString,

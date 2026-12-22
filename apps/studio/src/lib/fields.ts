@@ -77,3 +77,22 @@ export function defineEmailField(description: string): FieldDefinition<'email'> 
 		validation: (rule) => rule.custom(validateClubEmail),
 	});
 }
+
+/** The state of the four-eyes step. Only the button of the step writes it. */
+export const reviewField = defineField({
+	fields: ['requestedBy', 'requestedAt', 'approvedBy', 'approvedAt', 'fingerprint'].map((name) =>
+		defineField({ name, title: name, type: 'string' }),
+	),
+	hidden: true,
+	name: 'review',
+	title: 'Freigabe',
+	type: 'object',
+});
+
+export const boardTopicField = defineField({
+	description: 'Vorstandsthemen gibt vor dem Veröffentlichen eine zweite Person frei.',
+	initialValue: false,
+	name: 'isBoardTopic',
+	title: 'Vorstandsthema',
+	type: 'boolean',
+});

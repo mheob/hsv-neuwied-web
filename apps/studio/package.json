@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "sanity build",
+		"deploy": "sanity deploy",
 		"dev": "sanity dev",
 		"lint": "vp lint",
 		"lint:fix": "vp lint --fix",
@@ -18,6 +19,7 @@
 		"@hsv-web/shared": "workspace:*",
 		"@sanity/icons": "catalog:",
 		"@sanity/locale-de-de": "catalog:",
+		"@sanity/ui": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
 		"sanity": "catalog:",

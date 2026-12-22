@@ -2,3 +2,5 @@
 export const projectId = 'ovpohq90';
 
 export const dataset = 'production';
+
+export const apiVersion = '2026-12-01';

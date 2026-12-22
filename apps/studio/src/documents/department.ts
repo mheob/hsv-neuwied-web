@@ -3,11 +3,13 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import {
 	defineTitleField,
+	reviewField,
 	slugField,
 	sortOrderField,
 	sortOrderings,
 	teaserField,
 } from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
 
 export const department = defineType({
 	fields: [
@@ -22,6 +24,7 @@ export const department = defineType({
 			type: 'array',
 		}),
 		sortOrderField,
+		reviewField,
 	],
 	icon: UsersIcon,
 	name: 'department',
@@ -29,4 +32,5 @@ export const department = defineType({
 	preview: { select: { media: 'photo', subtitle: 'teaser.de', title: 'title.de' } },
 	title: 'Abteilung',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });

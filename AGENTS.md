@@ -44,6 +44,7 @@ pnpm run changeset     # changelog entry
 - `apps/studio` holds the content types: documents in `src/documents`, shared objects in `src/objects`, all registered in `src/schema-types.ts`. Labels, hints and messages are German, names and comments English.
 - A text the visitor reads is a `localeString`, `localeText` or `localeRichText`, stored as `{ de, en }`. German is required (`requireGerman`), English stays hidden until `isVisible` is set in `src/lib/languages.ts`; the site falls back to German. Proper names, addresses and slugs are not translated: English pages share the slug below `/en/`.
 - A youth team stores only its age class (`G` to `A`), never birth years. Mail addresses are club addresses (`validateClubEmail`).
+- Photos of children and topics of the board pass a four-eyes step (`src/lib/review.ts`). A document type with a `photo` or a rich text needs `reviewField` and `validateReview`. Roles and the step are described in `apps/studio/README.md`.
 - Published content depends on field names and stored values: rename or remove one only together with a migration.
 
 ### CI and automation

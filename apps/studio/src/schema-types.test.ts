@@ -1,7 +1,7 @@
 import { createSchema } from 'sanity';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { schemaTypes } from './schema-types.ts';
+import { reviewedTypes, schemaTypes } from './schema-types.ts';
 
 const schema = createSchema({ name: 'default', types: schemaTypes });
 
@@ -25,5 +25,9 @@ describe('schema', () => {
 			'download',
 			'page',
 		]);
+	});
+
+	it('covers every type with photos or topics of the board by the four-eyes step', () => {
+		expect(reviewedTypes).toStrictEqual(['department', 'group', 'person', 'newsArticle', 'page']);
 	});
 });

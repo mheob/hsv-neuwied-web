@@ -69,6 +69,7 @@ catalog:
   # Sanity: the Studio
   "@sanity/icons": ^5.4.1
   "@sanity/locale-de-de": ^1.1.39
+  "@sanity/ui": ^4.4.16
   "@sanity/vision": ^7.1.0
   sanity: ^7.1.0
   styled-components: ^6.7.0

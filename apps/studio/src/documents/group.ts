@@ -6,11 +6,13 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 import {
 	defineEmailField,
 	defineTitleField,
+	reviewField,
 	slugField,
 	sortOrderField,
 	sortOrderings,
 	teaserField,
 } from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
 
 const maxAge = 99;
 
@@ -178,6 +180,7 @@ export const group = defineType({
 			...defineEmailField('An diese Adresse gehen Anfragen über das Kontaktformular der Gruppe.'),
 			group: 'contact',
 		},
+		reviewField,
 	],
 	groups: [
 		{ default: true, name: 'profile', title: 'Steckbrief' },
@@ -190,4 +193,5 @@ export const group = defineType({
 	preview: { select: { media: 'photo', subtitle: 'department.title.de', title: 'title.de' } },
 	title: 'Mannschaft oder Gruppe',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });

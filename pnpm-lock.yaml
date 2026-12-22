@@ -219,6 +219,9 @@ catalogs:
     '@sanity/locale-de-de':
       specifier: ^1.1.39
       version: 1.1.39
+    '@sanity/ui':
+      specifier: ^4.4.16
+      version: 4.4.16
     '@sanity/vision':
       specifier: ^7.1.0
       version: 7.1.0
@@ -329,6 +332,9 @@ importers:
       '@sanity/locale-de-de':
         specifier: 'catalog:'
         version: 1.1.39(sanity@7.1.0(0457a186db41f099bba7c947780bf4cd))
+      '@sanity/ui':
+        specifier: 'catalog:'
+        version: 4.4.16(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       react:
         specifier: 'catalog:'
         version: 19.3.1
