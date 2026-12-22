@@ -44,6 +44,28 @@ A new photo of children needs a new approval, and so does every change of a boar
 
 The Studio enforces this step, the Sanity API does not. It protects against mistakes, not against somebody with the role Editor who works around the Studio on purpose.
 
+## How a change reaches the website
+
+The website is static and reads Sanity only while it is built. After „Veröffentlichen“ a change is visible after about two minutes: the webhook fires within seconds and the build takes about one minute. Unpublishing and deleting a document start a build, too. Drafts do not. If a change still is not there after a few minutes, look at the build under „Deployments“ of the Worker in Cloudflare; a failed build keeps the old website online.
+
+Two settings connect both services. Neither lives in this repository:
+
+1. **Cloudflare:** Workers & Pages → `hsv-neuwied-web` → Settings → Builds → Deploy Hooks. One hook with the name `sanity-publish` for the branch `main`. Its URL is a secret: whoever knows it can start builds.
+2. **Sanity:** [sanity.io/manage](https://www.sanity.io/manage/project/ovpohq90/api) → API → Webhooks.
+
+| Field               | Value                                                   |
+| ------------------- | ------------------------------------------------------- |
+| Name                | `Website neu bauen`                                     |
+| URL                 | the URL of the deploy hook                              |
+| Dataset             | `production`                                            |
+| Trigger on          | Create, Update, Delete                                  |
+| Filter              | `!(_type in ["sanity.imageAsset", "sanity.fileAsset"])` |
+| Projection          | `{_id}`                                                 |
+| HTTP method         | `POST`                                                  |
+| Drafts and versions | both off                                                |
+
+Changes in a short time do not pile up builds: as long as a build of the hook has not started yet, Cloudflare creates no second one. A change during a running build queues exactly the next one, so the last state always reaches the website. The filter leaves out uploads, which change nothing on the website until a document uses them.
+
 ## Commands
 
 ```bash
