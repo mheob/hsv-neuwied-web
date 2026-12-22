@@ -3,28 +3,20 @@ import { defineField, defineType } from 'sanity';
 
 import {
 	defineLabelField,
-	defineTitleField,
+	defineOpeningFields,
 	downloadsField,
-	heroField,
 	questionsField,
 	reviewField,
-	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
 /** The page about the club: who we are, the board, the contact persons and the downloads. */
 export const clubPage = defineType({
 	fields: [
-		{ ...defineTitleField('Titel'), group: 'content' },
-		{ ...teaserField, group: 'content' },
-		{ ...heroField, group: 'content' },
-		defineField({
+		...defineOpeningFields('content', {
 			description:
 				'Der Abschnitt „Über uns“, unter dem Einstieg. Überschriften gehören in den Text. Darf leer bleiben.',
-			group: 'content',
-			name: 'body',
 			title: 'Über uns',
-			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'content' },
 		{

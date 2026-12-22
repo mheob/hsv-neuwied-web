@@ -178,3 +178,24 @@ export const heroField = defineField({
 	type: 'hero',
 	validation: (rule) => rule.required().error('Der Einstieg ist erforderlich.'),
 });
+
+/**
+ * Defines the fields a page with a fixed address opens with: name, teaser, hero and an optional text.
+ *
+ * @param group - The group of the fields in the form.
+ * @param body - The label and the hint of the text.
+ * @param body.description - The hint for the editor.
+ * @param body.title - The label for the editor.
+ * @returns The fields.
+ */
+export function defineOpeningFields(
+	group: string,
+	{ description, title }: { description: string; title: string },
+): FieldDefinition[] {
+	return [
+		{ ...defineTitleField('Titel'), group },
+		{ ...teaserField, group },
+		{ ...heroField, group },
+		defineField({ description, group, name: 'body', title, type: 'localeRichText' }),
+	];
+}

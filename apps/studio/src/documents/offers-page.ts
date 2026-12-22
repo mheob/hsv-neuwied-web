@@ -3,26 +3,18 @@ import { defineField, defineType } from 'sanity';
 
 import {
 	defineLabelField,
-	defineTitleField,
-	heroField,
+	defineOpeningFields,
 	questionsField,
 	reviewField,
-	teaserField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
 /** The overview of all offers and the texts that the profiles of the teams and groups share. */
 export const offersPage = defineType({
 	fields: [
-		{ ...defineTitleField('Titel'), group: 'overview' },
-		{ ...teaserField, group: 'overview' },
-		{ ...heroField, group: 'overview' },
-		defineField({
+		...defineOpeningFields('overview', {
 			description: 'Steht unter dem Einstieg. Darf leer bleiben.',
-			group: 'overview',
-			name: 'body',
 			title: 'Text',
-			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'overview' },
 		defineField({
