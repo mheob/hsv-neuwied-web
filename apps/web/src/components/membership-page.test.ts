@@ -1,8 +1,8 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { type MembershipContent, MembershipPage } from './membership-page.tsx';
+import MembershipPage from './membership-page.astro';
+import { renderAstro } from './render-astro.ts';
+import type { MembershipContent } from './types.ts';
 
 function text(de: string): { _type: 'localeString'; de: string } {
 	return { _type: 'localeString', de };
@@ -37,30 +37,28 @@ const emptyPage: MembershipContent = {
 	trial: null,
 };
 
-function render(page: Partial<MembershipContent>): string {
-	return renderToStaticMarkup(
-		createElement(MembershipPage, { locale: 'de', page: { ...emptyPage, ...page } }),
-	);
+async function render(page: Partial<MembershipContent>): Promise<string> {
+	return renderAstro(MembershipPage, { locale: 'de', page: { ...emptyPage, ...page } });
 }
 
-describe(MembershipPage, () => {
-	it('shows no heading for an empty part', () => {
-		const html = render({});
+describe('the membership page', () => {
+	it('shows no heading for an empty part', async () => {
+		const html = await render({});
 
 		expect(html).not.toContain('<h2');
 		expect(html).not.toContain('<ol');
 		expect(html).not.toContain('<table');
 	});
 
-	it('numbers the steps', () => {
-		const html = render({ steps: [step('Antrag drucken'), step('Antrag abgeben')] });
+	it('numbers the steps', async () => {
+		const html = await render({ steps: [step('Antrag drucken'), step('Antrag abgeben')] });
 
 		expect(html).toContain('>1</span><span class="text-heading font-medium">Antrag drucken<');
 		expect(html).toContain('>2</span><span class="text-heading font-medium">Antrag abgeben<');
 	});
 
-	it('gives every part a name a link can jump to', () => {
-		const html = render({
+	it('gives every part a name a link can jump to', async () => {
+		const html = await render({
 			downloads: [
 				{ description: null, id: 'd', title: text('Antrag Fußball'), url: '/antrag.pdf' },
 			],

@@ -3,8 +3,8 @@
    Sanity the overview does not exist, just like the links to it; messages have their address anyway. */
 import type { GetStaticPaths } from 'astro';
 
-import { NewsArticle } from '../../components/news-article.tsx';
-import { NewsOverview } from '../../components/news-overview.tsx';
+import NewsArticle from '../../components/news-article.astro';
+import NewsOverview from '../../components/news-overview.astro';
 import { getLocaleFromPathname } from '../../i18n/utils.ts';
 import PageLayout from '../../layouts/page-layout.astro';
 import { type Article, type NewsPage, newsPlace } from '../../news.ts';

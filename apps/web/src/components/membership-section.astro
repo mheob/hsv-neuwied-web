@@ -1,0 +1,17 @@
+---
+/* One part of the page „Mitglied werden“. */
+interface Props {
+	heading: string | undefined;
+	/** The name a link can jump to. */
+	id: string;
+}
+
+const { heading, id } = Astro.props;
+---
+
+<section class="scroll-mt-6" id={id}>
+	{heading === undefined ? null : (
+		<h2 class="headline-block text-heading mb-5 wrap-break-word hyphens-auto">{heading}</h2>
+	)}
+	<slot />
+</section>

@@ -3,8 +3,8 @@
    links to it. */
 import type { GetStaticPaths } from 'astro';
 
-import { MembershipPage } from '../../components/membership-page.tsx';
-import { PageHero } from '../../components/page-hero.tsx';
+import MembershipPage from '../../components/membership-page.astro';
+import PageHero from '../../components/page-hero.astro';
 import { getLocaleFromPathname } from '../../i18n/utils.ts';
 import PageLayout from '../../layouts/page-layout.astro';
 import { client } from '../../sanity/client.ts';
