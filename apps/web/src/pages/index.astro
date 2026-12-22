@@ -16,10 +16,10 @@ const t = useTranslations(locale);
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{t('meta.siteName')}</title>
 	</head>
-	<body class="bg-background text-foreground">
-		<main class="mx-auto max-w-3xl p-8">
-			<h1 class="text-3xl font-bold">{t('home.title')}</h1>
-			<p class="mt-4">{t('home.intro')}</p>
+	<body>
+		<main class="max-w-page mx-auto p-8">
+			<h1 class="headline-section text-heading">{t('home.title')}</h1>
+			<p class="text-lead text-foreground-soft mt-4">{t('home.intro')}</p>
 			<Button client:load>{t('home.cta')}</Button>
 		</main>
 	</body>

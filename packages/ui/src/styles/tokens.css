@@ -1,8 +1,200 @@
-/* Design tokens shared by the website and the later dashboard. Colors are placeholders until the
-   design is approved. */
+/* Design tokens of the club (corporate design 2027, approved draft A), shared by the website and the
+   later dashboard. Components use the semantic colors; the palette is only for what looks the same in
+   both themes. `tokens.test.ts` checks the contrast of the semantic colors. */
+@import './fonts.css';
+
+/* Both themes in one place: the first value is light, the second dark. The system setting decides
+   unless `data-theme` on the root element forces one. */
+:root {
+	color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+@custom-variant dark {
+	&:where([data-theme='dark'], [data-theme='dark'] *) {
+		@slot;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+			@slot;
+		}
+	}
+}
+
 @theme {
-	--color-background: #ffffff;
-	--color-foreground: #111827;
-	--color-primary: #1d4ed8;
-	--color-primary-foreground: #ffffff;
+	/* Only club colors, square corners and flat surfaces: switch off the Tailwind defaults. */
+	--color-*: initial;
+	--radius-*: initial;
+	--shadow-*: initial;
+	--drop-shadow-*: initial;
+	--inset-shadow-*: initial;
+	--text-shadow-*: initial;
+	--font-*: initial;
+	--text-*: initial;
+
+	/* Palette. White text on blue 500 and darker, never black. */
+	--color-white: #ffffff;
+	--color-black: #000000;
+	--color-blue-50: #f0f6fd;
+	--color-blue-100: #dde9f8;
+	--color-blue-200: #bed3ed;
+	--color-blue-300: #95b4db;
+	--color-blue-400: #688fbf;
+	--color-blue-500: #366092;
+	--color-blue-600: #224976;
+	--color-blue-700: #14365d;
+	--color-blue-800: #092443;
+	--color-blue-900: #02162f;
+	--color-neutral-50: #f3f9ff;
+	--color-neutral-100: #e9eff7;
+	--color-neutral-200: #d9dfe6;
+	--color-neutral-300: #bfc5cc;
+	--color-neutral-400: #999fa6;
+	--color-neutral-500: #70757c;
+	--color-neutral-600: #51565c;
+	--color-neutral-700: #3b4046;
+	--color-neutral-800: #25292f;
+	--color-neutral-900: #12161b;
+
+	/* Surfaces: page, tinted section, card on the page, card or form on a tinted section, photo slot. */
+	--color-background: light-dark(#ffffff, #02162f);
+	--color-surface-subtle: light-dark(#f0f6fd, #092443);
+	--color-surface: light-dark(#ffffff, #092443);
+	--color-surface-raised: light-dark(#ffffff, #14365d);
+	--color-surface-photo: light-dark(#dde9f8, #14365d);
+
+	/* Text */
+	--color-foreground: light-dark(#12161b, #dde9f8);
+	--color-foreground-soft: light-dark(#3b4046, #dde9f8);
+	--color-foreground-muted: light-dark(#51565c, #bed3ed);
+	--color-heading: light-dark(#14365d, #ffffff);
+	--color-eyebrow: light-dark(#366092, #95b4db);
+	--color-link: light-dark(#366092, #bed3ed);
+	--color-link-hover: light-dark(#14365d, #ffffff);
+
+	/* Buttons and selected chips */
+	--color-primary: light-dark(#366092, #ffffff);
+	--color-primary-hover: light-dark(#224976, #dde9f8);
+	--color-primary-foreground: light-dark(#ffffff, #14365d);
+
+	/* Lines: `line` only decorates, `accent` is the strong rule on top of cards and facts. */
+	--color-line: light-dark(#d9dfe6, #224976);
+	--color-accent: light-dark(#366092, #688fbf);
+
+	/* Form controls */
+	--color-field: light-dark(#ffffff, #092443);
+	--color-field-border: light-dark(#70757c, #688fbf);
+	--color-selected: light-dark(#f0f6fd, #14365d);
+	--color-selected-border: light-dark(#366092, #95b4db);
+	--color-focus: light-dark(#366092, #95b4db);
+
+	/* Form messages only, never decoration. The dark values are lighter versions of the CD colors,
+	   which are too dark to read on blue. */
+	--color-error: light-dark(#b42318, #f4a9a0);
+	--color-success: light-dark(#1e7b45, #7fd0a0);
+
+	/* The dark blue areas (header, hero, footer) look the same in both themes. */
+	--color-night: #092443;
+	--color-night-raised: #14365d;
+	--color-night-foreground: #ffffff;
+	--color-night-soft: #dde9f8;
+	--color-night-muted: #bed3ed;
+	--color-night-focus: #95b4db;
+
+	--radius-round: 9999px;
+
+	/* The slant is always 8 degrees; sections and cards use a fixed offset. */
+	--spacing-slant-section: 6rem;
+	--spacing-slant-card: 2.5rem;
+
+	--container-page: 80rem;
+
+	--font-sans: 'Barlow', 'Arial', sans-serif;
+	--font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+	/* Sizes in rem, so they follow the font size set in the browser. */
+	--text-small: 0.875rem;
+	--text-small--line-height: 1.5;
+	--text-body: 1.0625rem;
+	--text-body--line-height: 1.6;
+	--text-lead: 1.25rem;
+	--text-lead--line-height: 1.55;
+	--text-heading-m: 1.875rem;
+	--text-heading-m--line-height: 1.1;
+	--text-heading-l: clamp(2.25rem, 1.75rem + 2.2vw, 3rem);
+	--text-heading-l--line-height: 1;
+}
+
+@theme static {
+	--slant-angle: 8deg;
+}
+
+/* Text styles that need more than a size. Loud ones (italic capitals) are for the hero, section titles
+   and buttons only; navigation and body text stay upright. */
+@utility headline-hero {
+	font-family: var(--font-display);
+	font-size: clamp(3rem, 1.75rem + 5.5vw, 6.75rem);
+	font-style: italic;
+	font-weight: 800;
+	line-height: 0.88;
+	text-transform: uppercase;
+}
+
+@utility headline-section {
+	font-family: var(--font-display);
+	font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+	font-style: italic;
+	font-weight: 800;
+	line-height: 0.9;
+	text-transform: uppercase;
+}
+
+@utility headline-block {
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 1.75rem + 1vw, 2.5rem);
+	font-style: italic;
+	font-weight: 800;
+	line-height: 0.95;
+	text-transform: uppercase;
+}
+
+@utility button-label {
+	font-family: var(--font-display);
+	font-size: 1.375rem;
+	font-style: italic;
+	font-weight: 700;
+	line-height: 1.1;
+	text-transform: uppercase;
+}
+
+@utility eyebrow {
+	font-family: var(--font-display);
+	font-size: 1.125rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+@layer base {
+	body {
+		background-color: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-sans);
+		font-size: var(--text-body);
+		line-height: var(--text-body--line-height);
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--color-focus);
+		outline-offset: 3px;
+	}
 }
