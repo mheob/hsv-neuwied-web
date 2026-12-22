@@ -1,9 +1,8 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { PartnersQueryResult } from '../sanity/types.generated.ts';
-import { PartnerList } from './partner-list.tsx';
+import PartnerList from './partner-list.astro';
+import { renderAstro } from './render-astro.ts';
 
 type Partner = PartnersQueryResult[number];
 
@@ -29,25 +28,25 @@ const mainPartner: Partner = {
 	url: 'https://example.org',
 };
 
-function render(partners: PartnersQueryResult): string {
-	return renderToStaticMarkup(createElement(PartnerList, { locale: 'de', partners }));
+async function render(partners: PartnersQueryResult): Promise<string> {
+	return renderAstro(PartnerList, { locale: 'de', partners });
 }
 
-describe(PartnerList, () => {
-	it('renders nothing without partners', () => {
-		expect(render([])).toBe('');
+describe('the partners', () => {
+	it('renders nothing without partners', async () => {
+		await expect(render([])).resolves.toBe('');
 	});
 
-	it('shows the main partners first', () => {
-		const html = render([partner, mainPartner]);
+	it('shows the main partners first', async () => {
+		const html = await render([partner, mainPartner]);
 
 		expect(html.indexOf('Stadtwerke')).toBeLessThan(html.indexOf('Bäckerei'));
 		expect(html).toContain('>Hauptpartner</h2>');
 		expect(html).toContain('>Weitere Partner</h2>');
 	});
 
-	it('links a partner with a website and shows its logo and introduction', () => {
-		const html = render([mainPartner]);
+	it('links a partner with a website and shows its logo and introduction', async () => {
+		const html = await render([mainPartner]);
 
 		expect(html).toMatch(/<a [^>]*href="https:\/\/example\.org">Stadtwerke<\/a>/u);
 		expect(html).toContain('/ovpohq90/production/abc-400x200.png?');
@@ -55,8 +54,8 @@ describe(PartnerList, () => {
 		expect(html).not.toContain('Weitere Partner');
 	});
 
-	it('names a partner without logo and website', () => {
-		const html = render([partner]);
+	it('names a partner without logo and website', async () => {
+		const html = await render([partner]);
 
 		expect(html).toContain('Bäckerei</h3>');
 		expect(html).toContain('>Unsere Partner</h2>');

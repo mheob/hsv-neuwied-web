@@ -1,5 +1,10 @@
 import type { PhotoContent } from '../sanity/photo.ts';
-import type { HomePageQueryResult, TextPagesQueryResult } from '../sanity/types.generated.ts';
+import type {
+	ClubQueryResult,
+	HomePageQueryResult,
+	MembershipPageQueryResult,
+	TextPagesQueryResult,
+} from '../sanity/types.generated.ts';
 
 export type HeadingLevel = 2 | 3 | 4;
 
@@ -32,3 +37,11 @@ export type RichTextContent = NonNullable<LocalizedBody['de']>;
 
 /** A photo in or above a text. */
 export type TextPhoto = PhotoContent & { credit: string | null };
+
+export type TextPageContent = TextPagesQueryResult[number];
+
+export type ClubPageContent = NonNullable<ClubQueryResult['page']>;
+
+export type ClubRole = ClubQueryResult['roles'][number];
+
+export type MembershipContent = NonNullable<MembershipPageQueryResult>;

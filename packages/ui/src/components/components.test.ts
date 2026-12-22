@@ -11,7 +11,6 @@ import {
 	Hero,
 	NewsCard,
 	OfferCard,
-	PartnerCard,
 	PartnerTile,
 	PersonCard,
 	SiteFooter,
@@ -107,24 +106,6 @@ describe('cards', () => {
 		expect(render(createElement(PartnerTile, { href: '/', logo, name: 'Firma' }))).toContain(
 			'<span class="sr-only">Firma</span></a>',
 		);
-	});
-
-	it('links the name of a partner card and gives main partners more room', () => {
-		const card = render(createElement(PartnerCard, { name: 'Firma' }));
-		const main = render(
-			createElement(PartnerCard, {
-				description: 'Seit 2014 dabei.',
-				href: '/firma',
-				isMain: true,
-				name: 'Firma',
-			}),
-		);
-
-		expect(card).toContain('h-32');
-		expect(card).not.toContain('<p');
-		expect(main).toContain('h-48');
-		expect(main).toContain('Seit 2014 dabei.</p>');
-		expect(getAttribute(main, 'a', 'href')).toBe('/firma');
 	});
 
 	it('lists facts with several entries, notes and a link', () => {

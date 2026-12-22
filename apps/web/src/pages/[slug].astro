@@ -3,7 +3,7 @@
    that is not published has no address, and links to it are left out. */
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 
-import { TextPage } from '../components/text-page.tsx';
+import TextPage from '../components/text-page.astro';
 import { getLocaleFromPathname } from '../i18n/utils.ts';
 import PageLayout from '../layouts/page-layout.astro';
 import { client } from '../sanity/client.ts';

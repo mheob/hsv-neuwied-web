@@ -1,8 +1,8 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { TextPage, type TextPageContent } from './text-page.tsx';
+import { renderAstro } from './render-astro.ts';
+import TextPage from './text-page.astro';
+import type { TextPageContent } from './types.ts';
 
 const link = { _key: 'l1', _type: 'link' as const, href: 'https://example.org' };
 
@@ -33,27 +33,27 @@ const content: TextPageContent = {
 	title: { _type: 'localeString', de: 'Impressum' },
 };
 
-function render(page: TextPageContent): string {
-	return renderToStaticMarkup(
-		createElement(TextPage, { content: page, locale: 'de', place: '„Seiten“' }),
-	);
+async function render(page: TextPageContent): Promise<string> {
+	return renderAstro(TextPage, { content: page, locale: 'de', place: '„Seiten“' });
 }
 
-describe(TextPage, () => {
-	it('renders the title as the only first-level heading', () => {
-		expect(render(content).match(/<h1[^>]*>[^<]*<\/h1>/gu)).toHaveLength(1);
-		expect(render(content)).toContain('>Impressum</h1>');
+describe('a text page', () => {
+	it('renders the title as the only first-level heading', async () => {
+		const html = await render(content);
+
+		expect(html.match(/<h1[^>]*>[^<]*<\/h1>/gu)).toHaveLength(1);
+		expect(html).toContain('>Impressum</h1>');
 	});
 
-	it('renders headings and marks links that leave the site', () => {
-		const html = render(content);
+	it('renders headings and marks links that leave the site', async () => {
+		const html = await render(content);
 
 		expect(html).toContain('>Anbieter</h2>');
 		expect(html).toContain('href="https://example.org"');
 		expect(html).toContain('↗');
 	});
 
-	it('renders subheadings, lists and photos with their credit', () => {
+	it('renders subheadings, lists and photos with their credit', async () => {
 		const item = { _type: 'block' as const, level: 1, style: 'normal' as const };
 		const photo = {
 			alt: { _type: 'localeString' as const, de: 'Sportplatz' },
@@ -62,7 +62,7 @@ describe(TextPage, () => {
 			crop: null,
 			hotspot: null,
 		};
-		const html = render({
+		const html = await render({
 			...content,
 			body: {
 				de: [
@@ -97,12 +97,12 @@ describe(TextPage, () => {
 		expect(html).toContain('© Erika Muster');
 	});
 
-	it('renders questions, and only downloads that have a file', () => {
+	it('renders questions, and only downloads that have a file', async () => {
 		const download = {
 			description: null,
 			title: { _type: 'localeString' as const, de: 'Satzung' },
 		};
-		const html = render({
+		const html = await render({
 			...content,
 			downloads: [
 				{ ...download, id: 'a', url: 'https://cdn.sanity.io/satzung.pdf' },
@@ -122,7 +122,7 @@ describe(TextPage, () => {
 		expect(html).not.toContain('Leer');
 	});
 
-	it('stops the build when the text is missing', () => {
-		expect(() => render({ ...content, body: null })).toThrow('„Text“');
+	it('stops the build when the text is missing', async () => {
+		await expect(render({ ...content, body: null })).rejects.toThrow('„Text“');
 	});
 });
