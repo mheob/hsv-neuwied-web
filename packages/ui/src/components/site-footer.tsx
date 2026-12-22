@@ -46,7 +46,7 @@ export function SiteFooter({ claim, columns, copyright, logoAlt }: SiteFooterPro
 				<div>
 					<img
 						alt={logoAlt}
-						className="h-22 w-auto"
+						className="h-36 w-auto"
 						height="1118"
 						loading="lazy"
 						src={logo}
