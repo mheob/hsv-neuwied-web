@@ -1,0 +1,4 @@
+# Files in `_astro` carry a hash of their content in the name, so they never change. Without this rule
+# the browser asks for them again on every reload, and text jumps when the fonts arrive late.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

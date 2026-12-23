@@ -1,4 +1,5 @@
 ---
+import FontPreloads from '#/components/layout/font-preloads.astro';
 import SiteFooter from '#/components/layout/site-footer.astro';
 import SiteHeader from '#/components/layout/site-header.astro';
 import ThemeHead from '#/components/layout/theme-head.astro';
@@ -41,6 +42,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<ThemeHead />
+		<FontPreloads />
 	</head>
 	<body class="flex min-h-dvh flex-col">
 		<a
