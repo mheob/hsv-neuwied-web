@@ -1,0 +1,9 @@
+---
+/* Belongs into the `<head>` of every page. `crossorigin` is needed also on our own domain, otherwise
+   the browser loads each file a second time. */
+import { fontPreloads } from '@hsv-web/ui/styles/font-preloads.ts';
+---
+
+{fontPreloads.map((href) => (
+	<link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+))}
