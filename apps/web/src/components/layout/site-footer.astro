@@ -4,6 +4,8 @@ import logo from '#/assets/logo-white-border.svg?url';
 import bridge from '#/assets/raiffeisen-bridge.svg?url';
 import type { FooterColumn } from '#/components/types.ts';
 
+import { getCopyrightName } from './copyright-line.ts';
+
 interface Props {
 	claim?: string | undefined;
 	/** The groups of links. A group without links is left out. */
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const { claim, columns, copyright, logoAlt } = Astro.props;
+const year = new Date().getFullYear();
 ---
 
 <footer class="night-area relative overflow-hidden">
@@ -50,5 +53,18 @@ const { claim, columns, copyright, logoAlt } = Astro.props;
 				</div>
 			))}
 	</div>
-	<p class="page-container text-small text-night-muted relative pt-30 pb-7">{copyright}</p>
+	<p class="page-container text-small text-night-muted relative pb-7 text-center">
+		{copyright === undefined ? null : (
+			<>
+				© <span data-current-year>{year}</span> {getCopyrightName(copyright)}
+			</>
+		)}
+	</p>
 </footer>
+
+<script>
+	// The pages are built in advance, so the year of the build may be over.
+	for (const element of document.querySelectorAll('[data-current-year]')) {
+		element.textContent = String(new Date().getFullYear());
+	}
+</script>
