@@ -52,44 +52,42 @@ const hasAside = localize(body, locale) !== undefined || addressesHeading !== un
 	structuredData={[getClubNode(getClubFacts(footer, page, locale))]}
 >
 	<PageHero content={hero} locale={locale} place={contactPlace} />
-	<div class="bg-surface-subtle">
-		<div
-			class:list={[
-				'page-container grid items-start gap-12 py-12 md:py-18',
-				hasAside && 'lg:grid-cols-[1fr_1.6fr]',
-			]}
+	<div
+		class:list={[
+			'page-container grid items-start gap-12 py-12 md:py-18',
+			hasAside && 'lg:grid-cols-[1fr_1.6fr]',
+		]}
+	>
+		{hasAside && (
+			<div class="flex flex-col gap-10">
+				<RichText content={body} locale={locale} />
+				{addressesHeading !== undefined && (
+					<section aria-labelledby="adressen-titel">
+						<h2 class="headline-block text-heading mb-5" id="adressen-titel">
+							{addressesHeading}
+						</h2>
+						<dl class="grid gap-4">
+							{topics.map(({ email, label }) => (
+								<div>
+									<dt class="text-foreground font-semibold">{label}</dt>
+									<dd class="wrap-anywhere">
+										<TextLink href={`mailto:${email}`}>{email}</TextLink>
+									</dd>
+								</div>
+							))}
+						</dl>
+					</section>
+				)}
+			</div>
+		)}
+		<ContactForm
+			client:visible
+			locale={locale}
+			texts={getContactFormTexts(page, locale)}
+			topics={topics.map(({ asksBirthYear, id, label }) => ({ asksBirthYear, id, label }))}
 		>
-			{hasAside && (
-				<div class="flex flex-col gap-10">
-					<RichText content={body} locale={locale} />
-					{addressesHeading !== undefined && (
-						<section aria-labelledby="adressen-titel">
-							<h2 class="headline-block text-heading mb-5" id="adressen-titel">
-								{addressesHeading}
-							</h2>
-							<dl class="grid gap-4">
-								{topics.map(({ email, label }) => (
-									<div>
-										<dt class="text-foreground font-semibold">{label}</dt>
-										<dd class="wrap-anywhere">
-											<TextLink href={`mailto:${email}`}>{email}</TextLink>
-										</dd>
-									</div>
-								))}
-							</dl>
-						</section>
-					)}
-				</div>
-			)}
-			<ContactForm
-				client:visible
-				locale={locale}
-				texts={getContactFormTexts(page, locale)}
-				topics={topics.map(({ asksBirthYear, id, label }) => ({ asksBirthYear, id, label }))}
-			>
-				<RichText content={form?.privacyNote} locale={locale} />
-			</ContactForm>
-		</div>
+			<RichText content={form?.privacyNote} locale={locale} />
+		</ContactForm>
 	</div>
 	{questions !== null && questions.length > 0 && (
 		<div class="page-container py-12 md:py-18">
