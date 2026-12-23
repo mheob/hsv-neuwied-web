@@ -243,3 +243,14 @@ export const clubQuery = defineQuery(`{
 		title
 	}
 }`);
+
+/** When the documents behind the pages were last changed, for the sitemap. */
+export const lastModifiedQuery = defineQuery(`
+	*[_type in ["homePage", "offersPage", "membershipPage", "sectionPage", "clubPage", "contactPage",
+		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{
+		"id": _id,
+		"slug": slug.current,
+		"type": _type,
+		"updatedAt": _updatedAt
+	}
+`);

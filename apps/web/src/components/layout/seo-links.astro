@@ -1,0 +1,19 @@
+---
+/* Tells search engines the address of the page, in every language it exists in. */
+import type { Locale } from '#/i18n/config.ts';
+import { getAlternateUrls, getCanonicalUrl } from '#/seo/urls.ts';
+
+interface Props {
+	/** The languages the page exists in. */
+	locales: readonly Locale[];
+	pathname: string;
+	site: URL | string;
+}
+
+const { locales, pathname, site } = Astro.props;
+---
+
+<link rel="canonical" href={getCanonicalUrl(pathname, site)} />
+{getAlternateUrls(pathname, locales, site).map(({ href, hreflang }) => (
+	<link rel="alternate" href={href} hreflang={hreflang} />
+))}

@@ -3,6 +3,9 @@ import tailwindcss from '@tailwindcss/vite';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 
+import { siteUrl } from './src/seo/site.ts';
+import { checkedSitemap } from './src/seo/sitemap.ts';
+
 /** Serves an overview of the shared components under `/komponenten`, only in `astro dev`. */
 const componentOverview: AstroIntegration = {
 	hooks: {
@@ -27,8 +30,9 @@ export default defineConfig({
 		locales: ['de', 'en'],
 		routing: { prefixDefaultLocale: false },
 	},
-	integrations: [react(), componentOverview],
+	integrations: [react(), componentOverview, ...checkedSitemap(siteUrl)],
 	output: 'static',
+	site: siteUrl,
 	// One URL per page: the sitemap and canonical URLs match.
 	trailingSlash: 'never',
 	vite: { plugins: [tailwindcss()] },

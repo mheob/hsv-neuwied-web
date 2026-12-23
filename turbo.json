@@ -7,7 +7,8 @@
 		},
 		"@hsv-web/web#build": {
 			"cache": false,
-			"dependsOn": ["^build"]
+			"dependsOn": ["^build"],
+			"env": ["SITE_URL"]
 		},
 		"dev": {
 			"cache": false,

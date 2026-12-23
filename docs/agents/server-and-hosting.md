@@ -5,4 +5,6 @@
 - Mails go through `sendMail` (Microsoft 365, club addresses only); never log what a visitor entered. The contact forms only name an id of their recipient; the Worker looks the address up in `contact-recipients.json`, which the build writes from Sanity. The setup is described in `apps/web/README.md`.
 - Previews and production come from Cloudflare Workers Builds (Git integration), not from a GitHub Actions workflow, so no Cloudflare token lives in this repository. Build settings there: root directory `/`, build command `pnpm run build`, deploy command `pnpm --filter @hsv-web/web exec wrangler deploy`.
 - A webhook of Sanity starts a build through a deploy hook of Cloudflare after content is published or removed. Both are set up in the web interfaces, `apps/studio/README.md` describes the values. The URL of the hook is a secret and never goes into this repository.
+- Search engines see the site at `siteUrl` (`apps/web/src/seo/site.ts`): canonical URLs, sitemap and `robots.txt` use it. `public/_headers` keeps the `workers.dev` addresses out of them.
+- The build writes the sitemap with `lastmod` from Sanity and fails when it does not match the built pages. A new type of page gets its date in `src/seo/last-modified.ts`.
 - The build of `apps/web` is not cached by Turbo, because the content can change without a change of the code.

@@ -1,8 +1,10 @@
 ---
 import FontPreloads from '#/components/layout/font-preloads.astro';
+import SeoLinks from '#/components/layout/seo-links.astro';
 import SiteFooter from '#/components/layout/site-footer.astro';
 import SiteHeader from '#/components/layout/site-header.astro';
 import ThemeHead from '#/components/layout/theme-head.astro';
+import { defaultLocale, type Locale } from '#/i18n/config.ts';
 import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '#/i18n/utils.ts';
 import { getFooterColumns, getMainNavigation } from '#/navigation.ts';
 import { client } from '#/sanity/client.ts';
@@ -18,9 +20,11 @@ interface Props {
 	title?: string;
 	/** One or two sentences for search engines. */
 	description?: string | undefined;
+	/** The languages the page exists in. */
+	locales?: readonly Locale[];
 }
 
-const { description, title } = Astro.props;
+const { description, locales = [defaultLocale], title } = Astro.props;
 const { pathname } = Astro.url;
 const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
@@ -38,6 +42,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title === undefined ? siteName : `${title} · ${siteName}`}</title>
 		{description === undefined ? null : <meta name="description" content={description} />}
+		{Astro.site && <SeoLinks locales={locales} pathname={pathname} site={Astro.site} />}
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
