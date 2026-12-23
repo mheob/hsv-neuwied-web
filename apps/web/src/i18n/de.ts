@@ -53,7 +53,8 @@ export const de = {
 		breadcrumbs: 'Brotkrumen',
 		finderResult: 'Passende Angebote: {count}',
 		moreOffers: 'Weitere Angebote',
-		time: '{start}–{end} Uhr',
+		// A word joiner and a no-break space: the time never breaks, only the line after the day.
+		time: '{start}–\u2060{end}\u00A0Uhr',
 	},
 	partners: {
 		mainList: 'Hauptpartner',
