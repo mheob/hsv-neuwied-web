@@ -137,7 +137,8 @@ export function ContactForm({
 			{texts.title}
 		</h2>
 	);
-	const boxClassName = 'bg-surface-raised border-accent grid gap-4.5 border-t-6 p-6 md:p-8';
+	const boxClassName =
+		'bg-surface-subtle dark:bg-surface-raised border-accent grid gap-4.5 border-t-6 p-6 md:p-8';
 
 	if (status === 'sent') {
 		return (
