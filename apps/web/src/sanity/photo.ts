@@ -25,6 +25,9 @@ export interface PhotoAttributes {
 const widths = [480, 768, 1200, 1600, 2000];
 const defaultWidth = 1200;
 const logoWidth = 640;
+/** The size Facebook and WhatsApp expect for the picture of a link preview. */
+export const socialImageSize = { height: 630, width: 1200 } as const;
+const socialQuality = 80;
 const percent = 100;
 
 const builder = createImageUrlBuilder({ dataset, projectId });
@@ -77,6 +80,34 @@ export function getPhotoAttributes(
 		src: getUrl(defaultWidth),
 		srcSet: widths.map((width) => `${getUrl(width)} ${width}w`).join(', '),
 	};
+}
+
+/**
+ * Builds the address of a photo for a link preview, cropped around the focus the editor set. It is
+ * always a JPEG: not every service that shows previews reads the newer formats.
+ *
+ * @param photo - The photo.
+ * @returns The address, or `undefined` if no photo is uploaded.
+ */
+export function getSocialPhotoUrl(photo: PhotoContent | null | undefined): string | undefined {
+	if (photo?.asset === null || photo?.asset === undefined) {
+		return undefined;
+	}
+
+	const { asset, crop, hotspot } = photo;
+
+	return builder
+		.image({
+			asset,
+			...(crop === null ? {} : { crop }),
+			...(hotspot === null ? {} : { hotspot }),
+		})
+		.width(socialImageSize.width)
+		.height(socialImageSize.height)
+		.fit('crop')
+		.format('jpg')
+		.quality(socialQuality)
+		.url();
 }
 
 /**

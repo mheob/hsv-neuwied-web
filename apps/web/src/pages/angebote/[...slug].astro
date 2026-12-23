@@ -61,7 +61,12 @@ const description =
 const search = profile === undefined ? page.search : profile.group.search;
 ---
 
-<PageLayout description={description} search={search} title={title}>
+<PageLayout
+	description={description}
+	photo={profile === undefined ? page.hero?.photo : profile.group.photo}
+	search={search}
+	title={title}
+>
 	{profile === undefined ? (
 		<OffersOverview date={date} departments={departments} locale={locale} page={page} />
 	) : (

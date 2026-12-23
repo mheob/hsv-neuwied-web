@@ -3,6 +3,7 @@ import FontPreloads from '#/components/layout/font-preloads.astro';
 import SeoLinks from '#/components/layout/seo-links.astro';
 import SiteFooter from '#/components/layout/site-footer.astro';
 import SiteHeader from '#/components/layout/site-header.astro';
+import SocialMeta from '#/components/layout/social-meta.astro';
 import ThemeHead from '#/components/layout/theme-head.astro';
 import { defaultLocale, type Locale } from '#/i18n/config.ts';
 import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '#/i18n/utils.ts';
@@ -10,6 +11,7 @@ import { getFooterColumns, getMainNavigation } from '#/navigation.ts';
 import { client } from '#/sanity/client.ts';
 import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
+import type { PhotoContent } from '#/sanity/photo.ts';
 import { frameQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 import { getPageDescription, getPageTitle, type Search } from '#/seo/meta.ts';
@@ -23,6 +25,10 @@ interface Props {
 	description?: string | undefined;
 	/** Entries of the Studio that replace the title and the description for search engines. */
 	search?: Search | undefined;
+	/** The photo of the page, for link previews. */
+	photo?: PhotoContent | null | undefined;
+	/** When a message was published. */
+	publishedAt?: string | null | undefined;
 	/** The languages the page exists in. */
 	locales?: readonly Locale[];
 	/** `false` keeps the page out of search engines; it then names no address of its own. */
@@ -36,6 +42,8 @@ const {
 	isIndexed = true,
 	isStretched = false,
 	locales = [defaultLocale],
+	photo,
+	publishedAt,
 	search,
 	title,
 } = Astro.props;
@@ -43,6 +51,7 @@ const { pathname } = Astro.url;
 const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
 const metaDescription = getPageDescription(description, search, locale);
+const metaTitle = getPageTitle(title, search, locale);
 
 const frame = await client.fetch(frameQuery);
 const navigation = requireContent(frame.navigation, '„Kopf- und Fußzeile“ → „Kopfzeile“');
@@ -54,11 +63,23 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{getPageTitle(title, search, locale)}</title>
+		<title>{metaTitle}</title>
 		{metaDescription === undefined ? null : <meta name="description" content={metaDescription} />}
 		{isIndexed ? null : <meta name="robots" content="noindex" />}
 		{isIndexed && Astro.site && (
-			<SeoLinks locales={locales} pathname={pathname} site={Astro.site} />
+			<>
+				<SeoLinks locales={locales} pathname={pathname} site={Astro.site} />
+				<SocialMeta
+					description={metaDescription}
+					locale={locale}
+					pathname={pathname}
+					photo={photo}
+					publishedAt={publishedAt}
+					site={Astro.site}
+					siteName={t('meta.siteName')}
+					title={metaTitle}
+				/>
+			</>
 		)}
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />

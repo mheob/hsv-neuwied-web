@@ -41,6 +41,7 @@ const hasAside = localize(body, locale) !== undefined || addressesHeading !== un
 
 <PageLayout
 	description={localize(teaser, locale)}
+	photo={hero?.photo}
 	search={search}
 	title={requireContent(localize(title, locale), `${contactPlace} → „Titel“`)}
 >
