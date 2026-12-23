@@ -4,4 +4,5 @@
 export const heroPhotoSizes = '(min-width: 80rem) 62vw, 100vw';
 
 /** The card of a team or group: four in a row on large screens. */
-export const offerPhotoSizes = '(min-width: 64rem) 19rem, (min-width: 40rem) 50vw, 100vw';
+export const offerPhotoSizes =
+	'(min-width: 96rem) 22rem, (min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw';

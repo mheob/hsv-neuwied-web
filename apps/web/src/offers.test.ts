@@ -69,7 +69,10 @@ describe(getFacts, () => {
 	it('answers who, when, where and links the fixtures', () => {
 		expect(getFacts(youthTeam, context)).toStrictEqual([
 			{ entries: [{ value: '2016 und 2017' }], label: 'Jahrgänge' },
-			{ entries: [{ notes: [], value: 'Dienstag, 17:00–18:30 Uhr' }], label: 'Training' },
+			{
+				entries: [{ notes: [], value: 'Dienstag, 17:00–\u206018:30\u00A0Uhr' }],
+				label: 'Training',
+			},
 			{
 				entries: [
 					{
@@ -107,7 +110,7 @@ describe(getFacts, () => {
 
 		expect(facts.find(({ label }) => label === 'Training')?.entries).toMatchObject([
 			{ notes: ['Sportplatz'] },
-			{ notes: ['Halle', 'nur im Winter'], value: 'Freitag, 17:00–18:30 Uhr' },
+			{ notes: ['Halle', 'nur im Winter'], value: 'Freitag, 17:00–\u206018:30\u00A0Uhr' },
 		]);
 		expect(facts.find(({ label }) => label === 'Ort')?.entries).toHaveLength(2);
 	});

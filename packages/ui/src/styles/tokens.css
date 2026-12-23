@@ -115,7 +115,7 @@
 	--spacing-slant-section: 6rem;
 	--spacing-slant-card: 2.5rem;
 
-	--container-page: 80rem;
+	--container-page: 96rem;
 
 	--font-sans: 'Barlow', 'Arial', sans-serif;
 	--font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -141,7 +141,8 @@
    and buttons only; navigation and body text stay upright. */
 @utility headline-hero {
 	font-family: var(--font-display);
-	font-size: clamp(3rem, 1.75rem + 5.5vw, 6.75rem);
+	/* The limit in `cqi` keeps the longest titles inside their column. It needs a container around it. */
+	font-size: min(clamp(3rem, 1.75rem + 5.5vw, 6.75rem), 20cqi);
 	font-style: italic;
 	font-weight: 800;
 	line-height: 0.88;

@@ -29,9 +29,10 @@ const buttons = await renderSlot(Astro.slots, 'default');
 		<slot name="photo" />
 	</div>
 	{/* On very wide screens the panel grows instead of the photo, which would get too tall. */}
-	<div class="bg-night relative -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-38rem))] xl:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:group-not-has-[img]:min-h-155">
+	<div class="bg-night @container relative -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-var(--container-page)/2+2rem))] xl:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:group-not-has-[img]:min-h-155">
 		{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
-		<h1 class="headline-hero mt-5 whitespace-pre-line">{title}</h1>
+		{/* The heading may use some of the padding: at its height the slant is still far away. */}
+		<h1 class="headline-hero mt-5 wrap-break-word whitespace-pre-line xl:-mr-12">{title}</h1>
 		<p class="text-lead text-night-soft mt-6 max-w-120">{lead}</p>
 		{buttons === undefined ? null : <div class="mt-7 flex flex-wrap gap-3" set:html={buttons} />}
 		<slot name="breadcrumbs" />

@@ -12,8 +12,8 @@ interface Props {
 	locale: Locale;
 }
 
-const largePhotoSizes = '(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 100vw';
-const smallPhotoSizes = '(min-width: 80rem) 19rem, (min-width: 64rem) 25vw, 50vw';
+const largePhotoSizes = '(min-width: 96rem) 46rem, (min-width: 64rem) 50vw, 100vw';
+const smallPhotoSizes = '(min-width: 96rem) 23rem, (min-width: 64rem) 25vw, 50vw';
 
 const { content, locale } = Astro.props;
 const photos = (content?.photos ?? []).filter(({ asset }) => asset !== null);
