@@ -44,6 +44,8 @@ const title =
 
 <PageLayout
 	description={localize((article ?? page)?.teaser, locale)}
+	photo={article === undefined ? page?.hero?.photo : article.photo}
+	publishedAt={article?.publishedAt}
 	search={(article ?? page)?.search}
 	title={title}
 >

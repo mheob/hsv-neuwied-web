@@ -1,0 +1,45 @@
+---
+/* What WhatsApp, Facebook and others show for a shared link (Open Graph and Twitter card). Title and
+   description are the ones for search engines. */
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+import { getSocialPhotoUrl, type PhotoContent, socialImageSize } from '#/sanity/photo.ts';
+import { getCanonicalUrl } from '#/seo/urls.ts';
+
+interface Props {
+	description?: string | undefined;
+	locale: Locale;
+	pathname: string;
+	/** The photo of the page; without one the picture of the club is used. */
+	photo?: PhotoContent | null | undefined;
+	/** When a message was published; only messages have it. */
+	publishedAt?: string | null | undefined;
+	site: URL | string;
+	/** The name of the website, also what the picture of the club shows. */
+	siteName: string;
+	title: string;
+}
+
+const { description, locale, pathname, photo, publishedAt, site, siteName, title } = Astro.props;
+const openGraphLocales = { de: 'de_DE', en: 'en_GB' } satisfies Record<Locale, string>;
+const photoUrl = getSocialPhotoUrl(photo);
+const image = photoUrl ?? new URL('/og-default.png', site).href;
+const imageAlt = (photoUrl === undefined ? undefined : localize(photo?.alt, locale)) ?? siteName;
+---
+
+<meta property="og:type" content={publishedAt ? 'article' : 'website'} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content={openGraphLocales[locale]} />
+<meta property="og:url" content={getCanonicalUrl(pathname, site)} />
+<meta property="og:title" content={title} />
+{description === undefined ? null : <meta property="og:description" content={description} />}
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content={String(socialImageSize.width)} />
+<meta property="og:image:height" content={String(socialImageSize.height)} />
+<meta property="og:image:alt" content={imageAlt} />
+{publishedAt ? <meta property="article:published_time" content={publishedAt} /> : null}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+{description === undefined ? null : <meta name="twitter:description" content={description} />}
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />

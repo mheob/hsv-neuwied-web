@@ -24,6 +24,7 @@ const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
 
 <PageLayout
 	description={localize(teaser, locale)}
+	photo={hero?.photo}
 	search={search}
 	title={requireContent(localize(title, locale), `${place} → „Titel“`)}
 >

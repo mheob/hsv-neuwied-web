@@ -48,7 +48,7 @@ const finder =
 const finderLead = localize(offers?.lead, locale);
 ---
 
-<PageLayout description={localize(teaser, locale)} search={search}>
+<PageLayout description={localize(teaser, locale)} photo={hero?.photo} search={search}>
 	<PageHero content={hero} locale={locale} place={place} />
 	{offers && finder && (
 		<section
