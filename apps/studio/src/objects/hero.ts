@@ -13,6 +13,7 @@ export const hero = defineType({
 			name: 'eyebrow',
 			title: 'Dachzeile',
 			type: 'localeString',
+			validation: (rule) => rule.custom(requireGerman('Die Dachzeile ist erforderlich.')),
 		}),
 		defineField({
 			description: 'Ein Zeilenumbruch bleibt auf der Website erhalten.',

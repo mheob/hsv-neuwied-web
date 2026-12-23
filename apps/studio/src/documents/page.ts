@@ -18,6 +18,13 @@ export const page = defineType({
 	fields: [
 		defineTitleField('Titel'),
 		slugField,
+		defineField({
+			description: 'Die kleine Zeile über der Überschrift, z. B. „Rechtliches“.',
+			name: 'eyebrow',
+			title: 'Dachzeile',
+			type: 'localeString',
+			validation: (rule) => rule.custom(requireGerman('Die Dachzeile ist erforderlich.')),
+		}),
 		teaserField,
 		defineField({ name: 'photo', title: 'Foto', type: 'photo' }),
 		defineField({

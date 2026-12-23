@@ -1,5 +1,6 @@
 ---
 import Breadcrumbs from '#/components/base/breadcrumbs.astro';
+import Eyebrow from '#/components/base/eyebrow.astro';
 import RichText from '#/components/base/rich-text.astro';
 import TextLink from '#/components/base/text-link.astro';
 import PhotoFigure from '#/components/media/photo-figure.astro';
@@ -34,11 +35,11 @@ const overview = getNewsPath(undefined, locale);
 <article>
 	<div class="night-area">
 		<div class="page-container py-12 md:py-18">
-			<p class="eyebrow-small text-eyebrow mb-3">
+			<Eyebrow>
 				{category === undefined ? null : `${category} · `}
 				<time datetime={dateTime}>{date}</time>
-			</p>
-			<h1 class="headline-section max-w-220 wrap-break-word hyphens-auto">{title}</h1>
+			</Eyebrow>
+			<h1 class="headline-section mt-5 max-w-220 wrap-break-word hyphens-auto">{title}</h1>
 			{overviewTitle === undefined ? null : (
 				<Breadcrumbs
 					items={[{ href: overview, label: overviewTitle }, { label: title }]}

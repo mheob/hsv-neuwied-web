@@ -71,6 +71,7 @@ export const textPagesQuery = defineQuery(`
 	*[_type == "page" && defined(slug.current)]{
 		body{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } },
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		eyebrow,
 		photo{ alt, asset, credit, crop, hotspot },
 		questions[]{ _key, answer{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }, question },
 		"slug": slug.current,
