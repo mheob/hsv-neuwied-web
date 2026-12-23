@@ -1,0 +1,44 @@
+---
+import SectionHead from '#/components/base/section-head.astro';
+import type { HomeContent } from '#/components/types.ts';
+/* Photos of the club, the first one large. Renders nothing without photos. */
+import type { Locale } from '#/i18n/config.ts';
+
+import PhotoImage from './photo-image.astro';
+
+interface Props {
+	/** The section from Sanity. */
+	content: HomeContent['gallery'];
+	locale: Locale;
+}
+
+const largePhotoSizes = '(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 100vw';
+const smallPhotoSizes = '(min-width: 80rem) 19rem, (min-width: 64rem) 25vw, 50vw';
+
+const { content, locale } = Astro.props;
+const photos = (content?.photos ?? []).filter(({ asset }) => asset !== null);
+---
+
+{content && photos.length > 0 && (
+	<section aria-labelledby="fotos-titel" class="page-container pt-12 md:pt-18">
+		<SectionHead id="fotos-titel" locale={locale} title={content.title} />
+		<ul class="grid auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[15rem] lg:grid-cols-4">
+			{photos.map((photo, index) => (
+				<li class={index === 0 ? 'col-span-2 row-span-2' : undefined}>
+					<figure class="bg-surface-photo relative size-full [&_img]:size-full [&_img]:object-cover">
+						<PhotoImage
+							locale={locale}
+							photo={photo}
+							sizes={index === 0 ? largePhotoSizes : smallPhotoSizes}
+						/>
+						{photo.credit && (
+							<figcaption class="bg-night text-night-soft text-small absolute right-0 bottom-0 px-2">
+								{`© ${photo.credit}`}
+							</figcaption>
+						)}
+					</figure>
+				</li>
+			))}
+		</ul>
+	</section>
+)}

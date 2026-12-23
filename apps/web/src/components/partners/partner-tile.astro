@@ -1,0 +1,30 @@
+---
+/* The logo of a partner. The tile is white in both themes, because the logos are made for white. The
+   slot `logo` takes an image with an empty `alt`: the tile already carries the name. Without a logo
+   the tile shows the name. */
+import { renderSlot } from '#/components/base/render-slot.ts';
+
+interface Props {
+	/** The website of the partner. */
+	href?: string | undefined;
+	name: string;
+}
+
+const { href, name } = Astro.props;
+const logo = await renderSlot(Astro.slots, 'logo');
+const Tile = href === undefined ? 'div' : 'a';
+---
+
+<Tile
+	class="border-line flex h-24 items-center justify-center border bg-white p-4 text-center font-medium text-blue-700 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain"
+	href={href}
+>
+	{logo === undefined ? (
+		name
+	) : (
+		<Fragment>
+			<Fragment set:html={logo} />
+			<span class="sr-only">{name}</span>
+		</Fragment>
+	)}
+</Tile>

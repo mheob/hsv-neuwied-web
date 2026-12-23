@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale } from '../i18n/config.ts';
+import { defaultLocale, type Locale } from '#/i18n/config.ts';
 
 /** A value with one entry per language, as Sanity stores it. */
 export type Localized<T> = Partial<Record<Locale, T | null>>;

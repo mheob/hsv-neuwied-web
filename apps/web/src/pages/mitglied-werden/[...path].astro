@@ -3,15 +3,15 @@
    links to it. */
 import type { GetStaticPaths } from 'astro';
 
-import MembershipPage from '../../components/membership-page.astro';
-import PageHero from '../../components/page-hero.astro';
-import { getLocaleFromPathname } from '../../i18n/utils.ts';
-import PageLayout from '../../layouts/page-layout.astro';
-import { client } from '../../sanity/client.ts';
-import { localize } from '../../sanity/localize.ts';
-import { membershipPageQuery } from '../../sanity/queries.ts';
-import { requireContent } from '../../sanity/require-content.ts';
-import type { MembershipPageQueryResult } from '../../sanity/types.generated.ts';
+import PageHero from '#/components/layout/page-hero.astro';
+import MembershipPage from '#/components/membership/membership-page.astro';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { membershipPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { MembershipPageQueryResult } from '#/sanity/types.generated.ts';
 
 interface Props {
 	page: NonNullable<MembershipPageQueryResult>;

@@ -1,8 +1,8 @@
-import type { FooterColumn, NavigationItem } from './components/types.ts';
-import type { Locale } from './i18n/config.ts';
-import { type LinkContent, resolveLinks } from './sanity/links.ts';
-import { localize } from './sanity/localize.ts';
-import type { FrameQueryResult } from './sanity/types.generated.ts';
+import type { FooterColumn, NavigationItem } from '#/components/types.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { type LinkContent, resolveLinks } from '#/sanity/links.ts';
+import { localize } from '#/sanity/localize.ts';
+import type { FrameQueryResult } from '#/sanity/types.generated.ts';
 
 type FooterContent = NonNullable<FrameQueryResult['footer']>;
 

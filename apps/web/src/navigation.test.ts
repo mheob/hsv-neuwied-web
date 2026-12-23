@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import type { LinkContent } from '#/sanity/links.ts';
+
 import { getFooterColumns, getMainNavigation } from './navigation.ts';
-import type { LinkContent } from './sanity/links.ts';
 
 const offers: LinkContent & { _key: string } = {
 	_key: 'offers',

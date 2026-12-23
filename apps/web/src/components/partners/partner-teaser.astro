@@ -1,0 +1,45 @@
+---
+import SectionHead from '#/components/base/section-head.astro';
+import type { HomeContent } from '#/components/types.ts';
+/* The logos of all partners, the main partners first and larger. Renders nothing without partners. */
+import type { Locale } from '#/i18n/config.ts';
+import { getLogoUrl } from '#/sanity/photo.ts';
+import type { PartnersQueryResult } from '#/sanity/types.generated.ts';
+
+import PartnerTile from './partner-tile.astro';
+
+interface Props {
+	/** The section from Sanity. */
+	content: HomeContent['partners'];
+	locale: Locale;
+	/** The partners in their order. */
+	partners: PartnersQueryResult;
+}
+
+const { content, locale, partners } = Astro.props;
+const tiles = partners
+	.map(({ isMainPartner, logo, name, url }) => ({
+		href: url ?? undefined,
+		isMain: isMainPartner === true,
+		logoUrl: getLogoUrl(logo),
+		name: name ?? '',
+	}))
+	.toSorted((first, second) => Number(second.isMain) - Number(first.isMain));
+---
+
+{content && tiles.length > 0 && (
+	<section aria-labelledby="partner-titel" class="bg-surface-subtle">
+		<div class="page-container py-12 md:py-16">
+			<SectionHead id="partner-titel" links={content.links} locale={locale} title={content.title} />
+			<ul class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+				{tiles.map(({ href, isMain, logoUrl, name }) => (
+					<li class={isMain ? 'col-span-2' : undefined}>
+						<PartnerTile href={href} name={name}>
+							{logoUrl && <img alt="" loading="lazy" slot="logo" src={logoUrl} />}
+						</PartnerTile>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+)}

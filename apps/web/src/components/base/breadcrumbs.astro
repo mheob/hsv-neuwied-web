@@ -1,0 +1,34 @@
+---
+/* The way to the current page. It sits between the header and the hero, on the same dark blue. */
+import type { Breadcrumb } from '#/components/types.ts';
+
+interface Props {
+	/** From the top page down to the current one. */
+	items: Breadcrumb[];
+	/** The name of the navigation for screen readers. */
+	label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<nav aria-label={label} class="night-area">
+	<ol class="page-container text-small text-night-muted flex flex-wrap pt-1 pb-3">
+		{items.map(({ href, label: name }, index) => (
+			<li>
+				{index === 0 ? null : (
+					<span aria-hidden="true" class="px-2">
+						/
+					</span>
+				)}
+				{href === undefined ? (
+					<span aria-current="page">{name}</span>
+				) : (
+					<a class="text-night-soft underline underline-offset-2 hover:text-white" href={href}>
+						{name}
+					</a>
+				)}
+			</li>
+		))}
+	</ol>
+</nav>

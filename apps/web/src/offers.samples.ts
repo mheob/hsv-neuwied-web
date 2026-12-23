@@ -1,5 +1,6 @@
+import type { LocaleString } from '#/sanity/types.generated.ts';
+
 import type { Department, Group, OffersPage } from './offers.ts';
-import type { LocaleString } from './sanity/types.generated.ts';
 
 function text(de: string): LocaleString {
 	return { _type: 'localeString', de };

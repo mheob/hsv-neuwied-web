@@ -2,24 +2,24 @@
 /* The contact page. It does not exist until „Kontakt“ is published in Sanity, just like the links to it. */
 import type { GetStaticPaths } from 'astro';
 
-import { ContactForm } from '../components/contact-form.tsx';
-import PageHero from '../components/page-hero.astro';
-import QuestionList from '../components/question-list.astro';
-import RichText from '../components/rich-text.astro';
-import TextLink from '../components/text-link.astro';
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import TextLink from '#/components/base/text-link.astro';
+import { ContactForm } from '#/components/forms/contact-form.tsx';
+import PageHero from '#/components/layout/page-hero.astro';
 import {
 	contactPath,
 	type ContactPage,
 	contactPlace,
 	getContactFormTexts,
 	getTopics,
-} from '../contact.ts';
-import { getLocaleFromPathname } from '../i18n/utils.ts';
-import PageLayout from '../layouts/page-layout.astro';
-import { client } from '../sanity/client.ts';
-import { localize } from '../sanity/localize.ts';
-import { contactPageQuery } from '../sanity/queries.ts';
-import { requireContent } from '../sanity/require-content.ts';
+} from '#/contact.ts';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { contactPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 interface Props {
 	page: ContactPage;

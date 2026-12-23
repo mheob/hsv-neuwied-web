@@ -1,0 +1,28 @@
+---
+/* The files of a page, each with a short explanation. Renders nothing without downloads. */
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+import type { TextPagesQueryResult } from '#/sanity/types.generated.ts';
+
+import TextLink from './text-link.astro';
+
+interface Props {
+	downloads: TextPagesQueryResult[number]['downloads'];
+	locale: Locale;
+}
+
+const { downloads, locale } = Astro.props;
+---
+
+{downloads === null || downloads.length === 0 ? null : (
+	<ul class="flex flex-col gap-4">
+		{downloads.map(({ description, title, url }) =>
+			url === null ? null : (
+				<li>
+					<TextLink href={url}>{localize(title, locale)}</TextLink>
+					<p class="text-foreground-soft">{localize(description, locale)}</p>
+				</li>
+			),
+		)}
+	</ul>
+)}

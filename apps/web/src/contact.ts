@@ -1,11 +1,12 @@
-import type { ContactFormGroup, ContactFormTexts } from './components/contact-form.tsx';
-import { defaultLocale, type Locale } from './i18n/config.ts';
+import type { ContactFormGroup, ContactFormTexts } from '#/components/forms/contact-form.tsx';
+import { defaultLocale, type Locale } from '#/i18n/config.ts';
+import { getOfferPath, getPagePath } from '#/sanity/links.ts';
+import { localize } from '#/sanity/localize.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { ContactGroupsQueryResult, ContactPageQueryResult } from '#/sanity/types.generated.ts';
+import type { Recipient } from '#/server/contact.ts';
+
 import type { Group } from './offers.ts';
-import { getOfferPath, getPagePath } from './sanity/links.ts';
-import { localize } from './sanity/localize.ts';
-import { requireContent } from './sanity/require-content.ts';
-import type { ContactGroupsQueryResult, ContactPageQueryResult } from './sanity/types.generated.ts';
-import type { Recipient } from './server/contact.ts';
 
 export type ContactPage = NonNullable<ContactPageQueryResult>;
 type ContactGroup = ContactGroupsQueryResult[number];

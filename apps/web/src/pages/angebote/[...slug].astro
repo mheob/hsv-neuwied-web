@@ -3,24 +3,24 @@
    published in Sanity neither exists, just like the links to it. */
 import type { GetStaticPaths } from 'astro';
 
-import { ContactForm } from '../../components/contact-form.tsx';
-import GroupProfile from '../../components/group-profile.astro';
-import OffersOverview from '../../components/offers-overview.astro';
-import RichText from '../../components/rich-text.astro';
-import { type ContactPage, getContactFormGroup, getContactFormTexts } from '../../contact.ts';
-import { getLocaleFromPathname } from '../../i18n/utils.ts';
-import PageLayout from '../../layouts/page-layout.astro';
+import RichText from '#/components/base/rich-text.astro';
+import { ContactForm } from '#/components/forms/contact-form.tsx';
+import GroupProfile from '#/components/offers/group-profile.astro';
+import OffersOverview from '#/components/offers/offers-overview.astro';
+import { type ContactPage, getContactFormGroup, getContactFormTexts } from '#/contact.ts';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
 import {
 	type Department,
 	getOfferTitle,
 	type Group,
 	type OffersPage,
 	offersPlace,
-} from '../../offers.ts';
-import { client } from '../../sanity/client.ts';
-import { localize } from '../../sanity/localize.ts';
-import { contactPageQuery, offersQuery } from '../../sanity/queries.ts';
-import { requireContent } from '../../sanity/require-content.ts';
+} from '#/offers.ts';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { contactPageQuery, offersQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 interface Props {
 	/** Holds the texts of the contact form. Without it the profiles have none. */

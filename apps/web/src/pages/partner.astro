@@ -1,15 +1,15 @@
 ---
-import DownloadList from '../components/download-list.astro';
-import PageHero from '../components/page-hero.astro';
-import PartnerList from '../components/partner-list.astro';
-import QuestionList from '../components/question-list.astro';
-import RichText from '../components/rich-text.astro';
-import { getLocaleFromPathname } from '../i18n/utils.ts';
-import PageLayout from '../layouts/page-layout.astro';
-import { client } from '../sanity/client.ts';
-import { localize } from '../sanity/localize.ts';
-import { partnersPageQuery, partnersQuery } from '../sanity/queries.ts';
-import { requireContent } from '../sanity/require-content.ts';
+import DownloadList from '#/components/base/download-list.astro';
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import PageHero from '#/components/layout/page-hero.astro';
+import PartnerList from '#/components/partners/partner-list.astro';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { partnersPageQuery, partnersQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const place = '„Startseite und Hauptseiten“ → „Partner“';

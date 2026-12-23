@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
+import { GET } from '#/pages/contact-recipients.json.ts';
+
 import { contactPage } from './contact.samples.ts';
-import { GET } from './pages/contact-recipients.json.ts';
 
 const fetchContent = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
 
 // oxlint-disable-next-line vitest/prefer-import-in-mock -- the type would ask for the whole client
-vi.mock('./sanity/client.ts', () => ({ client: { fetch: fetchContent } }));
+vi.mock('#/sanity/client.ts', () => ({ client: { fetch: fetchContent } }));
 
 describe('file with the recipients of the contact forms', () => {
 	it('lists the topics and groups from Sanity', async () => {

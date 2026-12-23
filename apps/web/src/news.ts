@@ -1,6 +1,6 @@
-import type { Locale } from './i18n/config.ts';
-import { localize } from './sanity/localize.ts';
-import type { NewsQueryResult } from './sanity/types.generated.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+import type { NewsQueryResult } from '#/sanity/types.generated.ts';
 
 export type Article = NewsQueryResult['articles'][number];
 export type NewsPage = NonNullable<NewsQueryResult['page']>;

@@ -1,0 +1,54 @@
+---
+/* The footer of every page, with the Raiffeisen bridge tone on tone behind the text. */
+import logo from '#/assets/logo-white-border.svg?url';
+import bridge from '#/assets/raiffeisen-bridge.svg?url';
+import type { FooterColumn } from '#/components/types.ts';
+
+interface Props {
+	claim?: string | undefined;
+	/** The groups of links. A group without links is left out. */
+	columns: FooterColumn[];
+	copyright?: string | undefined;
+	logoAlt: string;
+}
+
+const { claim, columns, copyright, logoAlt } = Astro.props;
+---
+
+<footer class="night-area relative overflow-hidden">
+	{/* The mask gives the bridge its color from the tokens. */}
+	<div
+		aria-hidden="true"
+		class="bg-night-raised absolute bottom-0 -left-[8%] aspect-3/1 w-[116%] mask-contain mask-bottom mask-no-repeat"
+		style={`mask-image: url("${bridge}")`}
+	></div>
+	<div class="page-container relative grid grid-cols-[repeat(auto-fit,minmax(min(12.5rem,100%),1fr))] gap-8 pt-16 pb-8">
+		<div>
+			<img alt={logoAlt} class="h-36 w-auto" height="1118" loading="lazy" src={logo} width="923" />
+			{claim === undefined ? null : (
+				<p class="font-display text-heading-m mt-3 font-extrabold uppercase italic">{claim}</p>
+			)}
+		</div>
+		{columns
+			.filter(({ links }) => links.length > 0)
+			.map(({ links, title }) => (
+				<div>
+					<h2 class="eyebrow-small mb-1">{title}</h2>
+					<ul>
+						{links.map(({ href, isExternal = false, label }) => (
+							<li>
+								<a
+									class="text-night-muted hover:text-night-foreground inline-block py-1 hover:underline"
+									href={href}
+								>
+									{label}
+									{isExternal ? <span aria-hidden="true">{' ↗'}</span> : null}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+	</div>
+	<p class="page-container text-small text-night-muted relative pt-30 pb-7">{copyright}</p>
+</footer>

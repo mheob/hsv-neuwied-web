@@ -1,7 +1,8 @@
 import { sitePages } from '@hsv-web/shared';
 
-import type { Locale } from '../i18n/config.ts';
-import { getLocalizedPath } from '../i18n/utils.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { getLocalizedPath } from '#/i18n/utils.ts';
+
 import { localize } from './localize.ts';
 import type { FrameQueryResult } from './types.generated.ts';
 
