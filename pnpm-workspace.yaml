@@ -59,6 +59,7 @@ catalog:
   # Astro
   "@astrojs/check": ^0.9.12
   "@astrojs/react": ^7.1.10
+  "@astrojs/sitemap": ^3.7.8
   astro: ^7.5.2
   astro-portabletext: ^1.0.1
 

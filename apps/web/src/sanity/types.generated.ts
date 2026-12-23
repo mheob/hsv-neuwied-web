@@ -3490,6 +3490,90 @@ export type ClubQueryResult = {
   }>;
 };
 
+// Source: ../web/src/sanity/queries.ts
+// Variable: lastModifiedQuery
+// Query: *[_type in ["homePage", "offersPage", "membershipPage", "sectionPage", "clubPage", "contactPage",		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{		"id": _id,		"slug": slug.current,		"type": _type,		"updatedAt": _updatedAt	}
+export type LastModifiedQueryResult = Array<
+  | {
+      id: string;
+      slug: null;
+      type: "clubPage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "contactPage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "homePage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "membershipPage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "offersPage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "partner";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "person";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "role";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: null;
+      type: "sectionPage";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: string | null;
+      type: "department";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: string | null;
+      type: "group";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: string | null;
+      type: "newsArticle";
+      updatedAt: string;
+    }
+  | {
+      id: string;
+      slug: string | null;
+      type: "page";
+      updatedAt: string;
+    }
+>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -3504,6 +3588,7 @@ declare global {
     '{\n\t"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t"id": _id,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tpublishedAt,\n\t\t"relatedTo": relatedTo[]->{ "id": _id, title },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "sectionPage" && _id == "newsPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t}\n}': NewsQueryResult;
     '\n\t*[_type == "membershipPage" && _id == "membershipPage"][0]{\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tfees[]{ _key, amount, label },\n\t\tfeesNote,\n\t\thandIn{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsteps,\n\t\tteaser,\n\t\ttitle,\n\t\ttrial{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }\n\t}\n': MembershipPageQueryResult;
     '{\n\t"page": *[_type == "clubPage" && _id == "clubPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tteaser,\n\t\ttitle\n\t},\n\t"roles": *[_type == "role"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tarea,\n\t\tdescription,\n\t\temail,\n\t\t"id": _id,\n\t\tpersons[]->{ email, "id": _id, name, photo{ alt, asset, crop, hotspot } },\n\t\ttitle\n\t}\n}': ClubQueryResult;
+    '\n\t*[_type in ["homePage", "offersPage", "membershipPage", "sectionPage", "clubPage", "contactPage",\n\t\t"page", "department", "group", "newsArticle", "partner", "role", "person"]]{\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\t"type": _type,\n\t\t"updatedAt": _updatedAt\n\t}\n': LastModifiedQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

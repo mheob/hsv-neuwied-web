@@ -2,3 +2,7 @@
 # the browser asks for them again on every reload, and text jumps when the fonts arrive late.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Only the domain of the club belongs into search engines, not the Worker and preview addresses.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
