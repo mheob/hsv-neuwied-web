@@ -16,6 +16,8 @@ describe('the card of an offer', () => {
 		});
 
 		expect(html).toMatch(/<h2[^>]*><a[^>]*href="\/angebote\/e-jugend"[^>]*>E-Jugend<\/a><\/h2>/u);
-		expect(html).toMatch(/<p aria-hidden="true"[^>]*>Zum Steckbrief →<\/p>/u);
+		expect(html).toMatch(
+			/<p aria-hidden="true"[^>]*>\s*Zum Steckbrief\s*<span[^>]*>\s*→\s*<\/span>\s*<\/p>/u,
+		);
 	});
 });

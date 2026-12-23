@@ -12,7 +12,7 @@ const { category, description, headingLevel = 3, href, linkLabel, title } = Astr
 ---
 
 <article class="group bg-surface border-line relative flex flex-col border">
-	<div class="bg-surface-photo aspect-4/3 [clip-path:polygon(0_0,100%_0,100%_calc(100%-var(--spacing-slant-card)),0_100%)] [&_img]:size-full [&_img]:object-cover">
+	<div class="bg-surface-photo [&_img]:duration-base aspect-4/3 overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%-var(--spacing-slant-card)),0_100%)] [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform group-hover:[&_img]:motion-safe:scale-105 group-has-focus-visible:[&_img]:motion-safe:scale-105">
 		<slot name="photo" />
 	</div>
 	<div class="flex grow flex-col gap-1.5 px-6 pt-1 pb-6">
@@ -22,7 +22,10 @@ const { category, description, headingLevel = 3, href, linkLabel, title } = Astr
 		</CardTitle>
 		<p class="text-foreground-muted">{description}</p>
 		<p aria-hidden="true" class="text-link mt-auto pt-1.5 font-medium group-hover:underline">
-			{`${linkLabel} →`}
+			{`${linkLabel} `}
+			<span class="duration-base inline-block transition-transform group-hover:motion-safe:translate-x-1 group-has-focus-visible:motion-safe:translate-x-1">
+				→
+			</span>
 		</p>
 	</div>
 </article>

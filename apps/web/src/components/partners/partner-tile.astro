@@ -16,7 +16,12 @@ const Tile = href === undefined ? 'div' : 'a';
 ---
 
 <Tile
-	class="border-line flex h-24 items-center justify-center border bg-white p-4 text-center font-medium text-blue-700 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain"
+	class:list={[
+		'border-line flex h-24 items-center justify-center border bg-white p-4 text-center font-medium text-blue-700 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain',
+		// The logo stays as it is: only the frame answers, and the tile lifts a little.
+		href !== undefined &&
+			'hover:border-accent focus-visible:border-accent duration-base transition-[border-color,translate] motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5',
+	]}
 	href={href}
 >
 	{logo === undefined ? (

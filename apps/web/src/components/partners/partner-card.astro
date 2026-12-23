@@ -19,7 +19,13 @@ interface Props {
 const { description, headingLevel = 3, href, isMain = false, name } = Astro.props;
 ---
 
-<article class="bg-surface border-line relative flex flex-col border">
+<article
+	class:list={[
+		'bg-surface border-line relative flex flex-col border',
+		href !== undefined &&
+			'hover:border-accent has-focus-visible:border-accent duration-base transition-[border-color,translate] motion-safe:hover:-translate-y-0.5 motion-safe:has-focus-visible:-translate-y-0.5',
+	]}
+>
 	<div
 		class:list={[
 			'border-line flex items-center justify-center border-b bg-white [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain',

@@ -20,8 +20,8 @@ interface Props {
 const { category, date, dateTime, headingLevel = 3, href, teaser, title } = Astro.props;
 ---
 
-<article class="relative flex flex-col gap-2.5">
-	<div class="bg-surface-photo aspect-video [&_img]:size-full [&_img]:object-cover">
+<article class:list={['relative flex flex-col gap-2.5', href !== undefined && 'group']}>
+	<div class="bg-surface-photo [&_img]:duration-base aspect-video overflow-hidden [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform group-hover:[&_img]:motion-safe:scale-105 group-has-focus-visible:[&_img]:motion-safe:scale-105">
 		<slot name="photo" />
 	</div>
 	<p class="eyebrow-small text-eyebrow mt-1.5">

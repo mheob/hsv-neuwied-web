@@ -7,12 +7,12 @@ interface Props {
 const { question } = Astro.props;
 ---
 
-<details class="group border-line border-t last:border-b">
+<details class="faq-item group border-line border-t last:border-b">
 	<summary class="text-heading text-lead flex cursor-pointer list-none items-center justify-between gap-4 py-4.5 font-semibold [&::-webkit-details-marker]:hidden">
 		{question}
 		<svg
 			aria-hidden="true"
-			class="text-eyebrow size-6 shrink-0 transition-transform group-open:rotate-180"
+			class="text-eyebrow duration-base size-6 shrink-0 transition-transform group-open:rotate-180"
 			fill="none"
 			stroke="currentColor"
 			stroke-linecap="round"
@@ -27,3 +27,28 @@ const { question } = Astro.props;
 		<slot />
 	</div>
 </details>
+
+<style>
+	/* The answer unfolds. Animating to its own height works in Chrome and Edge; other browsers fade it
+	   in, and older ones open it at once. */
+	@supports selector(::details-content) {
+		.faq-item {
+			interpolate-size: allow-keywords;
+		}
+
+		.faq-item::details-content {
+			block-size: 0;
+			opacity: 0;
+			overflow-y: clip;
+			transition:
+				block-size var(--transition-duration-base) var(--ease-standard),
+				opacity var(--transition-duration-base) var(--ease-standard),
+				content-visibility var(--transition-duration-base) allow-discrete;
+		}
+
+		.faq-item[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
+	}
+</style>
