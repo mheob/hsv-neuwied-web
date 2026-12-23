@@ -12,6 +12,10 @@ Diese Vorlagen füllen die Abteilungen aus. Sie wachsen während des Aufbaus mit
 - Fotos mit erkennbaren Personen nur mit Einwilligung **aller** Abgebildeten, bei Kindern und Jugendlichen schriftlich von den Eltern. Ohne Einwilligung kommt das Foto nicht auf die Website.
 - In Bildbeschreibungen keine Namen von Kindern.
 
+## Suchmaschinen (freiwillig)
+
+Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Namen (bei Fußballmannschaften mit „Fußball“) und „HSV Neuwied“, Beschreibung aus dem Kurztext, bei Jugendmannschaften aus Jahrgängen, Trainingstagen und Ort. Nur wenn das nicht passt, im Studio unter „Suchmaschinen“ eintragen: Titel höchstens 45 Zeichen (Startseite 60), Beschreibung höchstens 160 Zeichen.
+
 ## A. Steckbrief Mannschaft oder Gruppe (je eine pro Mannschaft/Gruppe)
 
 | Feld | Hinweis | Eintrag |

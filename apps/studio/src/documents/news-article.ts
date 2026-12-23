@@ -9,6 +9,7 @@ import {
 	reviewField,
 	slugField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
@@ -49,6 +50,7 @@ export const newsArticle = defineType({
 			type: 'array',
 			validation: (rule) => rule.unique(),
 		}),
+		searchField,
 		boardTopicField,
 		reviewField,
 	],

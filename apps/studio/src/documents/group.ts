@@ -11,6 +11,7 @@ import {
 	sortOrderField,
 	sortOrderings,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
@@ -128,6 +129,7 @@ export const group = defineType({
 			validation: (rule) => [rule.integer().min(0).max(maxAge), rule.custom(validateMaxAge)],
 		}),
 		{ ...teaserField, group: 'profile' },
+		{ ...searchField, group: 'profile' },
 		defineField({ group: 'profile', name: 'photo', title: 'Gruppenfoto', type: 'photo' }),
 		defineField({
 			group: 'profile',

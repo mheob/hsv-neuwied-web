@@ -42,7 +42,11 @@ const title =
 		: requireContent(localize(article.title, locale), `${place} → „Überschrift“`);
 ---
 
-<PageLayout description={localize((article ?? page)?.teaser, locale)} title={title}>
+<PageLayout
+	description={localize((article ?? page)?.teaser, locale)}
+	search={(article ?? page)?.search}
+	title={title}
+>
 	{article === undefined ? (
 		page !== null && <NewsOverview articles={articles} locale={locale} page={page} />
 	) : (

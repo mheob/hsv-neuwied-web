@@ -8,6 +8,7 @@ import {
 	reviewField,
 	stepsField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
@@ -128,6 +129,7 @@ export const homePage = defineType({
 			description: 'Ein bis zwei Sätze. Sie stehen als Beschreibung in Suchmaschinen.',
 			group: 'hero',
 		},
+		{ ...searchField, group: 'hero' },
 		defineSection('offers', 'Angebotsfinder', [
 			leadField,
 			agesField,

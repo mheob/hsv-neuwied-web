@@ -4,6 +4,7 @@ import { localeRichText, localeString, localeText } from './objects/locale.ts';
 import { photo } from './objects/photo.ts';
 import { question } from './objects/question.ts';
 import { richText } from './objects/rich-text.ts';
+import { search } from './objects/search.ts';
 import { siteLink } from './objects/site-link.ts';
 import { trainingTime } from './objects/training-time.ts';
 
@@ -19,4 +20,5 @@ export const objectTypes = [
 	question,
 	siteLink,
 	hero,
+	search,
 ];

@@ -4,7 +4,7 @@ import { getLocaleFromPathname, getLocalizedPath, useTranslations } from './util
 
 describe(useTranslations, () => {
 	it('returns the German text', () => {
-		expect(useTranslations('de')('meta.siteName')).toBe('Heimatsportverein Neuwied 2014');
+		expect(useTranslations('de')('meta.siteName')).toBe('HSV Neuwied');
 	});
 
 	it('falls back to German for an untranslated English text', () => {

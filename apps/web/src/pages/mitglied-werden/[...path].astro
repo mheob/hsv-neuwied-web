@@ -29,6 +29,7 @@ const place = '„Startseite und Hauptseiten“ → „Mitglied werden“';
 
 <PageLayout
 	description={localize(page.teaser, locale)}
+	search={page.search}
 	title={requireContent(localize(page.title, locale), `${place} → „Titel“`)}
 >
 	<PageHero content={page.hero} locale={locale} place={place} />

@@ -17,13 +17,14 @@ const [page, partners] = await Promise.all([
 	client.fetch(partnersPageQuery),
 	client.fetch(partnersQuery),
 ]);
-const { body, downloads, hero, questions, teaser, title } = requireContent(page, place);
+const { body, downloads, hero, questions, search, teaser, title } = requireContent(page, place);
 const hasBody = localize(body, locale) !== undefined;
 const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
 ---
 
 <PageLayout
 	description={localize(teaser, locale)}
+	search={search}
 	title={requireContent(localize(title, locale), `${place} → „Titel“`)}
 >
 	<PageHero content={hero} locale={locale} place={place} />

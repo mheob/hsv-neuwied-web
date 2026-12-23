@@ -12,6 +12,7 @@ import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
 import { frameQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
+import { getPageDescription, getPageTitle, type Search } from '#/seo/meta.ts';
 
 import '#/styles.css';
 
@@ -20,15 +21,17 @@ interface Props {
 	title?: string;
 	/** One or two sentences for search engines. */
 	description?: string | undefined;
+	/** Entries of the Studio that replace the title and the description for search engines. */
+	search?: Search | undefined;
 	/** The languages the page exists in. */
 	locales?: readonly Locale[];
 }
 
-const { description, locales = [defaultLocale], title } = Astro.props;
+const { description, locales = [defaultLocale], search, title } = Astro.props;
 const { pathname } = Astro.url;
 const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
-const siteName = t('meta.siteName');
+const metaDescription = getPageDescription(description, search, locale);
 
 const frame = await client.fetch(frameQuery);
 const navigation = requireContent(frame.navigation, '„Kopf- und Fußzeile“ → „Kopfzeile“');
@@ -40,8 +43,8 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{title === undefined ? siteName : `${title} · ${siteName}`}</title>
-		{description === undefined ? null : <meta name="description" content={description} />}
+		<title>{getPageTitle(title, search, locale)}</title>
+		{metaDescription === undefined ? null : <meta name="description" content={metaDescription} />}
 		{Astro.site && <SeoLinks locales={locales} pathname={pathname} site={Astro.site} />}
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />

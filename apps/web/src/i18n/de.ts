@@ -35,7 +35,12 @@ export const de = {
 		wordMarkPrefix: 'Heimatsportverein',
 	},
 	meta: {
-		siteName: 'Heimatsportverein Neuwied 2014',
+		homeTitle: 'HSV Neuwied: Fußball, Kinderturnen, Danceaerobic in Neuwied',
+		siteName: 'HSV Neuwied',
+		youthBirthYears: 'Jahrgänge {oldest} und {youngest}',
+		youthBirthYearsOpen: 'Jahrgang {oldest} und jünger',
+		youthDescription: '{team} {sport} beim HSV Neuwied, {years}.',
+		youthTraining: 'Training {days}: {venues} in {town}.',
 	},
 	news: {
 		all: 'Alle Meldungen',

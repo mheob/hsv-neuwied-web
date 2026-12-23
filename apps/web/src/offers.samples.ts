@@ -35,6 +35,7 @@ export const offersPage: OffersPage = {
 	},
 	profileButton: null,
 	questions: null,
+	search: null,
 	teaser: null,
 	title: text('Angebote'),
 };
@@ -57,6 +58,7 @@ export const youthTeam: Group = {
 	minAge: null,
 	partnerClubs: null,
 	photo: null,
+	search: null,
 	slug: 'e-jugend',
 	teaser: { _type: 'localeText', de: 'Komm vorbei.' },
 	title: text('E-Jugend'),

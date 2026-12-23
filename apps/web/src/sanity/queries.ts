@@ -53,6 +53,7 @@ export const homePageQuery = defineQuery(`
 			title
 		},
 		partners{ links[]{ ${linkFields} }, title },
+		search,
 		teaser
 	}
 `);
@@ -75,6 +76,7 @@ export const textPagesQuery = defineQuery(`
 		photo{ alt, asset, credit, crop, hotspot },
 		questions[]{ _key, answer{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }, question },
 		"slug": slug.current,
+		search,
 		teaser,
 		title
 	}
@@ -108,6 +110,7 @@ export const offersQuery = defineQuery(`{
 			partnerClubs[]{ _key, name, url },
 			photo{ ${photoFields} },
 			"slug": slug.current,
+			search,
 			teaser,
 			title,
 			trainingNote,
@@ -132,6 +135,7 @@ export const offersQuery = defineQuery(`{
 		labels,
 		profileButton{ ${linkFields} },
 		questions[]{ _key, answer${localeRichText}, question },
+		search,
 		teaser,
 		title
 	}
@@ -143,6 +147,7 @@ export const partnersPageQuery = defineQuery(`
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
 		hero{ ${heroFields} },
 		questions[]{ _key, answer${localeRichText}, question },
+		search,
 		teaser,
 		title
 	}
@@ -156,6 +161,7 @@ export const contactPageQuery = defineQuery(`
 		form{ button, privacyNote${localeRichText}, success, title },
 		hero{ ${heroFields} },
 		questions[]{ _key, answer${localeRichText}, question },
+		search,
 		teaser,
 		title,
 		topics[]{ _key, asksBirthYear, email, label }
@@ -193,6 +199,7 @@ export const newsQuery = defineQuery(`{
 		publishedAt,
 		"relatedTo": relatedTo[]->{ "id": _id, title },
 		"slug": slug.current,
+		search,
 		teaser,
 		title
 	},
@@ -201,6 +208,7 @@ export const newsQuery = defineQuery(`{
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
 		hero{ ${heroFields} },
 		questions[]{ _key, answer{ de[]{ ${richTextFields} }, en[]{ ${richTextFields} } }, question },
+		search,
 		teaser,
 		title
 	}
@@ -217,6 +225,7 @@ export const membershipPageQuery = defineQuery(`
 		labels,
 		questions[]{ _key, answer${localeRichText}, question },
 		steps,
+		search,
 		teaser,
 		title,
 		trial${localeRichText}
@@ -231,6 +240,7 @@ export const clubQuery = defineQuery(`{
 		hero{ ${heroFields} },
 		labels,
 		questions[]{ _key, answer${localeRichText}, question },
+		search,
 		teaser,
 		title
 	},

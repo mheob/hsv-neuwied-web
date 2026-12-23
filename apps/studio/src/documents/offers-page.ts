@@ -9,6 +9,7 @@ import {
 	questionsField,
 	reviewField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
@@ -26,6 +27,7 @@ export const offersPage = defineType({
 			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'overview' },
+		{ ...searchField, group: 'overview' },
 		defineField({
 			description:
 				'Steht im Einstieg jedes Steckbriefs neben dem Button zum Kontakt, z. B. „Mitglied werden“. Darf leer bleiben.',

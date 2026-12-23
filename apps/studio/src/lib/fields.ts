@@ -43,6 +43,14 @@ export const teaserField = defineField({
 	validation: (rule) => rule.custom(requireGerman('Der Kurztext ist erforderlich.')),
 });
 
+/** Title and description for search engines. Both may stay empty. */
+export const searchField = defineField({
+	name: 'search',
+	options: { collapsed: true, collapsible: true },
+	title: 'Suchmaschinen',
+	type: 'search',
+});
+
 export const sortOrderField = defineField({
 	description: 'Kleine Zahlen stehen vorne. Ohne Zahl steht der Eintrag am Ende.',
 	name: 'sortOrder',

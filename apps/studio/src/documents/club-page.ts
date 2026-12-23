@@ -10,6 +10,7 @@ import {
 	questionsField,
 	reviewField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
@@ -38,6 +39,7 @@ export const clubPage = defineType({
 			type: 'localeRichText',
 		}),
 		{ ...questionsField, group: 'content' },
+		{ ...searchField, group: 'content' },
 		{
 			...downloadsField,
 			description: 'Zum Beispiel Satzung und Ordnungen.',
