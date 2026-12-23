@@ -5,13 +5,17 @@ import type { GetStaticPaths } from 'astro';
 
 import NewsArticle from '#/components/news/news-article.astro';
 import NewsOverview from '#/components/news/news-overview.astro';
-import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import { getLocaleFromPathname, useTranslations } from '#/i18n/utils.ts';
 import PageLayout from '#/layouts/page-layout.astro';
 import { type Article, type NewsPage, newsPlace } from '#/news.ts';
 import { client } from '#/sanity/client.ts';
+import { getNewsPath } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
+import { getPhotoAttributes } from '#/sanity/photo.ts';
 import { newsQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
+import { getPageDescription } from '#/seo/meta.ts';
+import { type Crumb, getNewsArticleNode } from '#/seo/structured-data.ts';
 
 interface Props {
 	article?: Article;
@@ -40,13 +44,40 @@ const title =
 	article === undefined
 		? requireContent(overviewTitle, `${newsPlace} → „Titel“`)
 		: requireContent(localize(article.title, locale), `${place} → „Überschrift“`);
+const description = localize((article ?? page)?.teaser, locale);
+const search = (article ?? page)?.search;
+const overviewCrumb =
+	overviewTitle === undefined || page === null
+		? []
+		: [{ name: overviewTitle, path: getNewsPath(undefined, locale) }];
+const breadcrumbs: Crumb[] =
+	article === undefined
+		? overviewCrumb
+		: [...overviewCrumb, { name: title, path: Astro.url.pathname }];
+const structuredData =
+	article === undefined || article.publishedAt === null
+		? []
+		: [
+				getNewsArticleNode(
+					{
+						description: getPageDescription(description, search, locale),
+						headline: title,
+						image: getPhotoAttributes(article.photo, locale)?.src,
+						path: Astro.url.pathname,
+						publishedAt: article.publishedAt,
+					},
+					useTranslations(locale)('meta.siteName'),
+				),
+			];
 ---
 
 <PageLayout
-	description={localize((article ?? page)?.teaser, locale)}
+	breadcrumbs={breadcrumbs}
+	description={description}
 	photo={article === undefined ? page?.hero?.photo : article.photo}
 	publishedAt={article?.publishedAt}
-	search={(article ?? page)?.search}
+	search={search}
+	structuredData={structuredData}
 	title={title}
 >
 	{article === undefined ? (

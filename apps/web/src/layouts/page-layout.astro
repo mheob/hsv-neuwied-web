@@ -4,6 +4,7 @@ import SeoLinks from '#/components/layout/seo-links.astro';
 import SiteFooter from '#/components/layout/site-footer.astro';
 import SiteHeader from '#/components/layout/site-header.astro';
 import SocialMeta from '#/components/layout/social-meta.astro';
+import StructuredData from '#/components/layout/structured-data.astro';
 import ThemeHead from '#/components/layout/theme-head.astro';
 import { defaultLocale, type Locale } from '#/i18n/config.ts';
 import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '#/i18n/utils.ts';
@@ -15,6 +16,7 @@ import type { PhotoContent } from '#/sanity/photo.ts';
 import { frameQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 import { getPageDescription, getPageTitle, type Search } from '#/seo/meta.ts';
+import { type Crumb, getBreadcrumbNode, type Node } from '#/seo/structured-data.ts';
 
 import '#/styles.css';
 
@@ -31,6 +33,10 @@ interface Props {
 	publishedAt?: string | null | undefined;
 	/** The languages the page exists in. */
 	locales?: readonly Locale[];
+	/** The way to the page below the home page, for search engines. */
+	breadcrumbs?: readonly Crumb[];
+	/** Further facts of the page for search engines. */
+	structuredData?: readonly Node[];
 	/** `false` keeps the page out of search engines; it then names no address of its own. */
 	isIndexed?: boolean;
 	/** Lets the content fill a tall window; it has to take the space itself (`grow`). */
@@ -38,6 +44,7 @@ interface Props {
 }
 
 const {
+	breadcrumbs,
 	description,
 	isIndexed = true,
 	isStretched = false,
@@ -45,6 +52,7 @@ const {
 	photo,
 	publishedAt,
 	search,
+	structuredData = [],
 	title,
 } = Astro.props;
 const { pathname } = Astro.url;
@@ -52,6 +60,10 @@ const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
 const metaDescription = getPageDescription(description, search, locale);
 const metaTitle = getPageTitle(title, search, locale);
+const nodes = [
+	...structuredData,
+	...(breadcrumbs === undefined ? [] : [getBreadcrumbNode(t('meta.siteName'), breadcrumbs)]),
+];
 
 const frame = await client.fetch(frameQuery);
 const navigation = requireContent(frame.navigation, '„Kopf- und Fußzeile“ → „Kopfzeile“');
@@ -84,6 +96,7 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		{isIndexed && <StructuredData nodes={nodes} />}
 		<ThemeHead />
 		<FontPreloads />
 	</head>

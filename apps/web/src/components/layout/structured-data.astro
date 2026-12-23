@@ -1,0 +1,14 @@
+---
+/* The facts of the page for search engines, invisible to visitors. */
+import { type Node, serializeGraph } from '#/seo/structured-data.ts';
+
+interface Props {
+	nodes: readonly Node[];
+}
+
+const { nodes } = Astro.props;
+---
+
+{nodes.length === 0 ? null : (
+	<script is:inline type="application/ld+json" set:html={serializeGraph(nodes)} />
+)}

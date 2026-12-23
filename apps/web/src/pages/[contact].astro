@@ -18,8 +18,10 @@ import { getLocaleFromPathname } from '#/i18n/utils.ts';
 import PageLayout from '#/layouts/page-layout.astro';
 import { client } from '#/sanity/client.ts';
 import { localize } from '#/sanity/localize.ts';
-import { contactPageQuery } from '#/sanity/queries.ts';
+import { contactPageQuery, frameQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
+import { getClubFacts } from '#/seo/club.ts';
+import { getClubNode } from '#/seo/structured-data.ts';
 
 interface Props {
 	page: ContactPage;
@@ -36,6 +38,8 @@ const { addressesTitle, body, form, hero, questions, search, teaser, title } = p
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const topics = getTopics(page, locale);
 const addressesHeading = localize(addressesTitle, locale);
+const name = requireContent(localize(title, locale), `${contactPlace} → „Titel“`);
+const { footer } = await client.fetch(frameQuery);
 const hasAside = localize(body, locale) !== undefined || addressesHeading !== undefined;
 ---
 
@@ -43,7 +47,9 @@ const hasAside = localize(body, locale) !== undefined || addressesHeading !== un
 	description={localize(teaser, locale)}
 	photo={hero?.photo}
 	search={search}
-	title={requireContent(localize(title, locale), `${contactPlace} → „Titel“`)}
+	title={name}
+	breadcrumbs={[{ name, path: Astro.url.pathname }]}
+	structuredData={[getClubNode(getClubFacts(footer, page, locale))]}
 >
 	<PageHero content={hero} locale={locale} place={contactPlace} />
 	<div class="bg-surface-subtle">

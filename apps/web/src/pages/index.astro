@@ -15,17 +15,30 @@ import PageLayout from '#/layouts/page-layout.astro';
 import { getOfferLabels } from '#/offers.ts';
 import { client } from '#/sanity/client.ts';
 import { localize } from '#/sanity/localize.ts';
-import { homePageQuery, newsQuery, offersQuery, partnersQuery } from '#/sanity/queries.ts';
+import {
+	contactPageQuery,
+	frameQuery,
+	homePageQuery,
+	newsQuery,
+	offersQuery,
+	partnersQuery,
+} from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
+import { getClubFacts } from '#/seo/club.ts';
+import { getClubNode, getWebsiteNode } from '#/seo/structured-data.ts';
 
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const place = '„Startseite und Hauptseiten“ → „Startseite“';
-const [home, { departments, page: offersPage }, { articles }, partners] = await Promise.all([
-	client.fetch(homePageQuery),
-	client.fetch(offersQuery),
-	client.fetch(newsQuery),
-	client.fetch(partnersQuery),
-]);
+const [home, { departments, page: offersPage }, { articles }, partners, frame, contactPage] =
+	await Promise.all([
+		client.fetch(homePageQuery),
+		client.fetch(offersQuery),
+		client.fetch(newsQuery),
+		client.fetch(partnersQuery),
+		client.fetch(frameQuery),
+		client.fetch(contactPageQuery),
+	]);
+const club = getClubFacts(frame.footer, contactPage, locale);
 const {
 	gallery,
 	hero,
@@ -48,7 +61,12 @@ const finder =
 const finderLead = localize(offers?.lead, locale);
 ---
 
-<PageLayout description={localize(teaser, locale)} photo={hero?.photo} search={search}>
+<PageLayout
+	description={localize(teaser, locale)}
+	photo={hero?.photo}
+	search={search}
+	structuredData={[getClubNode(club), getWebsiteNode(club.shortName, club.name)]}
+>
 	<PageHero content={hero} locale={locale} place={place} />
 	{offers && finder && (
 		<section

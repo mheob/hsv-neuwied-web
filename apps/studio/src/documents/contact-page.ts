@@ -58,6 +58,34 @@ export const contactPage = defineType({
 		}),
 		defineField({
 			description:
+				'Diese Angaben liest man nicht auf der Seite, Suchmaschinen bekommen sie aber als Fakten zum Verein. Sie müssen zu den sichtbaren Angaben passen, z. B. zur Anschrift im Text.',
+			fields: [
+				defineField({
+					name: 'postOfficeBox',
+					title: 'Postfach',
+					type: 'string',
+				}),
+				defineField({ name: 'postalCode', title: 'Postleitzahl', type: 'string' }),
+				defineField({ name: 'city', title: 'Ort', type: 'string' }),
+				{
+					...defineEmailField('Die allgemeine Adresse des Vereins.'),
+					validation: (rule) => rule.custom(validateClubEmail),
+				},
+				defineField({
+					name: 'foundingYear',
+					title: 'Gründungsjahr',
+					type: 'number',
+					validation: (rule) => rule.integer().min(1800),
+				}),
+			],
+			group: 'page',
+			name: 'club',
+			options: { collapsed: true, collapsible: true },
+			title: 'Angaben zum Verein für Suchmaschinen',
+			type: 'object',
+		}),
+		defineField({
+			description:
 				'Steht über den Adressen der Themen. Leer lassen, wenn die Seite nur das Formular zeigen soll.',
 			group: 'page',
 			initialValue: { de: 'Direkt per E-Mail' },
