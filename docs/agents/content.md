@@ -13,6 +13,7 @@
 - Photos of children and topics of the board pass a four-eyes step (`src/lib/review.ts`). A document type with a `photo` or a rich text needs `reviewField` and `validateReview`. Roles and the step are described in `apps/studio/README.md`.
 - These documents exist exactly once, with a fixed id (`src/lib/singletons.ts`): `navigation` (header), `footer`, `homePage`, `membershipPage`, `offersPage` (also the labels all profiles share), `clubPage` (its board and contact persons come from `role`), `contactPage` (also the texts all contact forms share) and `sectionPage` (one per other overview page). The ids and paths of the pages are in `sitePages` of `@hsv-web/shared`.
 - An entry of a menu or a button is a `siteLink`, never a plain URL to a page of the site.
+- The departments deliver their content with `docs/content-templates.md` (German). Update it when a field they fill in changes.
 - Published content depends on field names and stored values: rename or remove one only together with a migration.
 
 ## Content on the website
