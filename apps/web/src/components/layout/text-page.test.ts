@@ -27,6 +27,7 @@ const content: TextPageContent = {
 		en: null,
 	},
 	downloads: null,
+	eyebrow: { _type: 'localeString', de: 'Rechtliches' },
 	photo: null,
 	questions: null,
 	slug: 'impressum',
@@ -44,6 +45,13 @@ describe('a text page', () => {
 
 		expect(html.match(/<h1[^>]*>[^<]*<\/h1>/gu)).toHaveLength(1);
 		expect(html).toContain('>Impressum</h1>');
+	});
+
+	it('renders the eyebrow above the title', async () => {
+		const html = await render(content);
+
+		expect(html.indexOf('Rechtliches')).toBeGreaterThan(-1);
+		expect(html.indexOf('Rechtliches')).toBeLessThan(html.indexOf('<h1'));
 	});
 
 	it('renders headings and marks links that leave the site', async () => {
