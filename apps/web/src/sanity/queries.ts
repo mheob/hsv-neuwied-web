@@ -153,6 +153,16 @@ export const partnersPageQuery = defineQuery(`
 	}
 `);
 
+/** What a visitor sees at an address without a page. */
+export const notFoundPageQuery = defineQuery(`
+	*[_type == "notFoundPage" && _id == "notFoundPage"][0]{
+		eyebrow,
+		lead,
+		links[]{ ${linkFields} },
+		title
+	}
+`);
+
 /** The contact page and the texts of every contact form. */
 export const contactPageQuery = defineQuery(`
 	*[_type == "contactPage" && _id == "contactPage"][0]{

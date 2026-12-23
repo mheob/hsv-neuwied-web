@@ -30,6 +30,7 @@ describe('schema', () => {
 			'clubPage',
 			'membershipPage',
 			'contactPage',
+			'notFoundPage',
 			'navigation',
 			'footer',
 		]);

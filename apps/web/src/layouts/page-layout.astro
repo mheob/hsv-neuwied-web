@@ -25,9 +25,20 @@ interface Props {
 	search?: Search | undefined;
 	/** The languages the page exists in. */
 	locales?: readonly Locale[];
+	/** `false` keeps the page out of search engines; it then names no address of its own. */
+	isIndexed?: boolean;
+	/** Lets the content fill a tall window; it has to take the space itself (`grow`). */
+	isStretched?: boolean;
 }
 
-const { description, locales = [defaultLocale], search, title } = Astro.props;
+const {
+	description,
+	isIndexed = true,
+	isStretched = false,
+	locales = [defaultLocale],
+	search,
+	title,
+} = Astro.props;
 const { pathname } = Astro.url;
 const locale = getLocaleFromPathname(pathname);
 const t = useTranslations(locale);
@@ -45,7 +56,10 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{getPageTitle(title, search, locale)}</title>
 		{metaDescription === undefined ? null : <meta name="description" content={metaDescription} />}
-		{Astro.site && <SeoLinks locales={locales} pathname={pathname} site={Astro.site} />}
+		{isIndexed ? null : <meta name="robots" content="noindex" />}
+		{isIndexed && Astro.site && (
+			<SeoLinks locales={locales} pathname={pathname} site={Astro.site} />
+		)}
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -71,7 +85,11 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 			navigation={getMainNavigation(navigation.mainMenu, pathname, locale)}
 			wordMark={{ name: t('header.wordMarkName'), prefix: t('header.wordMarkPrefix') }}
 		/>
-		<main id="inhalt" tabindex="-1" class="grow focus:outline-none">
+		<main
+			id="inhalt"
+			tabindex="-1"
+			class:list={['grow focus:outline-none', isStretched && 'flex flex-col']}
+		>
 			<slot />
 		</main>
 		<SiteFooter

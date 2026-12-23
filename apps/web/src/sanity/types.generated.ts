@@ -274,6 +274,22 @@ export type Navigation = {
   button?: SiteLink;
 };
 
+export type NotFoundPage = {
+  _id: string;
+  _type: "notFoundPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  eyebrow?: LocaleString;
+  title?: LocaleString;
+  lead?: LocaleText;
+  links?: Array<
+    {
+      _key: string;
+    } & SiteLink
+  >;
+};
+
 export type ContactPage = {
   _id: string;
   _type: "contactPage";
@@ -866,6 +882,7 @@ export type AllSanitySchemaTypes =
   | LocaleString
   | Footer
   | Navigation
+  | NotFoundPage
   | ContactPage
   | DownloadReference
   | MembershipPage
@@ -2337,6 +2354,74 @@ export type PartnersPageQueryResult = {
 } | null;
 
 // Source: ../web/src/sanity/queries.ts
+// Variable: notFoundPageQuery
+// Query: *[_type == "notFoundPage" && _id == "notFoundPage"][0]{		eyebrow,		lead,		links[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },		title	}
+export type NotFoundPageQueryResult = {
+  eyebrow: LocaleString | null;
+  lead: LocaleText | null;
+  links: Array<{
+    _key: string;
+    anchor: string | null;
+    kind: "external" | "internal" | null;
+    label: LocaleString | null;
+    page:
+      | {
+          id: string;
+          slug: null;
+          type: "clubPage";
+        }
+      | {
+          id: string;
+          slug: null;
+          type: "contactPage";
+        }
+      | {
+          id: string;
+          slug: null;
+          type: "homePage";
+        }
+      | {
+          id: string;
+          slug: null;
+          type: "membershipPage";
+        }
+      | {
+          id: string;
+          slug: null;
+          type: "offersPage";
+        }
+      | {
+          id: string;
+          slug: null;
+          type: "sectionPage";
+        }
+      | {
+          id: string;
+          slug: string | null;
+          type: "department";
+        }
+      | {
+          id: string;
+          slug: string | null;
+          type: "group";
+        }
+      | {
+          id: string;
+          slug: string | null;
+          type: "newsArticle";
+        }
+      | {
+          id: string;
+          slug: string | null;
+          type: "page";
+        }
+      | null;
+    url: string | null;
+  }> | null;
+  title: LocaleString | null;
+} | null;
+
+// Source: ../web/src/sanity/queries.ts
 // Variable: contactPageQuery
 // Query: *[_type == "contactPage" && _id == "contactPage"][0]{		addressesTitle,		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		form{ button, privacyNote{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title,		topics[]{ _key, asksBirthYear, email, label }	}
 export type ContactPageQueryResult = {
@@ -3608,6 +3693,7 @@ declare global {
     '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\teyebrow,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
     '{\n\t"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\t\tageClass,\n\t\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t\tdescription{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t\temail,\n\t\t\tfixturesUrl,\n\t\t\t"id": _id,\n\t\t\tkind,\n\t\t\tmaxAge,\n\t\t\tminAge,\n\t\t\tpartnerClubs[]{ _key, name, url },\n\t\t\tphoto{ alt, asset, crop, hotspot },\n\t\t\t"slug": slug.current,\n\t\t\tsearch,\n\t\t\tteaser,\n\t\t\ttitle,\n\t\t\ttrainingNote,\n\t\t\ttrainingTimes[]{\n\t\t\t\t_key,\n\t\t\t\tendTime,\n\t\t\t\tnote,\n\t\t\t\tstartTime,\n\t\t\t\tvenue->{ city, directions, "id": _id, mapUrl, postalCode, street, title },\n\t\t\t\tweekday\n\t\t\t}\n\t\t},\n\t\t"id": _id,\n\t\tphoto{ alt, asset, crop, hotspot },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "offersPage" && _id == "offersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tprofileButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n}': OffersQueryResult;
     '\n\t*[_type == "sectionPage" && _id == "partnersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': PartnersPageQueryResult;
+    '\n\t*[_type == "notFoundPage" && _id == "notFoundPage"][0]{\n\t\teyebrow,\n\t\tlead,\n\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\ttitle\n\t}\n': NotFoundPageQueryResult;
     '\n\t*[_type == "contactPage" && _id == "contactPage"][0]{\n\t\taddressesTitle,\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttopics[]{ _key, asksBirthYear, email, label }\n\t}\n': ContactPageQueryResult;
     '\n\t*[_type == "group" && defined(slug.current) && defined(email) && defined(department->slug.current)]{\n\t\temail,\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\ttitle\n\t}\n': ContactGroupsQueryResult;
     '\n\t*[_type == "partner"] | order(coalesce(sortOrder, 999999) asc, name asc){\n\t\t_id,\n\t\tdescription,\n\t\tisMainPartner,\n\t\tlogo{ asset, crop, hotspot },\n\t\tname,\n\t\turl\n\t}\n': PartnersQueryResult;
