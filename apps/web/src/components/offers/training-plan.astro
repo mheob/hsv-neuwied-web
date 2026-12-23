@@ -1,0 +1,92 @@
+---
+/* All training times of the week. The whole plan is in the HTML; the script marks today and shows the
+   filter, which would do nothing without it. */
+import FilterChip from '#/components/base/filter-chip.astro';
+import TextLink from '#/components/base/text-link.astro';
+import type { Locale } from '#/i18n/config.ts';
+import { fillText, useTranslations } from '#/i18n/utils.ts';
+import type { TrainingPlan } from '#/training-plan.ts';
+
+interface Props extends TrainingPlan {
+	locale: Locale;
+}
+
+const { days, departments, locale } = Astro.props;
+const t = useTranslations(locale);
+const entries = days.flatMap((day) => day.entries);
+
+function getResultText(department: string): string {
+	const count = entries.filter(
+		(entry) => department === '' || entry.department.id === department,
+	).length;
+
+	return fillText(t('trainingPlan.result'), { count });
+}
+
+const options = [{ id: '', title: t('trainingPlan.allDepartments') }, ...departments];
+---
+
+<div data-training-plan>
+	{departments.length > 1 && (
+		<fieldset aria-label={t('trainingPlan.filter')} class="mb-8" hidden>
+			<div class="flex flex-wrap gap-2.5">
+				{options.map(({ id, title }) => (
+					<FilterChip data-department={id} data-result={getResultText(id)} isSelected={id === ''}>
+						{title}
+					</FilterChip>
+				))}
+			</div>
+		</fieldset>
+	)}
+	{/* Only the number is read aloud after a click, not the whole plan. */}
+	<output class="sr-only">{getResultText('')}</output>
+	<div class="flex flex-col gap-10">
+		{days.map(({ entries: ofDay, label, weekday }) => (
+			<section aria-labelledby={`plan-${weekday}`} class="group/day" data-weekday={weekday}>
+				<h2
+					class="headline-block text-heading border-line group-data-today/day:border-primary mb-1 flex items-center gap-3 border-b-2 pb-3"
+					id={`plan-${weekday}`}
+				>
+					{label}
+					<span
+						class="bg-primary text-primary-foreground button-label px-2.5 py-1"
+						data-today-badge
+						hidden
+					>
+						{t('trainingPlan.today')}
+					</span>
+				</h2>
+				<ul class="group-data-today/day:bg-selected">
+					{ofDay.map(({ department, href, note, time, title, venue }) => (
+						<li
+							class="border-line grid gap-x-6 gap-y-1 border-b px-3 py-4 sm:grid-cols-[9rem_1fr_1fr]"
+							data-department={department.id}
+						>
+							<p class="text-heading font-semibold">{time}</p>
+							<p>
+								<TextLink class="font-semibold" href={href}>
+									{title}
+								</TextLink>
+								<span class="text-foreground-muted block text-sm">{department.title}</span>
+							</p>
+							<p>
+								{venue}
+								{note !== undefined && (
+									<span class="text-foreground-muted block text-sm">{note}</span>
+								)}
+							</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+	</div>
+</div>
+
+<script>
+	import { setUpTrainingPlan } from './training-plan.ts';
+
+	for (const plan of document.querySelectorAll<HTMLElement>('[data-training-plan]')) {
+		setUpTrainingPlan(plan, new Date());
+	}
+</script>

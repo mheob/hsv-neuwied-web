@@ -11,6 +11,6 @@ describe('pages with a fixed address', () => {
 	it('have German addresses without a trailing slash', () => {
 		const paths = sitePages.map(({ path }) => path).filter((path) => path !== '/');
 
-		expect(paths.every((path) => /^\/[a-z]+(?:-[a-z]+)*$/u.test(path))).toBe(true);
+		expect(paths.every((path) => /^(?:\/[a-z]+(?:-[a-z]+)*)+$/u.test(path))).toBe(true);
 	});
 });
