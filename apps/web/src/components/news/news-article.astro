@@ -32,12 +32,6 @@ const overview = getNewsPath(undefined, locale);
 ---
 
 <article>
-	{overviewTitle === undefined ? null : (
-		<Breadcrumbs
-			items={[{ href: overview, label: overviewTitle }, { label: title }]}
-			label={t('news.breadcrumbs')}
-		/>
-	)}
 	<div class="night-area">
 		<div class="page-container py-12 md:py-18">
 			<p class="eyebrow-small text-eyebrow mb-3">
@@ -45,6 +39,12 @@ const overview = getNewsPath(undefined, locale);
 				<time datetime={dateTime}>{date}</time>
 			</p>
 			<h1 class="headline-section max-w-220 wrap-break-word hyphens-auto">{title}</h1>
+			{overviewTitle === undefined ? null : (
+				<Breadcrumbs
+					items={[{ href: overview, label: overviewTitle }, { label: title }]}
+					label={t('news.breadcrumbs')}
+				/>
+			)}
 		</div>
 	</div>
 	<div class="page-container py-12 md:py-18">

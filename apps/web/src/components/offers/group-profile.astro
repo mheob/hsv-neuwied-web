@@ -55,17 +55,6 @@ const siblingClassName =
 	'font-display text-heading-m text-link hover:text-link-hover font-bold hover:underline';
 ---
 
-<Breadcrumbs
-	items={[
-		{
-			href: getOfferPath(undefined, locale),
-			label: localize(page.title, locale) ?? labels.allOffers,
-		},
-		{ href: `${getOfferPath(undefined, locale)}#${department.slug}`, label: departmentTitle },
-		{ label: title },
-	]}
-	label={t('offers.breadcrumbs')}
-/>
 <Hero
 	eyebrow={getEyebrow(group, departmentTitle, context)}
 	lead={localize(group.teaser, locale) ?? ''}
@@ -78,6 +67,18 @@ const siblingClassName =
 			{button.label}
 		</ButtonLink>
 	)}
+	<Breadcrumbs
+		slot="breadcrumbs"
+		items={[
+			{
+				href: getOfferPath(undefined, locale),
+				label: localize(page.title, locale) ?? labels.allOffers,
+			},
+			{ href: `${getOfferPath(undefined, locale)}#${department.slug}`, label: departmentTitle },
+			{ label: title },
+		]}
+		label={t('offers.breadcrumbs')}
+	/>
 </Hero>
 {hasFacts ? (
 	<section aria-labelledby="eckdaten-titel" class="page-container py-18">

@@ -1,5 +1,6 @@
 ---
-/* The way to the current page. It sits between the header and the hero, on the same dark blue. */
+/* The way to the current page. It sits on a dark blue area below the heading of the page, clear of
+   the crest that hangs out of the header. */
 import type { Breadcrumb } from '#/components/types.ts';
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
 const { items, label } = Astro.props;
 ---
 
-<nav aria-label={label} class="night-area">
-	<ol class="page-container text-small text-night-muted flex flex-wrap pt-1 pb-3">
+<nav aria-label={label} class="mt-8">
+	<ol class="text-small text-night-muted flex flex-wrap">
 		{items.map(({ href, label: name }, index) => (
 			<li>
 				{index === 0 ? null : (
