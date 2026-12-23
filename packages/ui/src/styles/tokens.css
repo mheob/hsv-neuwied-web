@@ -137,6 +137,25 @@
 	--slant-angle: 8deg;
 }
 
+/* Motion. Short and calm, see "Motion" in docs/agents/ui.md. `static`, so that a style block can read
+   the variables even when no utility class uses them. */
+@theme static {
+	--ease-*: initial;
+	--ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+	--ease-enter: cubic-bezier(0, 0, 0.2, 1);
+	--ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+	/* `duration-fast` for hover and small icons, `duration-base` for parts that open or move,
+	   `duration-slow` for large areas and changes of the page. */
+	--transition-duration-fast: 150ms;
+	--transition-duration-base: 250ms;
+	--transition-duration-slow: 400ms;
+
+	/* What a `transition-*` class uses without a duration or an easing of its own. */
+	--default-transition-duration: var(--transition-duration-fast);
+	--default-transition-timing-function: var(--ease-standard);
+}
+
 /* Text styles that need more than a size. Loud ones (italic capitals) are for the hero, section titles
    and buttons only; navigation and body text stay upright. */
 @utility headline-hero {
@@ -222,5 +241,37 @@
 	:focus-visible {
 		outline: 3px solid var(--color-focus);
 		outline-offset: 3px;
+	}
+}
+
+/* Nothing moves for people who ask for reduced motion. It is in the base layer on purpose: there
+   `!important` wins over utilities and component styles. */
+@layer base {
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after,
+		::backdrop {
+			animation: none !important;
+			scroll-behavior: auto !important;
+			transition: none !important;
+		}
+
+		/* One rule per pseudo-element below: a browser that does not know one drops its whole rule. */
+		::details-content {
+			transition: none !important;
+		}
+
+		::view-transition-group(*) {
+			animation: none !important;
+		}
+
+		::view-transition-old(*) {
+			animation: none !important;
+		}
+
+		::view-transition-new(*) {
+			animation: none !important;
+		}
 	}
 }

@@ -24,3 +24,11 @@
 - Use the semantic colors (`bg-surface`, `text-heading`, …), they carry a light and a dark value; the palette (`blue-500`) and the `night` colors look the same in both themes. The theme follows the system unless `data-theme` on the root element forces one.
 - A new foreground color goes into the contrast pairs in `tokens.test.ts`.
 - Header, hero and footer are dark blue in both themes. They use the `night-area` utility, which switches the semantic colors inside to their dark values, so components need no variant for dark areas.
+
+## Motion
+
+- Use the tokens of `tokens.css`, never own values: `duration-fast` (150 ms: hover, small icons), `duration-base` (250 ms: parts that open or move), `duration-slow` (400 ms: large areas, page changes) with `ease-standard`, `ease-enter` or `ease-exit`. In a `<style>` block they are `var(--transition-duration-base)` and `var(--ease-enter)`. A `transition-*` class alone already uses `fast` and `standard`.
+- Move only `transform`, `opacity` and `clip-path` where possible; nothing may shift the layout. Nothing loops and nothing blocks a click. CSS first, a small script second, no animation library.
+- The plain styles of an element are its final state; an animation starts `from` somewhere else. Never hide something with `opacity-0` and wait for an animation to show it, and never let the largest element of a page start invisible.
+- With `prefers-reduced-motion: reduce` one rule in `tokens.css` switches off all transitions, animations, smooth scrolling and view transitions, so a component needs no `motion-safe:` for them. Two things the rule cannot catch: a state that moves without a transition (a card that is lifted on hover) goes behind `motion-safe:`, and a script must check the media query before it scrolls or animates and must not wait for `transitionend` or `animationend`.
+- To test, turn on "reduce motion" in the system, or emulate it in the developer tools of the browser (Rendering, "Emulate CSS media feature prefers-reduced-motion"): nothing moves, content and function stay the same.
