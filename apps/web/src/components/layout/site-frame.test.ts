@@ -77,6 +77,9 @@ describe('footer', () => {
 			logoAlt: 'Wappen',
 		});
 
+		expect(html).toMatch(
+			new RegExp(`© <span data-current-year[^>]*>${new Date().getFullYear()}</span> Verein`, 'u'),
+		);
 		expect(html).not.toContain('Folg uns');
 		expect(html).toContain('Impressum');
 		expect(html).toContain('Extern<span aria-hidden="true"> ↗</span>');
