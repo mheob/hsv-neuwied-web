@@ -31,7 +31,7 @@ const { action, homeHref, labels, languages, navigation, wordMark } = Astro.prop
 const menuId = 'site-menu';
 ---
 
-<header class="night-area group/header relative z-10">
+<header class="night-area group/header site-header relative z-10">
 	{/* The menu hangs below the bar, so both use the same fixed height. */}
 	<div class="page-container flex h-24 items-center gap-4 xl:gap-6">
 		{/* The crest is taller than the bar on purpose and hangs over the content below it. */}
@@ -58,8 +58,11 @@ const menuId = 'site-menu';
 						<a
 							aria-current={isCurrent ? 'page' : undefined}
 							class:list={[
-								'flex min-h-11 items-center border-y-3 border-t-transparent whitespace-nowrap',
-								isCurrent ? 'border-b-white' : 'border-b-transparent hover:border-b-blue-400',
+								'relative flex min-h-11 items-center border-y-3 border-transparent whitespace-nowrap',
+								// The line below draws in; the current page has its white one already.
+								isCurrent
+									? 'border-b-white'
+									: 'after:duration-base after:absolute after:inset-x-0 after:-bottom-0.75 after:h-0.75 after:origin-left after:scale-x-0 after:bg-blue-400 after:transition-transform hover:after:scale-x-100 focus-visible:after:scale-x-100',
 							]}
 							href={href}
 						>
@@ -81,30 +84,29 @@ const menuId = 'site-menu';
 			)}
 			<button
 				aria-label={labels.menu}
-				class="hover:bg-night-raised flex size-12 cursor-pointer items-center justify-center border-2 border-white xl:hidden"
+				class="hover:bg-night-raised focus-visible:bg-night-raised flex size-12 cursor-pointer items-center justify-center border-2 border-white transition-colors xl:hidden"
 				popovertarget={menuId}
 				type="button"
 			>
 				<svg
 					aria-hidden="true"
-					class="size-6"
+					class="menu-icon size-6"
 					fill="none"
 					stroke="currentColor"
 					stroke-linecap="round"
 					stroke-width="2.5"
 					viewBox="0 0 24 24"
 				>
-					<path class="group-has-[:popover-open]/header:hidden" d="M4 7h16M4 12h16M4 17h16"></path>
-					<path
-						class="hidden group-has-[:popover-open]/header:block"
-						d="m6 6 12 12M18 6 6 18"
-					></path>
+					{/* Three bars that turn into a cross while the menu is open. */}
+					<path d="M4 7h16"></path>
+					<path d="M4 12h16"></path>
+					<path d="M4 17h16"></path>
 				</svg>
 			</button>
 		</div>
 	</div>
 	<div
-		class="night-area border-night-raised absolute inset-x-0 top-24 bottom-auto m-0 min-h-[calc(100dvh-6rem)] w-full max-w-none border-t-2 xl:hidden"
+		class="site-menu night-area border-night-raised absolute inset-x-0 top-24 bottom-auto m-0 min-h-[calc(100dvh-6rem)] w-full max-w-none border-t-2 xl:hidden"
 		id={menuId}
 		popover="auto"
 	>
@@ -116,7 +118,7 @@ const menuId = 'site-menu';
 							<a
 								aria-current={isCurrent ? 'page' : undefined}
 								class:list={[
-									'hover:bg-night-raised flex min-h-14 items-center border-l-4 pl-3',
+									'hover:bg-night-raised focus-visible:bg-night-raised flex min-h-14 items-center border-l-4 pl-3 transition-colors',
 									isCurrent ? 'border-l-white' : 'border-l-transparent',
 								]}
 								href={href}
@@ -139,3 +141,54 @@ const menuId = 'site-menu';
 		</div>
 	</div>
 </header>
+
+<style>
+	.menu-icon path {
+		transform-origin: center;
+		transform-box: view-box;
+		transition:
+			transform var(--transition-duration-base) var(--ease-standard),
+			opacity var(--transition-duration-base) var(--ease-standard);
+	}
+
+	header:has(.site-menu:popover-open) .menu-icon {
+		& path:nth-child(1) {
+			transform: rotate(45deg) translateY(5px);
+		}
+
+		& path:nth-child(2) {
+			opacity: 0;
+		}
+
+		& path:nth-child(3) {
+			transform: rotate(-45deg) translateY(-5px);
+		}
+	}
+
+	/* The menu slides down from the bar and back. It takes clicks as soon as it opens, and none
+	   while it leaves. */
+	.site-menu {
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-1.5rem);
+		transition:
+			opacity var(--transition-duration-base) var(--ease-exit),
+			transform var(--transition-duration-base) var(--ease-exit),
+			overlay var(--transition-duration-base) allow-discrete,
+			display var(--transition-duration-base) allow-discrete;
+
+		&:popover-open {
+			opacity: 1;
+			pointer-events: auto;
+			transform: none;
+			transition-timing-function: var(--ease-enter);
+		}
+	}
+
+	@starting-style {
+		.site-menu:popover-open {
+			opacity: 0;
+			transform: translateY(-1.5rem);
+		}
+	}
+</style>

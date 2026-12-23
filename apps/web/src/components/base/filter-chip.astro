@@ -14,9 +14,9 @@ const { class: className, isSelected, ...rest } = Astro.props;
 <button
 	aria-pressed={isSelected ? 'true' : 'false'}
 	class:list={[
-		'button-label border-primary min-h-13 cursor-pointer border-2 px-5 py-3',
+		'button-label border-primary min-h-13 cursor-pointer border-2 px-5 py-3 transition-colors motion-safe:active:translate-y-0.5',
 		'aria-pressed:bg-primary aria-pressed:text-primary-foreground',
-		'not-aria-pressed:bg-background not-aria-pressed:text-heading not-aria-pressed:hover:bg-selected',
+		'not-aria-pressed:bg-background not-aria-pressed:text-heading not-aria-pressed:hover:bg-selected not-aria-pressed:focus-visible:bg-selected',
 		className,
 	]}
 	type="button"

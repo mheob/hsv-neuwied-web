@@ -54,26 +54,11 @@ function getResultText(age: string): string {
 </div>
 
 <script>
-	for (const finder of document.querySelectorAll('[data-offer-finder]')) {
-		const chips = finder.querySelectorAll<HTMLButtonElement>('button[data-age]');
-		const cards = finder.querySelectorAll<HTMLElement>('li[data-ages]');
-		const output = finder.querySelector('output');
+	import { setUpOfferFinder } from './offer-finder.ts';
 
-		for (const chip of chips) {
-			chip.addEventListener('click', () => {
-				const { age = '', result = '' } = chip.dataset;
-
-				for (const other of chips) {
-					other.setAttribute('aria-pressed', String(other === chip));
-				}
-				for (const card of cards) {
-					card.hidden = !card.dataset.ages?.split(' ').includes(age);
-				}
-				// The same text again would be read aloud again.
-				if (output !== null && output.textContent !== result) {
-					output.textContent = result;
-				}
-			});
-		}
+	for (const [index, finder] of document
+		.querySelectorAll<HTMLElement>('[data-offer-finder]')
+		.entries()) {
+		setUpOfferFinder(finder, index);
 	}
 </script>

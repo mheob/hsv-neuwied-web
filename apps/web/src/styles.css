@@ -8,3 +8,45 @@
 		display: contents;
 	}
 }
+
+/* Changes of the page: the header stays where it is, the rest fades over. Browsers that do not know
+   view transitions change the page at once, and so does a browser with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+@layer base {
+	.site-header {
+		view-transition-name: site-header;
+	}
+
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation-duration: var(--transition-duration-slow);
+		animation-timing-function: var(--ease-standard);
+	}
+
+	/* Without this the header would fly in after a change from a page that was scrolled down. */
+	::view-transition-group(site-header) {
+		animation: none;
+	}
+
+	/* The offer finder moves only its cards: everything else stays live and clickable. */
+	:root.is-finding,
+	:root.is-finding .site-header {
+		view-transition-name: none;
+	}
+
+	:root.is-finding::view-transition {
+		pointer-events: none;
+	}
+
+	::view-transition-group(.offer-card),
+	::view-transition-old(.offer-card),
+	::view-transition-new(.offer-card) {
+		animation-duration: var(--transition-duration-base);
+	}
+}
