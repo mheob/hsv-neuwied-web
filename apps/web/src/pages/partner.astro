@@ -18,6 +18,7 @@ const [page, partners] = await Promise.all([
 	client.fetch(partnersQuery),
 ]);
 const { body, downloads, hero, questions, search, teaser, title } = requireContent(page, place);
+const name = requireContent(localize(title, locale), `${place} → „Titel“`);
 const hasBody = localize(body, locale) !== undefined;
 const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
 ---
@@ -26,7 +27,8 @@ const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
 	description={localize(teaser, locale)}
 	photo={hero?.photo}
 	search={search}
-	title={requireContent(localize(title, locale), `${place} → „Titel“`)}
+	title={name}
+	breadcrumbs={[{ name, path: Astro.url.pathname }]}
 >
 	<PageHero content={hero} locale={locale} place={place} />
 	{hasBody && (

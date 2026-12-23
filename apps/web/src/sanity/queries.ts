@@ -168,6 +168,7 @@ export const contactPageQuery = defineQuery(`
 	*[_type == "contactPage" && _id == "contactPage"][0]{
 		addressesTitle,
 		body${localeRichText},
+		club{ city, email, foundingYear, postalCode, postOfficeBox },
 		form{ button, privacyNote${localeRichText}, success, title },
 		hero{ ${heroFields} },
 		questions[]{ _key, answer${localeRichText}, question },

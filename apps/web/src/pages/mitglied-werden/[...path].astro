@@ -25,13 +25,15 @@ export const getStaticPaths = (async () => {
 const { page } = Astro.props;
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const place = '„Startseite und Hauptseiten“ → „Mitglied werden“';
+const title = requireContent(localize(page.title, locale), `${place} → „Titel“`);
 ---
 
 <PageLayout
 	description={localize(page.teaser, locale)}
 	photo={page.hero?.photo}
 	search={page.search}
-	title={requireContent(localize(page.title, locale), `${place} → „Titel“`)}
+	title={title}
+	breadcrumbs={[{ name: title, path: Astro.url.pathname }]}
 >
 	<PageHero content={page.hero} locale={locale} place={place} />
 	<MembershipPage locale={locale} page={page} />

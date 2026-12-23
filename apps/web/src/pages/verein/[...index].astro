@@ -25,6 +25,7 @@ const title = requireContent(localize(page.title, locale), `${clubPlace} → „
 ---
 
 <PageLayout
+	breadcrumbs={[{ name: title, path: Astro.url.pathname }]}
 	description={localize(page.teaser, locale)}
 	photo={page.hero?.photo}
 	search={page.search}

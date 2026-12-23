@@ -8,14 +8,23 @@ import { ContactForm } from '#/components/forms/contact-form.tsx';
 import GroupProfile from '#/components/offers/group-profile.astro';
 import OffersOverview from '#/components/offers/offers-overview.astro';
 import { type ContactPage, getContactFormGroup, getContactFormTexts } from '#/contact.ts';
-import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import { getLocaleFromPathname, useTranslations } from '#/i18n/utils.ts';
 import PageLayout from '#/layouts/page-layout.astro';
-import { type Department, type Group, type OffersPage, offersPlace } from '#/offers.ts';
+import {
+	type Department,
+	getOfferTitle,
+	type Group,
+	type OffersPage,
+	offersPlace,
+} from '#/offers.ts';
 import { client } from '#/sanity/client.ts';
+import { getOfferPath } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
 import { contactPageQuery, offersQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
-import { getProfileName, getYouthDescription } from '#/seo/meta.ts';
+import { getPageDescription, getProfileName, getYouthDescription } from '#/seo/meta.ts';
+import { getOfferNode } from '#/seo/offer-node.ts';
+import type { Crumb } from '#/seo/structured-data.ts';
 
 interface Props {
 	/** Holds the texts of the contact form. Without it the profiles have none. */
@@ -59,12 +68,41 @@ const description =
 		: (getYouthDescription(profile.group, profile.department, date, locale) ??
 			localize(profile.group.teaser, locale));
 const search = profile === undefined ? page.search : profile.group.search;
+const overview = {
+	name: localize(page.title, locale) ?? title,
+	path: getOfferPath(undefined, locale),
+};
+// The same way as the one the profile shows.
+const breadcrumbs: Crumb[] =
+	profile === undefined
+		? [overview]
+		: [
+				overview,
+				{
+					name: getOfferTitle(profile.department, locale),
+					path: `${overview.path}#${profile.department.slug}`,
+				},
+				{ name: getOfferTitle(profile.group, locale), path: Astro.url.pathname },
+			];
+const structuredData =
+	profile === undefined
+		? []
+		: [
+				getOfferNode(profile.group, profile.department, {
+					description: getPageDescription(description, search, locale),
+					locale,
+					path: Astro.url.pathname,
+					siteName: useTranslations(locale)('meta.siteName'),
+				}),
+			];
 ---
 
 <PageLayout
+	breadcrumbs={breadcrumbs}
 	description={description}
 	photo={profile === undefined ? page.hero?.photo : profile.group.photo}
 	search={search}
+	structuredData={structuredData}
 	title={title}
 >
 	{profile === undefined ? (

@@ -4,6 +4,7 @@ import type { ContactPage } from './contact.ts';
 export const contactPage: ContactPage = {
 	addressesTitle: null,
 	body: null,
+	club: null,
 	form: {
 		button: { _type: 'localeString', de: 'Nachricht senden' },
 		privacyNote: null,
