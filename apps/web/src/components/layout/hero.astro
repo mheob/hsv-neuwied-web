@@ -1,7 +1,10 @@
 ---
-/* The opening of a page: the slanted blue panel with the main heading beside a photo. On small
-   screens the photo sits above the panel. The photo is always shown as a whole: nothing lies over it
-   and it is not cropped.
+/* The opening of a page: the slanted blue panel with the main heading beside a photo. Up to large
+   desktop screens the photo sits above the panel.
+
+   The photo sets the height, so it keeps its ratio and no empty bars appear around it; only the
+   slant cuts into its edge. It is cropped only if the text is taller than the photo, or if a portrait
+   photo would get too tall.
 
    The default slot takes the buttons below the text, the slot `photo` an image and the slot
    `breadcrumbs` the way to the page. Without an image the area stays blue. */
@@ -20,12 +23,13 @@ const { eyebrow, lead, title } = Astro.props;
 const buttons = await renderSlot(Astro.slots, 'default');
 ---
 
-<section class="night-area bg-night-raised overflow-hidden lg:flex lg:flex-row-reverse">
-	{/* The top padding keeps the photo clear of the header crest on small screens. */}
-	<div class="flex w-full items-center justify-center pt-4 not-has-[img]:aspect-4/3 lg:min-w-0 lg:flex-1 lg:pt-0 lg:not-has-[img]:aspect-auto [&_img]:h-auto [&_img]:w-full [&_img]:object-contain lg:[&_img]:max-h-180">
+<section class="night-area bg-night-raised group overflow-hidden xl:flex xl:flex-row-reverse">
+	{/* Stacked, the top padding in the color of the header keeps the photo clear of the crest. */}
+	<div class="has-[img]:bg-night w-full pt-4 not-has-[img]:aspect-4/3 md:not-has-[img]:aspect-3/1 xl:-ml-(--spacing-slant-section) xl:min-w-0 xl:flex-1 xl:pt-0 xl:not-has-[img]:aspect-auto [&_img]:block [&_img]:size-full [&_img]:max-h-208 [&_img]:object-cover">
 		<slot name="photo" />
 	</div>
-	<div class="bg-night flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 lg:min-h-155 lg:w-[52%] lg:shrink-0 lg:py-18 lg:pr-35 lg:pl-[max(2rem,calc(50%-38rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:w-[48%]">
+	{/* On very wide screens the panel grows instead of the photo, which would get too tall. */}
+	<div class="bg-night relative -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-38rem))] xl:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:group-not-has-[img]:min-h-155">
 		{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
 		<h1 class="headline-hero mt-5 whitespace-pre-line">{title}</h1>
 		<p class="text-lead text-night-soft mt-6 max-w-120">{lead}</p>
