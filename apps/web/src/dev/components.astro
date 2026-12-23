@@ -23,6 +23,7 @@ import ArticleCard from '#/components/news/article-card.astro';
 import NewsCard from '#/components/news/news-card.astro';
 import OfferCard from '#/components/offers/offer-card.astro';
 import OfferFinder from '#/components/offers/offer-finder.astro';
+import TrainingPlan from '#/components/offers/training-plan.astro';
 import PartnerCard from '#/components/partners/partner-card.astro';
 import PartnerTile from '#/components/partners/partner-tile.astro';
 import type { TextPageContent } from '#/components/types.ts';
@@ -75,6 +76,38 @@ const finderOffers = [
 	{ ages: ['b'], description: 'Jahrgänge 2016 und 2017', id: '3', title: 'E-Jugend' },
 	{ ages: ['b'], description: 'Jahrgänge 2018 und 2019', id: '4', title: 'F-Jugend' },
 ].map((offer) => ({ ...finderCard, ...offer }));
+
+const football = { id: 'f', title: 'Fußball' };
+const gymnastics = { id: 't', title: 'Turnen' };
+const trainingEntry = { href: '#', note: undefined, venue: 'Sportplatz Beispiel' };
+const trainingPlan = {
+	days: [
+		{
+			entries: [
+				{
+					...trainingEntry,
+					department: football,
+					id: '1',
+					startTime: '17:00',
+					time: '17:00–18:30 Uhr',
+					title: 'E-Jugend',
+				},
+				{
+					...trainingEntry,
+					department: gymnastics,
+					id: '2',
+					note: 'Nur im Winter',
+					startTime: '18:00',
+					time: '18:00–19:00 Uhr',
+					title: 'Danceaerobic',
+				},
+			],
+			label: 'Dienstag',
+			weekday: 'tuesday' as const,
+		},
+	],
+	departments: [football, gymnastics],
+};
 ---
 
 <PageLayout title="Komponenten">
@@ -113,6 +146,10 @@ const finderOffers = [
 		</p>
 	</section>
 
+	<section class="page-container pb-18">
+		<h2 class="headline-section text-heading mb-6">Trainingsplan</h2>
+		<TrainingPlan {...trainingPlan} locale="de" />
+	</section>
 	<section class="page-container pb-18" id="finder">
 		<h2 class="headline-section text-heading mb-6" id="finder-titel">
 			Angebotsfinder

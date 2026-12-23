@@ -61,6 +61,12 @@ export const de = {
 		// A word joiner and a no-break space: the time never breaks, only the line after the day.
 		time: '{start}–\u2060{end}\u00A0Uhr',
 	},
+	trainingPlan: {
+		allDepartments: 'Alle',
+		filter: 'Nach Abteilung filtern',
+		result: 'Angezeigte Trainingszeiten: {count}',
+		today: 'Heute',
+	},
 	partners: {
 		mainList: 'Hauptpartner',
 		otherList: 'Weitere Partner',

@@ -1,0 +1,68 @@
+---
+/* The training plan of the week. It does not exist until „Trainingsplan“ is published in Sanity, just
+   like the links to it. */
+import type { GetStaticPaths } from 'astro';
+
+import DownloadList from '#/components/base/download-list.astro';
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import PageHero from '#/components/layout/page-hero.astro';
+import TrainingPlan from '#/components/offers/training-plan.astro';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { offersQuery, trainingPlanPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { TrainingPlanPageQueryResult } from '#/sanity/types.generated.ts';
+import { getTrainingPlan } from '#/training-plan.ts';
+
+interface Props {
+	page: NonNullable<TrainingPlanPageQueryResult>;
+}
+
+export const getStaticPaths = (async () => {
+	const page = await client.fetch(trainingPlanPageQuery);
+
+	return page === null ? [] : [{ params: { trainingPlan: 'trainingsplan' }, props: { page } }];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { body, downloads, hero, questions, search, teaser, title } = page;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = '„Startseite und Hauptseiten“ → „Trainingsplan“';
+const { departments } = await client.fetch(offersQuery);
+const plan = getTrainingPlan(departments, locale);
+const hasBody = localize(body, locale) !== undefined;
+const hasExtras = (questions?.length ?? 0) > 0 || (downloads?.length ?? 0) > 0;
+---
+
+<PageLayout
+	description={localize(teaser, locale)}
+	search={search}
+	title={requireContent(localize(title, locale), `${place} → „Titel“`)}
+>
+	<PageHero content={hero} locale={locale} place={place} />
+	{hasBody && (
+		<div class="page-container pt-12 md:pt-18">
+			<div class="max-w-180">
+				<RichText content={body} locale={locale} />
+			</div>
+		</div>
+	)}
+	<div class="page-container py-12 md:py-18">
+		<TrainingPlan {...plan} locale={locale} />
+	</div>
+	{hasExtras && (
+		<div class="page-container pb-12 md:pb-18">
+			<div class="flex max-w-180 flex-col gap-10">
+				{questions !== null && questions.length > 0 && (
+					<QuestionList locale={locale} questions={questions} />
+				)}
+				{downloads !== null && downloads.length > 0 && (
+					<DownloadList downloads={downloads} locale={locale} />
+				)}
+			</div>
+		</div>
+	)}
+</PageLayout>

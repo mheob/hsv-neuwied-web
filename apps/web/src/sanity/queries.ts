@@ -141,6 +141,18 @@ export const offersQuery = defineQuery(`{
 	}
 }`);
 
+export const trainingPlanPageQuery = defineQuery(`
+	*[_type == "sectionPage" && _id == "trainingPlanPage"][0]{
+		body${localeRichText},
+		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
+		hero{ ${heroFields} },
+		questions[]{ _key, answer${localeRichText}, question },
+		search,
+		teaser,
+		title
+	}
+`);
+
 export const partnersPageQuery = defineQuery(`
 	*[_type == "sectionPage" && _id == "partnersPage"][0]{
 		body${localeRichText},

@@ -5,6 +5,7 @@
 export const sitePages = [
 	{ id: 'homePage', path: '/', title: 'Startseite' },
 	{ id: 'offersPage', path: '/angebote', title: 'Angebote' },
+	{ id: 'trainingPlanPage', path: '/angebote/trainingsplan', title: 'Trainingsplan' },
 	{ id: 'membershipPage', path: '/mitglied-werden', title: 'Mitglied werden' },
 	{ id: 'newsPage', path: '/aktuelles', title: 'Aktuelles' },
 	{ id: 'clubPage', path: '/verein', title: 'Verein' },
