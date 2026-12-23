@@ -20,7 +20,7 @@ function getLatest(entries: readonly Entry[]): string | undefined {
 	// ISO 8601 in UTC sorts as text.
 	return entries
 		.map(({ updatedAt }) => updatedAt)
-		.toSorted()
+		.toSorted((a, b) => a.localeCompare(b))
 		.at(-1);
 }
 
