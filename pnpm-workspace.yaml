@@ -51,6 +51,7 @@ catalog:
   "@mheob/tsconfig": ^3.0.2
   "@types/node": ^26.6.12
   cve-lite-cli: ^1.49.0
+  jsdom: ^31.3.0
   turbo: ^2.11.17
   # Pinned to 6: the Astro language tools (`astro check`) do not support TypeScript 7 yet
   typescript: ^6.0.3
