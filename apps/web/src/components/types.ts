@@ -1,10 +1,10 @@
-import type { PhotoContent } from '../sanity/photo.ts';
+import type { PhotoContent } from '#/sanity/photo.ts';
 import type {
 	ClubQueryResult,
 	HomePageQueryResult,
 	MembershipPageQueryResult,
 	TextPagesQueryResult,
-} from '../sanity/types.generated.ts';
+} from '#/sanity/types.generated.ts';
 
 export type HeadingLevel = 2 | 3 | 4;
 

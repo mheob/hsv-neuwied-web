@@ -1,0 +1,76 @@
+---
+import DownloadList from '#/components/base/download-list.astro';
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import PageHero from '#/components/layout/page-hero.astro';
+import type { ClubPageContent, ClubRole } from '#/components/types.ts';
+/* The page about the club: the introduction, the board, further contact persons, questions and
+   downloads. A section without content is left out. */
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+
+import { clubPlace } from './club-place.ts';
+import RoleSection from './role-section.astro';
+
+interface Props {
+	locale: Locale;
+	/** The texts of the page. */
+	page: ClubPageContent;
+	/** The roles of the club in their order. */
+	roles: ClubRole[];
+}
+
+const { locale, page, roles } = Astro.props;
+const { body, downloads, hero, labels, questions } = page;
+const place = `${clubPlace} → „Überschriften“`;
+const texts = requireContent(labels, place);
+const get = (name: keyof NonNullable<ClubPageContent['labels']>): string =>
+	requireContent(localize(texts[name], locale), `${place} (${name})`);
+const vacant = get('vacant');
+---
+
+<PageHero content={hero} locale={locale} place={clubPlace} />
+{localize(body, locale) === undefined ? null : (
+	<div class="page-container pt-18" id="ueber-uns">
+		<div class="max-w-180">
+			<RichText content={body} locale={locale} />
+		</div>
+	</div>
+)}
+<div class="py-6">
+	<RoleSection
+		id="vorstand"
+		locale={locale}
+		roles={roles.filter(({ area }) => area === 'board')}
+		title={get('board')}
+		vacant={vacant}
+	/>
+	<RoleSection
+		id="ansprechpersonen"
+		locale={locale}
+		roles={roles.filter(({ area }) => area !== 'board')}
+		title={get('contacts')}
+		vacant={vacant}
+	/>
+</div>
+{questions === null || questions.length === 0 ? null : (
+	<section aria-labelledby="fragen-titel" class="page-container pb-18" id="fragen">
+		<h2 class="headline-section text-heading mb-5" id="fragen-titel">
+			{get('questions')}
+		</h2>
+		<div class="max-w-220">
+			<QuestionList locale={locale} questions={questions} />
+		</div>
+	</section>
+)}
+{downloads === null || downloads.length === 0 ? null : (
+	<section aria-labelledby="downloads-titel" class="page-container pb-18" id="downloads">
+		<h2 class="headline-section text-heading mb-5" id="downloads-titel">
+			{get('downloads')}
+		</h2>
+		<div class="max-w-180">
+			<DownloadList downloads={downloads} locale={locale} />
+		</div>
+	</section>
+)}

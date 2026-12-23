@@ -1,0 +1,141 @@
+---
+/* The header of every page: logo, main navigation, language, theme and the main action. On small
+   screens the navigation moves into a menu, a native popover: Escape and a click outside close it,
+   and it works without JavaScript. */
+import logo from '#/assets/logo-white-border.svg?url';
+import ButtonLink from '#/components/base/button-link.astro';
+import type { LanguageItem, NavigationItem } from '#/components/types.ts';
+
+import LanguageList from './language-list.astro';
+import ThemeSwitch from './theme-switch.astro';
+
+interface Props {
+	/** The button next to the navigation. Without one the space stays empty. */
+	action?: { href: string; label: string } | undefined;
+	homeHref: string;
+	labels: {
+		/** The name of the language list. */
+		language: string;
+		/** The name of the main navigation. */
+		mainNavigation: string;
+		/** The name of the button that opens the menu on small screens. */
+		menu: string;
+	};
+	languages: LanguageItem[];
+	navigation: NavigationItem[];
+	/** The two lines next to the logo. */
+	wordMark: { name: string; prefix: string };
+}
+
+const { action, homeHref, labels, languages, navigation, wordMark } = Astro.props;
+const menuId = 'site-menu';
+---
+
+<header class="night-area group/header relative z-10">
+	{/* The menu hangs below the bar, so both use the same fixed height. */}
+	<div class="page-container flex h-24 items-center gap-4 xl:gap-6">
+		{/* The crest is taller than the bar on purpose and hangs over the content below it. */}
+		<a
+			class="grid h-24 shrink-0 grid-cols-[auto_auto] grid-rows-2 gap-x-3 self-start"
+			href={homeHref}
+		>
+			<img
+				alt=""
+				class="row-span-2 mt-1 h-26 w-auto max-xl:group-has-[:popover-open]/header:h-22 xl:h-34"
+				height="1118"
+				src={logo}
+				width="923"
+			/>
+			<span class="eyebrow-small text-night-muted self-end">{wordMark.prefix}</span>
+			<span class="font-display text-lead sm:text-heading-m self-start leading-none font-bold">
+				{wordMark.name}
+			</span>
+		</a>
+		<nav aria-label={labels.mainNavigation} class="hidden grow xl:block">
+			<ul class="flex justify-center gap-4 font-medium 2xl:gap-5">
+				{navigation.map(({ href, isCurrent = false, label }) => (
+					<li>
+						<a
+							aria-current={isCurrent ? 'page' : undefined}
+							class:list={[
+								'flex min-h-11 items-center border-y-3 border-t-transparent whitespace-nowrap',
+								isCurrent ? 'border-b-white' : 'border-b-transparent hover:border-b-blue-400',
+							]}
+							href={href}
+						>
+							{label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+		<div class="ml-auto flex shrink-0 items-center gap-4 xl:ml-0">
+			<div class="hidden items-center gap-4 xl:flex">
+				<LanguageList label={labels.language} languages={languages} />
+				<ThemeSwitch id="theme-bar" />
+			</div>
+			{action === undefined ? null : (
+				<div class="hidden md:block">
+					<ButtonLink href={action.href}>{action.label}</ButtonLink>
+				</div>
+			)}
+			<button
+				aria-label={labels.menu}
+				class="hover:bg-night-raised flex size-12 cursor-pointer items-center justify-center border-2 border-white xl:hidden"
+				popovertarget={menuId}
+				type="button"
+			>
+				<svg
+					aria-hidden="true"
+					class="size-6"
+					fill="none"
+					stroke="currentColor"
+					stroke-linecap="round"
+					stroke-width="2.5"
+					viewBox="0 0 24 24"
+				>
+					<path class="group-has-[:popover-open]/header:hidden" d="M4 7h16M4 12h16M4 17h16"></path>
+					<path
+						class="hidden group-has-[:popover-open]/header:block"
+						d="m6 6 12 12M18 6 6 18"
+					></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+	<div
+		class="night-area border-night-raised absolute inset-x-0 top-24 bottom-auto m-0 min-h-[calc(100dvh-6rem)] w-full max-w-none border-t-2 xl:hidden"
+		id={menuId}
+		popover="auto"
+	>
+		<div class="page-container grid gap-6 pt-2 pb-8">
+			<nav aria-label={labels.mainNavigation}>
+				<ul class="text-lead font-medium">
+					{navigation.map(({ href, isCurrent = false, label }) => (
+						<li class="border-night-raised border-b">
+							<a
+								aria-current={isCurrent ? 'page' : undefined}
+								class:list={[
+									'hover:bg-night-raised flex min-h-14 items-center border-l-4 pl-3',
+									isCurrent ? 'border-l-white' : 'border-l-transparent',
+								]}
+								href={href}
+							>
+								{label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+			{action === undefined ? null : (
+				<div class="grid md:hidden">
+					<ButtonLink href={action.href}>{action.label}</ButtonLink>
+				</div>
+			)}
+			<div class="flex items-center justify-between gap-4">
+				<LanguageList label={labels.language} languages={languages} />
+				<ThemeSwitch id="theme-menu" />
+			</div>
+		</div>
+	</div>
+</header>

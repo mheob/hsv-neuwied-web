@@ -1,22 +1,22 @@
 ---
+import SectionHead from '#/components/base/section-head.astro';
+import PageHero from '#/components/layout/page-hero.astro';
+import PhotoGallery from '#/components/media/photo-gallery.astro';
+import { offerPhotoSizes } from '#/components/media/photo-sizes.ts';
 /* A section appears as soon as there is something to show: the finder with the first team or group, the
    photos, news and partners with their first entry. */
-import MembershipBand from '../components/membership-band.astro';
-import NewsTeaser from '../components/news-teaser.astro';
-import OfferFinder from '../components/offer-finder.astro';
-import PageHero from '../components/page-hero.astro';
-import PartnerTeaser from '../components/partner-teaser.astro';
-import PhotoGallery from '../components/photo-gallery.astro';
-import { offerPhotoSizes } from '../components/photo-sizes.ts';
-import SectionHead from '../components/section-head.astro';
-import { getFinder } from '../finder.ts';
-import { getLocaleFromPathname } from '../i18n/utils.ts';
-import PageLayout from '../layouts/page-layout.astro';
-import { getOfferLabels } from '../offers.ts';
-import { client } from '../sanity/client.ts';
-import { localize } from '../sanity/localize.ts';
-import { homePageQuery, newsQuery, offersQuery, partnersQuery } from '../sanity/queries.ts';
-import { requireContent } from '../sanity/require-content.ts';
+import MembershipBand from '#/components/membership/membership-band.astro';
+import NewsTeaser from '#/components/news/news-teaser.astro';
+import OfferFinder from '#/components/offers/offer-finder.astro';
+import PartnerTeaser from '#/components/partners/partner-teaser.astro';
+import { getFinder } from '#/finder.ts';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { getOfferLabels } from '#/offers.ts';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { homePageQuery, newsQuery, offersQuery, partnersQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const place = '„Startseite und Hauptseiten“ → „Startseite“';

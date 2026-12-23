@@ -4,7 +4,7 @@
  */
 import { getPlatformProxy } from 'wrangler';
 
-import { type MailEnvironment, sendMail } from '../src/server/mail.ts';
+import { type MailEnvironment, sendMail } from '#/server/mail.ts';
 
 const to = process.argv[2];
 if (to === undefined) {

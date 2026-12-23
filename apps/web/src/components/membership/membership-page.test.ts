@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import type { MembershipContent } from '#/components/types.ts';
+import { renderAstro } from '#/test/render-astro.ts';
+
+import MembershipPage from './membership-page.astro';
+
+function text(de: string): { _type: 'localeString'; de: string } {
+	return { _type: 'localeString', de };
+}
+
+function step(de: string): NonNullable<MembershipContent['steps']>[number] {
+	return { ...text(de), _key: de };
+}
+
+function richText(value: string): NonNullable<MembershipContent['trial']> {
+	const span = { _key: 'span', _type: 'span' as const, text: value };
+	return { de: [{ _key: value, _type: 'block', children: [span] }], en: null };
+}
+
+const emptyPage: MembershipContent = {
+	downloads: null,
+	fees: null,
+	feesNote: null,
+	handIn: null,
+	hero: null,
+	labels: {
+		fees: text('Beiträge'),
+		forms: text('Anträge auf Papier'),
+		handIn: text('Abgabe'),
+		questions: text('Häufige Fragen'),
+		trial: text('Probetraining'),
+	},
+	questions: null,
+	steps: null,
+	teaser: null,
+	title: null,
+	trial: null,
+};
+
+async function render(page: Partial<MembershipContent>): Promise<string> {
+	return renderAstro(MembershipPage, { locale: 'de', page: { ...emptyPage, ...page } });
+}
+
+describe('the membership page', () => {
+	it('shows no heading for an empty part', async () => {
+		const html = await render({});
+
+		expect(html).not.toContain('<h2');
+		expect(html).not.toContain('<ol');
+		expect(html).not.toContain('<table');
+	});
+
+	it('numbers the steps', async () => {
+		const html = await render({ steps: [step('Antrag drucken'), step('Antrag abgeben')] });
+
+		expect(html).toContain('>1</span><span class="text-heading font-medium">Antrag drucken<');
+		expect(html).toContain('>2</span><span class="text-heading font-medium">Antrag abgeben<');
+	});
+
+	it('gives every part a name a link can jump to', async () => {
+		const html = await render({
+			downloads: [
+				{ description: null, id: 'd', title: text('Antrag Fußball'), url: '/antrag.pdf' },
+			],
+			fees: [{ _key: 'f', amount: text('20,00 € einmalig'), label: text('Aufnahmegebühr') }],
+			feesNote: { _type: 'localeText', de: 'Ab 2027.' },
+			handIn: richText('Per Post.'),
+			questions: [{ _key: 'q', answer: richText('Ja.'), question: text('Geht das?') }],
+			trial: richText('Komm vorbei.'),
+		});
+
+		for (const id of ['probetraining', 'abgabe', 'antrag', 'beitraege', 'fragen']) {
+			expect(html).toContain(`id="${id}"`);
+		}
+
+		expect(html).toContain('href="/antrag.pdf"');
+		expect(html).toContain('20,00 € einmalig');
+		expect(html).toContain('Ab 2027.');
+		expect(html).toContain('Komm vorbei.');
+		expect(html).toContain('Geht das?');
+	});
+});

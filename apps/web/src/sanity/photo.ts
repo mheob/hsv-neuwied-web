@@ -1,7 +1,8 @@
 import { dataset, projectId } from '@hsv-web/shared';
 import { createImageUrlBuilder } from '@sanity/image-url';
 
-import type { Locale } from '../i18n/config.ts';
+import type { Locale } from '#/i18n/config.ts';
+
 import { localize } from './localize.ts';
 import type { HomePageQueryResult, PartnersQueryResult } from './types.generated.ts';
 

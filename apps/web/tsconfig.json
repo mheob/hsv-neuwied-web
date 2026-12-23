@@ -2,8 +2,7 @@
 	"extends": "astro/tsconfigs/strictest",
 	"compilerOptions": {
 		"jsx": "react-jsx",
-		"jsxImportSource": "react",
-		"paths": { "@/*": ["./src/*"] }
+		"jsxImportSource": "react"
 	},
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist"]

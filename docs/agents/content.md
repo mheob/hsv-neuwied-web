@@ -18,7 +18,7 @@
 ## Content on the website
 
 - The website reads Sanity only while it is built, with the code in `apps/web/src/sanity`: queries in `queries.ts` (`defineQuery`), `localize` for the language, `resolveLink` for a `siteLink` (it returns nothing when the page is not published), `requireContent` for content no page works without.
-- A `localeRichText` is shown with `RichText` (`apps/web/src/components/rich-text.astro`) and loaded with `richTextFields` from the queries.
+- A `localeRichText` is shown with `RichText` (`apps/web/src/components/base/rich-text.astro`) and loaded with `richTextFields` from the queries.
 - Every published `page` document gets its address from `pages/[slug].astro`. A new document type with its own page gets its address in `links.ts`. A page whose document is not published is not built (see `pages/angebote`), so it goes online together with the links to it.
 - After a change of a query or of the schema run `pnpm --filter @hsv-web/studio run typegen` and commit `types.generated.ts`.
 

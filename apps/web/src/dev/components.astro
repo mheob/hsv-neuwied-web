@@ -2,32 +2,32 @@
 /* The overview of the shared components, only served by `astro dev` (see `astro.config.ts`). The
    texts are samples, so they are not part of the i18n files. */
 
-import ArticleCard from '../components/article-card.astro';
-import Breadcrumbs from '../components/breadcrumbs.astro';
-import ButtonLink from '../components/button-link.astro';
-import ContactCards from '../components/contact-cards.astro';
-import DownloadList from '../components/download-list.astro';
-import Facts from '../components/facts.astro';
-import FaqItem from '../components/faq-item.astro';
-import FilterChip from '../components/filter-chip.astro';
-import { Button } from '../components/forms/button.tsx';
-import { SelectField, TextareaField, TextField } from '../components/forms/form-field.tsx';
-import { RadioCardGroup } from '../components/forms/radio-card-group.tsx';
-import Hero from '../components/hero.astro';
-import NewsCard from '../components/news-card.astro';
-import OfferCard from '../components/offer-card.astro';
-import OfferFinder from '../components/offer-finder.astro';
-import PageHero from '../components/page-hero.astro';
-import PartnerCard from '../components/partner-card.astro';
-import PartnerTile from '../components/partner-tile.astro';
-import PersonCard from '../components/person-card.astro';
-import QuestionList from '../components/question-list.astro';
-import RichText from '../components/rich-text.astro';
-import TextLink from '../components/text-link.astro';
-import TextPage from '../components/text-page.astro';
-import type { TextPageContent } from '../components/types.ts';
-import PageLayout from '../layouts/page-layout.astro';
-import type { LocaleString } from '../sanity/types.generated.ts';
+import Breadcrumbs from '#/components/base/breadcrumbs.astro';
+import ButtonLink from '#/components/base/button-link.astro';
+import DownloadList from '#/components/base/download-list.astro';
+import Facts from '#/components/base/facts.astro';
+import FaqItem from '#/components/base/faq-item.astro';
+import FilterChip from '#/components/base/filter-chip.astro';
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import TextLink from '#/components/base/text-link.astro';
+import ContactCards from '#/components/club/contact-cards.astro';
+import PersonCard from '#/components/club/person-card.astro';
+import { Button } from '#/components/forms/button.tsx';
+import { SelectField, TextareaField, TextField } from '#/components/forms/form-field.tsx';
+import { RadioCardGroup } from '#/components/forms/radio-card-group.tsx';
+import Hero from '#/components/layout/hero.astro';
+import PageHero from '#/components/layout/page-hero.astro';
+import TextPage from '#/components/layout/text-page.astro';
+import ArticleCard from '#/components/news/article-card.astro';
+import NewsCard from '#/components/news/news-card.astro';
+import OfferCard from '#/components/offers/offer-card.astro';
+import OfferFinder from '#/components/offers/offer-finder.astro';
+import PartnerCard from '#/components/partners/partner-card.astro';
+import PartnerTile from '#/components/partners/partner-tile.astro';
+import type { TextPageContent } from '#/components/types.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import type { LocaleString } from '#/sanity/types.generated.ts';
 
 type TextBlock = Extract<
 	NonNullable<NonNullable<TextPageContent['body']>['de']>[number],

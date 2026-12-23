@@ -3,15 +3,15 @@
    Sanity the overview does not exist, just like the links to it; messages have their address anyway. */
 import type { GetStaticPaths } from 'astro';
 
-import NewsArticle from '../../components/news-article.astro';
-import NewsOverview from '../../components/news-overview.astro';
-import { getLocaleFromPathname } from '../../i18n/utils.ts';
-import PageLayout from '../../layouts/page-layout.astro';
-import { type Article, type NewsPage, newsPlace } from '../../news.ts';
-import { client } from '../../sanity/client.ts';
-import { localize } from '../../sanity/localize.ts';
-import { newsQuery } from '../../sanity/queries.ts';
-import { requireContent } from '../../sanity/require-content.ts';
+import NewsArticle from '#/components/news/news-article.astro';
+import NewsOverview from '#/components/news/news-overview.astro';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { type Article, type NewsPage, newsPlace } from '#/news.ts';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { newsQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 interface Props {
 	article?: Article;

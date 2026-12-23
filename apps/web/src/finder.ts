@@ -1,5 +1,9 @@
 import type { AgeRange } from '@hsv-web/shared';
 
+import { localize } from '#/sanity/localize.ts';
+import { getPhotoAttributes, type PhotoAttributes } from '#/sanity/photo.ts';
+import type { HomePageQueryResult } from '#/sanity/types.generated.ts';
+
 import {
 	type Department,
 	getAgeRange,
@@ -7,9 +11,6 @@ import {
 	getOfferTitle,
 	type OfferContext,
 } from './offers.ts';
-import { localize } from './sanity/localize.ts';
-import { getPhotoAttributes, type PhotoAttributes } from './sanity/photo.ts';
-import type { HomePageQueryResult } from './sanity/types.generated.ts';
 
 type FinderContent = NonNullable<NonNullable<HomePageQueryResult>['offers']>;
 

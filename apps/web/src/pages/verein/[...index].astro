@@ -3,14 +3,14 @@
    like the links to it. */
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 
-import ClubPage from '../../components/club-page.astro';
-import { clubPlace } from '../../components/club-place.ts';
-import { getLocaleFromPathname } from '../../i18n/utils.ts';
-import PageLayout from '../../layouts/page-layout.astro';
-import { client } from '../../sanity/client.ts';
-import { localize } from '../../sanity/localize.ts';
-import { clubQuery } from '../../sanity/queries.ts';
-import { requireContent } from '../../sanity/require-content.ts';
+import ClubPage from '#/components/club/club-page.astro';
+import { clubPlace } from '#/components/club/club-place.ts';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { clubQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
 export const getStaticPaths = (async () => {
 	const { page, roles } = await client.fetch(clubQuery);

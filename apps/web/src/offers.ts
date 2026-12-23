@@ -1,12 +1,12 @@
 import { type AgeRange, getAges, getBirthYears, getSeason } from '@hsv-web/shared';
 
-import type { Fact, FactEntry, OfferCardContent } from './components/types.ts';
-import type { Locale } from './i18n/config.ts';
-import { fillText, useTranslations } from './i18n/utils.ts';
-import { getOfferPath } from './sanity/links.ts';
-import { localize } from './sanity/localize.ts';
-import { requireContent } from './sanity/require-content.ts';
-import type { OffersQueryResult } from './sanity/types.generated.ts';
+import type { Fact, FactEntry, OfferCardContent } from '#/components/types.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { fillText, useTranslations } from '#/i18n/utils.ts';
+import { getOfferPath } from '#/sanity/links.ts';
+import { localize } from '#/sanity/localize.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { OffersQueryResult } from '#/sanity/types.generated.ts';
 
 export type OffersPage = NonNullable<OffersQueryResult['page']>;
 export type Department = OffersQueryResult['departments'][number];

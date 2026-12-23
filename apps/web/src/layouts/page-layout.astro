@@ -1,16 +1,16 @@
 ---
-import SiteFooter from '../components/site-footer.astro';
-import SiteHeader from '../components/site-header.astro';
-import ThemeHead from '../components/theme-head.astro';
-import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '../i18n/utils.ts';
-import { getFooterColumns, getMainNavigation } from '../navigation.ts';
-import { client } from '../sanity/client.ts';
-import { resolveLink } from '../sanity/links.ts';
-import { localize } from '../sanity/localize.ts';
-import { frameQuery } from '../sanity/queries.ts';
-import { requireContent } from '../sanity/require-content.ts';
+import SiteFooter from '#/components/layout/site-footer.astro';
+import SiteHeader from '#/components/layout/site-header.astro';
+import ThemeHead from '#/components/layout/theme-head.astro';
+import { getLocaleFromPathname, getLocalizedPath, useTranslations } from '#/i18n/utils.ts';
+import { getFooterColumns, getMainNavigation } from '#/navigation.ts';
+import { client } from '#/sanity/client.ts';
+import { resolveLink } from '#/sanity/links.ts';
+import { localize } from '#/sanity/localize.ts';
+import { frameQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
 
-import '../styles.css';
+import '#/styles.css';
 
 interface Props {
 	/** The name of the page; the home page has none. */

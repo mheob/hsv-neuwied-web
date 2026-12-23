@@ -258,6 +258,9 @@ catalogs:
     groq:
       specifier: ^7.1.0
       version: 7.1.0
+    jsdom:
+      specifier: ^31.3.0
+      version: 31.3.0
     react:
       specifier: ^19.3.1
       version: 19.3.1
@@ -439,6 +442,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0(@noble/hashes@2.5.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
