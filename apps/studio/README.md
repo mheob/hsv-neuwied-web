@@ -28,6 +28,7 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 | Contact: hero, text, questions; the topics with their addresses and the texts of all contact forms | „Startseite und Hauptseiten“ → „Kontakt“ |
 | News, club, partners: hero, text, questions | „Startseite und Hauptseiten“ |
 | Steps, trial training, fees, forms | „Startseite und Hauptseiten“ → „Mitglied werden“ |
+| The page for an unknown address: texts and up to four links | „Startseite und Hauptseiten“ → „Fehlerseite (404)“ |
 | Imprint, privacy and all other text pages | „Weitere Seiten“ |
 
 The pages under „Startseite und Hauptseiten“ and the header and footer exist exactly once. They cannot be deleted or copied. Names for screen readers, field labels and error messages of forms and the theme switch are part of the code.

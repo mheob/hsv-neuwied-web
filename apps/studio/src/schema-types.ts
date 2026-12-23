@@ -10,6 +10,7 @@ import { homePage } from './documents/home-page.ts';
 import { membershipPage } from './documents/membership-page.ts';
 import { navigation } from './documents/navigation.ts';
 import { newsArticle } from './documents/news-article.ts';
+import { notFoundPage } from './documents/not-found-page.ts';
 import { offersPage } from './documents/offers-page.ts';
 import { page } from './documents/page.ts';
 import { partner } from './documents/partner.ts';
@@ -35,6 +36,7 @@ export const documentTypes = [
 	clubPage,
 	membershipPage,
 	contactPage,
+	notFoundPage,
 	navigation,
 	footer,
 ];

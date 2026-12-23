@@ -17,11 +17,15 @@ const ownTypes = new Set<SitePageId>([
 ]);
 
 /** The pages with a fixed address. Most of them share one type. */
-export const pageSingletons: Singleton[] = sitePages.map(({ id, title }) => ({
-	id,
-	title,
-	type: ownTypes.has(id) ? id : 'sectionPage',
-}));
+export const pageSingletons: Singleton[] = [
+	...sitePages.map(({ id, title }) => ({
+		id,
+		title,
+		type: ownTypes.has(id) ? id : 'sectionPage',
+	})),
+	// Has no address: the website shows it at every address without a page.
+	{ id: 'notFoundPage', title: 'Fehlerseite (404)', type: 'notFoundPage' },
+];
 
 /** The parts of the site that surround every page. */
 export const frameSingletons: Singleton[] = [

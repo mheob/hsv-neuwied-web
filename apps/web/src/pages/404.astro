@@ -1,0 +1,44 @@
+---
+/* Shown at every address without a page. The Worker answers it with the status 404
+   (`not_found_handling` in `wrangler.jsonc`). */
+import ButtonLink from '#/components/base/button-link.astro';
+import Eyebrow from '#/components/base/eyebrow.astro';
+import { getLocaleFromPathname } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { resolveLinks } from '#/sanity/links.ts';
+import { localize } from '#/sanity/localize.ts';
+import { notFoundPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const place = '„Startseite und Hauptseiten“ → „Fehlerseite (404)“';
+const page = requireContent(await client.fetch(notFoundPageQuery), place);
+const title = requireContent(localize(page.title, locale), `${place} → „Überschrift“`);
+const eyebrow = localize(page.eyebrow, locale);
+const links = resolveLinks(page.links, locale);
+---
+
+<PageLayout isIndexed={false} isStretched title={title}>
+	{/* Fills a tall window; the space above and below the text stays the same. */}
+	<div class="flex grow flex-col">
+		<div class="night-area">
+			<div class="page-container py-12 md:py-18">
+				{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
+				<h1 class="headline-section mt-5 wrap-break-word whitespace-pre-line">{title}</h1>
+			</div>
+		</div>
+		<div class="flex grow flex-col justify-center">
+			<div class="page-container w-full py-12 md:py-18">
+				<p class="text-lead max-w-180">{localize(page.lead, locale)}</p>
+				<div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+					{links.map(({ href, label }, index) => (
+						<ButtonLink href={href} variant={index === 0 ? 'filled' : 'outline'}>
+							{label}
+						</ButtonLink>
+					))}
+				</div>
+			</div>
+		</div>
+	</div>
+</PageLayout>
