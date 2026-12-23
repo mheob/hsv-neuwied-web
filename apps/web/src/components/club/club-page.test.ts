@@ -27,6 +27,7 @@ const page: ClubPageContent = {
 		vacant: text('Zurzeit nicht besetzt'),
 	},
 	questions: null,
+	search: null,
 	teaser: null,
 	title: text('Verein'),
 };

@@ -11,6 +11,7 @@ import {
 	reviewField,
 	stepsField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
@@ -42,6 +43,7 @@ export const membershipPage = defineType({
 	fields: [
 		{ ...defineTitleField('Titel'), group: 'hero' },
 		{ ...teaserField, group: 'hero' },
+		{ ...searchField, group: 'hero' },
 		{ ...heroField, group: 'hero' },
 		{ ...stepsField, group: 'hero' },
 		defineField({

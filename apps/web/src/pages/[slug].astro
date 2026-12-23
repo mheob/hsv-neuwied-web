@@ -26,6 +26,6 @@ const place = `„Seiten“ → „${localize(content.title, locale) ?? content.
 const title = requireContent(localize(content.title, locale), `${place} → „Titel“`);
 ---
 
-<PageLayout description={localize(content.teaser, locale)} title={title}>
+<PageLayout description={localize(content.teaser, locale)} search={content.search} title={title}>
 	<TextPage content={content} locale={locale} place={place} />
 </PageLayout>

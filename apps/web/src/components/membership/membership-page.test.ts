@@ -32,6 +32,7 @@ const emptyPage: MembershipContent = {
 		trial: text('Probetraining'),
 	},
 	questions: null,
+	search: null,
 	steps: null,
 	teaser: null,
 	title: null,

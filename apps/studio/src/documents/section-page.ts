@@ -8,6 +8,7 @@ import {
 	questionsField,
 	reviewField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 
@@ -28,6 +29,7 @@ export const sectionPage = defineType({
 		}),
 		questionsField,
 		downloadsField,
+		searchField,
 		reviewField,
 	],
 	icon: DashboardIcon,

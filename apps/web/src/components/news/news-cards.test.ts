@@ -29,6 +29,7 @@ describe('the card of a message', () => {
 			photo: null,
 			publishedAt: '2026-12-31T23:30:00Z',
 			relatedTo: null,
+			search: null,
 			slug: 'neue-antraege',
 			teaser: { _type: 'localeText', de: 'Kurz gesagt.' },
 			title: { _type: 'localeString', de: 'Neue Anträge' },

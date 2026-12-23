@@ -9,6 +9,7 @@ import {
 	reviewField,
 	slugField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
@@ -36,6 +37,7 @@ export const page = defineType({
 		questionsField,
 		downloadsField,
 		boardTopicField,
+		searchField,
 		reviewField,
 	],
 	icon: DocumentIcon,

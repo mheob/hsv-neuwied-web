@@ -32,7 +32,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
-const { addressesTitle, body, form, hero, questions, teaser, title } = page;
+const { addressesTitle, body, form, hero, questions, search, teaser, title } = page;
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const topics = getTopics(page, locale);
 const addressesHeading = localize(addressesTitle, locale);
@@ -41,6 +41,7 @@ const hasAside = localize(body, locale) !== undefined || addressesHeading !== un
 
 <PageLayout
 	description={localize(teaser, locale)}
+	search={search}
 	title={requireContent(localize(title, locale), `${contactPlace} → „Titel“`)}
 >
 	<PageHero content={hero} locale={locale} place={contactPlace} />

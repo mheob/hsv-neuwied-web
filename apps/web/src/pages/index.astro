@@ -33,6 +33,7 @@ const {
 	news,
 	offers,
 	partners: partnerSection,
+	search,
 	teaser,
 } = requireContent(home, place);
 // Without the page „Angebote“ the profiles do not exist either.
@@ -47,7 +48,7 @@ const finder =
 const finderLead = localize(offers?.lead, locale);
 ---
 
-<PageLayout description={localize(teaser, locale)}>
+<PageLayout description={localize(teaser, locale)} search={search}>
 	<PageHero content={hero} locale={locale} place={place} />
 	{offers && finder && (
 		<section

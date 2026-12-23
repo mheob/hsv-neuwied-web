@@ -24,6 +24,6 @@ const locale = getLocaleFromPathname(Astro.url.pathname);
 const title = requireContent(localize(page.title, locale), `${clubPlace} → „Titel“`);
 ---
 
-<PageLayout description={localize(page.teaser, locale)} title={title}>
+<PageLayout description={localize(page.teaser, locale)} search={page.search} title={title}>
 	<ClubPage locale={locale} page={page} roles={roles} />
 </PageLayout>

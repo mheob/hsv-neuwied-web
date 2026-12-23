@@ -30,6 +30,7 @@ const content: TextPageContent = {
 	eyebrow: { _type: 'localeString', de: 'Rechtliches' },
 	photo: null,
 	questions: null,
+	search: null,
 	slug: 'impressum',
 	teaser: null,
 	title: { _type: 'localeString', de: 'Impressum' },

@@ -10,17 +10,12 @@ import OffersOverview from '#/components/offers/offers-overview.astro';
 import { type ContactPage, getContactFormGroup, getContactFormTexts } from '#/contact.ts';
 import { getLocaleFromPathname } from '#/i18n/utils.ts';
 import PageLayout from '#/layouts/page-layout.astro';
-import {
-	type Department,
-	getOfferTitle,
-	type Group,
-	type OffersPage,
-	offersPlace,
-} from '#/offers.ts';
+import { type Department, type Group, type OffersPage, offersPlace } from '#/offers.ts';
 import { client } from '#/sanity/client.ts';
 import { localize } from '#/sanity/localize.ts';
 import { contactPageQuery, offersQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
+import { getProfileName, getYouthDescription } from '#/seo/meta.ts';
 
 interface Props {
 	/** Holds the texts of the contact form. Without it the profiles have none. */
@@ -55,13 +50,18 @@ const date = new Date();
 const title =
 	profile === undefined
 		? requireContent(localize(page.title, locale), `${offersPlace} → „Titel“`)
-		: getOfferTitle(profile.group, locale);
+		: getProfileName(profile.group, profile.department, locale);
 const formGroup = profile === undefined ? undefined : getContactFormGroup(profile.group);
 const hasForm = Boolean(contactPage) && formGroup !== undefined;
-const teaser = profile === undefined ? page.teaser : profile.group.teaser;
+const description =
+	profile === undefined
+		? localize(page.teaser, locale)
+		: (getYouthDescription(profile.group, profile.department, date, locale) ??
+			localize(profile.group.teaser, locale));
+const search = profile === undefined ? page.search : profile.group.search;
 ---
 
-<PageLayout description={localize(teaser, locale)} title={title}>
+<PageLayout description={description} search={search} title={title}>
 	{profile === undefined ? (
 		<OffersOverview date={date} departments={departments} locale={locale} page={page} />
 	) : (

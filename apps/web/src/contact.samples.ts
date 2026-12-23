@@ -12,6 +12,7 @@ export const contactPage: ContactPage = {
 	},
 	hero: null,
 	questions: null,
+	search: null,
 	teaser: null,
 	title: { _type: 'localeString', de: 'Kontakt' },
 	topics: [

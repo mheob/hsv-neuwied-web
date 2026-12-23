@@ -8,6 +8,7 @@ import {
 	questionsField,
 	reviewField,
 	teaserField,
+	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
 import { requireGerman, validateClubEmail } from '../lib/validation.ts';
@@ -65,6 +66,7 @@ export const contactPage = defineType({
 			type: 'localeString',
 		}),
 		{ ...questionsField, group: 'page' },
+		{ ...searchField, group: 'page' },
 		defineField({
 			description:
 				'Die Auswahl im Formular der Kontaktseite. Jedes Thema geht an eine eigene Adresse. In den Steckbriefen geht die Nachricht an die Adresse der Mannschaft oder Gruppe.',

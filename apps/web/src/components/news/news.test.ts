@@ -23,6 +23,7 @@ const article: Article = {
 	photo: null,
 	publishedAt: '2026-12-31T23:30:00Z',
 	relatedTo: null,
+	search: null,
 	slug: 'neue-antraege',
 	teaser: { _type: 'localeText', de: 'Kurz gesagt.' },
 	title: { _type: 'localeString', de: 'Neue Anträge' },
@@ -39,6 +40,7 @@ const page: NewsPage = {
 		title: { _type: 'localeText', de: 'Neues vom HSV' },
 	},
 	questions: null,
+	search: null,
 	teaser: null,
 	title: { _type: 'localeString', de: 'Aktuelles' },
 };

@@ -35,6 +35,7 @@ describe('news teaser', () => {
 		photo: null,
 		publishedAt: '2027-01-01T11:00:00Z',
 		relatedTo: null,
+		search: null,
 		slug: 'eins',
 		teaser: longText('Kurztext'),
 		title: text('Meldung eins'),
