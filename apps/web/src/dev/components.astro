@@ -76,14 +76,6 @@ const finderOffers = [
 ---
 
 <PageLayout title="Komponenten">
-	<Breadcrumbs
-		items={[
-			{ href: '#karten', label: 'Angebote' },
-			{ href: '#karten', label: 'Fußball Jugend' },
-			{ label: 'E-Jugend' },
-		]}
-		label="Brotkrumen"
-	/>
 	<Hero
 		eyebrow="Fußball · Jugend · Saison 2026/27"
 		lead="Komm einfach vorbei und trainier zweimal unverbindlich mit. Schuhe mitbringen, den Rest regeln wir."
@@ -91,6 +83,15 @@ const finderOffers = [
 	>
 		<ButtonLink href="#formular">Kontakt aufnehmen</ButtonLink>
 		<ButtonLink href="#karten" variant="outline">Mitglied werden</ButtonLink>
+		<Breadcrumbs
+			slot="breadcrumbs"
+			items={[
+				{ href: '#karten', label: 'Angebote' },
+				{ href: '#karten', label: 'Fußball Jugend' },
+				{ label: 'E-Jugend' },
+			]}
+			label="Brotkrumen"
+		/>
 	</Hero>
 
 	<section class="page-container py-18">
