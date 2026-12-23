@@ -1,0 +1,69 @@
+# Inhaltsvorlagen für die neue Website
+
+Diese Vorlagen füllen die Abteilungen aus. Sie wachsen während des Aufbaus mit; ändert sich das Inhaltsmodell in `apps/studio`, gehören sie mit angepasst. Die Felder folgen dem Inhaltsmodell in Sanity. `*` = Pflicht. Die Zeichen- und Wortzahlen sind Vorschläge, das Studio erzwingt sie nicht.
+
+## Gilt für alle Vorlagen
+
+- Abgabe an redaktion@hsv-neuwied.de bis: **[Termin]**
+- Texte in der Du-Form, kurz und ohne Vereinskürzel.
+- Schreibweisen: „Turnklötzchen“, „Danceaerobic“.
+- E-Mail-Adressen: nur Vereinsadressen (…@hsv-neuwied.de), keine privaten. Keine Telefonnummern oder Privatanschriften.
+- Fotos: als Originaldatei anhängen (nicht in Word einfügen, nicht über WhatsApp), Querformat, mindestens 2000 Pixel breit.
+- Fotos mit erkennbaren Personen nur mit Einwilligung **aller** Abgebildeten, bei Kindern und Jugendlichen schriftlich von den Eltern. Ohne Einwilligung kommt das Foto nicht auf die Website.
+- In Bildbeschreibungen keine Namen von Kindern.
+
+## A. Steckbrief Mannschaft oder Gruppe (je eine pro Mannschaft/Gruppe)
+
+| Feld | Hinweis | Eintrag |
+| --- | --- | --- |
+| Name * | z. B. „E-Jugend“ |  |
+| Art * | Jugendmannschaft, Seniorenmannschaft oder Gruppe/Kurs |  |
+| Altersklasse bzw. Alter * | Jugend: G bis A (keine Jahrgänge). Sonst: von/bis Jahre |  |
+| Kurztext * | 1–2 Sätze, höchstens 160 Zeichen: für wen, was macht es aus? |  |
+| Beschreibung | 80–150 Wörter: Wie läuft das Training, wer kann mitmachen? |  |
+| Trainingszeiten * | je Termin: Wochentag, Beginn, Ende, Sportstätte, ggf. Hinweis („nur im Winter“) |  |
+| Hinweis zum Training | z. B. was man zum ersten Training mitbringt |  |
+| Spielgemeinschaft | nur bei JSG: Verein und Website |  |
+| Link fussball.de | nur Fußballmannschaften |  |
+| Ansprechpersonen * | mindestens eine: Vor- und Nachname, Aufgabe (z. B. „Trainer“), Vereinsadresse. Mit ihrem Einverständnis zur Veröffentlichung |  |
+| Adresse für Anfragen | Vereinsadresse, an die das Kontaktformular der Gruppe geht |  |
+| Gruppenfoto | Dateiname |  |
+| Bildbeschreibung * (mit Foto) | ein Satz: Was ist zu sehen? |  |
+| Wer ist zu sehen? * (mit Foto) | niemand erkennbar / nur Erwachsene / auch Kinder oder Jugendliche |  |
+| Einwilligungen liegen vor * (mit Foto) | ja/nein, wo abgelegt |  |
+| Bildnachweis | Wer hat fotografiert? |  |
+
+Sportstätten (einmal gesammelt): Name, Straße, PLZ, Ort, Hinweis zur Anfahrt, Kartenlink.
+
+## B. Abteilung (Fußball, Turnen, Danceaerobic)
+
+| Feld             | Hinweis                                                   | Eintrag |
+| ---------------- | --------------------------------------------------------- | ------- |
+| Name *           |                                                           |         |
+| Kurztext *       | 1–2 Sätze, höchstens 160 Zeichen                          |         |
+| Ansprechpersonen | Name, Aufgabe (z. B. „Abteilungsleitung“), Vereinsadresse |         |
+| Foto             | mit den Foto-Angaben wie in A                             |         |
+
+## C. Vereinsseiten (Über uns, Ehrenamt)
+
+| Feld                      | Hinweis                                   | Eintrag |
+| ------------------------- | ----------------------------------------- | ------- |
+| Titel *                   |                                           |         |
+| Kurztext *                | 1–2 Sätze                                 |         |
+| Überschrift im Einstieg * | höchstens 6 Wörter                        |         |
+| Text im Einstieg *        | 1–2 Sätze                                 |         |
+| Haupttext                 | 150–300 Wörter, mit Zwischenüberschriften |         |
+| Häufige Fragen            | bis zu 5 Fragen mit Antwort               |         |
+| Downloads                 | Datei und Bezeichnung                     |         |
+| Foto                      | mit den Foto-Angaben wie in A             |         |
+
+## D. Partner (je Partner)
+
+| Feld                 | Hinweis                                     | Eintrag |
+| -------------------- | ------------------------------------------- | ------- |
+| Name *               |                                             |         |
+| Logo *               | SVG oder PNG mit durchsichtigem Hintergrund |         |
+| Website              |                                             |         |
+| Kurze Vorstellung    | 1–3 Sätze                                   |         |
+| Hauptpartner         | ja/nein                                     |         |
+| Darf auf die Website | Zusage des Partners liegt vor               |         |
