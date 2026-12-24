@@ -113,12 +113,20 @@ export const membershipPage = defineType({
 			group: 'forms',
 			title: 'Anträge auf Papier',
 		},
+		{
+			...downloadsField,
+			description: 'Was für alle Mitglieder gilt, z. B. Satzung, Datenschutz- und Beitragsordnung.',
+			group: 'forms',
+			name: 'rules',
+			title: 'Satzung und Ordnungen',
+		},
 		{ ...questionsField, group: 'questions' },
 		defineLabelsField({
 			fields: [
 				defineLabel('trial', 'Überschrift Probetraining', 'Probetraining'),
 				defineLabel('handIn', 'Überschrift der Abgabe', 'So gibst du den Antrag ab'),
 				defineLabel('forms', 'Überschrift der Anträge', 'Anträge auf Papier'),
+				defineLabel('rules', 'Überschrift der Satzung und Ordnungen', 'Satzung und Ordnungen'),
 				defineLabel('fees', 'Überschrift der Beiträge', 'Beiträge'),
 				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
 			],

@@ -14,6 +14,7 @@ import type {
 import PhotoFigure from '#/components/media/photo-figure.astro';
 import type { RichTextContent } from '#/components/types.ts';
 import type { Locale } from '#/i18n/config.ts';
+import { useTranslations } from '#/i18n/utils.ts';
 import { type Localized, localize } from '#/sanity/localize.ts';
 
 import TextLink from './text-link.astro';
@@ -22,6 +23,8 @@ interface Props {
 	/** A `localeRichText`, loaded with `richTextFields`. */
 	content: Localized<RichTextContent> | null | undefined;
 	locale: Locale;
+	/** Opens the links in a tab of their own, e.g. below a form, whose entries would be lost. */
+	opensNewTab?: boolean | undefined;
 }
 
 /** What the slots of `PortableText` get: the default component with its props. */
@@ -31,8 +34,9 @@ interface SlotContent<Node extends TypedObject> {
 	props: NodeProps<Node>;
 }
 
-const { content, locale } = Astro.props;
+const { content, locale, opensNewTab = false } = Astro.props;
 const blocks = localize(content, locale);
+const t = useTranslations(locale);
 
 const blockClasses: Record<string, string> = {
 	h2: 'text-heading font-display text-heading-m mt-6 font-bold hyphens-auto',
@@ -74,9 +78,18 @@ const components = { type: { photo: PhotoFigure as unknown as Component } };
 					}
 
 					const href = props.node.markDef.href;
+					// A mail opens in its own program, a tab for it would stay empty.
+					const hasOwnTab =
+						opensNewTab && typeof href === 'string' && !/^(?:mailto|tel):/iu.test(href);
 					return typeof href === 'string' ? (
-						<TextLink href={href} isExternal={/^https?:/iu.test(href)}>
+						<TextLink
+							href={href}
+							isExternal={/^https?:/iu.test(href)}
+							rel={hasOwnTab ? 'noopener' : undefined}
+							target={hasOwnTab ? '_blank' : undefined}
+						>
 							{children}
+							{hasOwnTab ? <span class="sr-only"> ({t('link.newTab')})</span> : null}
 						</TextLink>
 					) : (
 						children

@@ -5,7 +5,8 @@ import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
 import type { MembershipContent } from '#/components/types.ts';
 /* The way into the club below the opening of the page: the steps, then the online application,
-   trial training and handing in the application beside the paper forms and fees, then the questions.
+   the paper forms, trial training and handing in the application beside the rules of the club and the
+   fees, then the questions.
    Empty parts are left out. */
 import type { Locale } from '#/i18n/config.ts';
 import { resolveLink } from '#/sanity/links.ts';
@@ -20,8 +21,19 @@ interface Props {
 }
 
 const { locale, page } = Astro.props;
-const { downloads, fees, feesNote, handIn, handInButton, labels, online, questions, steps, trial } =
-	page;
+const {
+	downloads,
+	fees,
+	feesNote,
+	handIn,
+	handInButton,
+	labels,
+	online,
+	questions,
+	rules,
+	steps,
+	trial,
+} = page;
 const feesHeading = localize(labels?.fees, locale);
 const note = localize(feesNote, locale);
 // Without a published application there is no link, and then no way to it either.
@@ -60,6 +72,15 @@ const onlineText = localize(online?.text, locale);
 					</MembershipSection>
 				</div>
 			)}
+			{/* A link to the application leads to the online form, and here while there is none. */}
+			{downloads !== null && downloads.length > 0 && (
+				<MembershipSection
+					heading={localize(labels?.forms, locale)}
+					id={onlineLink === undefined ? 'antrag' : 'antrag-auf-papier'}
+				>
+					<DownloadList downloads={downloads} locale={locale} />
+				</MembershipSection>
+			)}
 			{localize(trial, locale) !== undefined && (
 				<MembershipSection heading={localize(labels?.trial, locale)} id="probetraining">
 					<RichText content={trial} locale={locale} />
@@ -77,13 +98,9 @@ const onlineText = localize(online?.text, locale);
 			)}
 		</div>
 		<div class="flex min-w-0 flex-[1_1_20rem] flex-col gap-10">
-			{/* A link to the application leads to the online form, and here while there is none. */}
-			{downloads !== null && downloads.length > 0 && (
-				<MembershipSection
-					heading={localize(labels?.forms, locale)}
-					id={onlineLink === undefined ? 'antrag' : 'antrag-auf-papier'}
-				>
-					<DownloadList downloads={downloads} locale={locale} />
+			{rules !== null && rules.length > 0 && (
+				<MembershipSection heading={localize(labels?.rules, locale)} id="ordnungen">
+					<DownloadList downloads={rules} locale={locale} />
 				</MembershipSection>
 			)}
 			{fees !== null && fees.length > 0 && (

@@ -47,6 +47,17 @@ async function choose(files: File[], position = 0): Promise<void> {
 	});
 }
 
+/** What the browser tells about files that are dragged over an element or dropped there. */
+function createDrag(type: string, files: File[]): Event {
+	const event = new Event(type, { bubbles: true, cancelable: true });
+	Object.defineProperty(event, 'dataTransfer', { value: { files, types: ['Files'] } });
+	return event;
+}
+
+function getDropBox(): HTMLElement | null | undefined {
+	return container.querySelector('input[type="file"]')?.parentElement;
+}
+
 async function answerPass(value: 'no' | 'yes'): Promise<void> {
 	await step(() => {
 		container.querySelector<HTMLInputElement>(`[name="wantsPass"][value="${value}"]`)?.click();
@@ -145,6 +156,37 @@ describe(UploadForm, () => {
 
 		expect(container.querySelector('ul')?.textContent).not.toContain('seite.jpg');
 		expect(container.querySelector('ul')?.textContent).toContain('bild.jpg');
+	});
+
+	it('takes files that are dropped onto the field', async () => {
+		await step(() => {
+			getDropBox()?.dispatchEvent(createDrag('dragover', []));
+		});
+
+		expect(getDropBox()?.className).toContain('border-accent');
+
+		await step(() => {
+			getDropBox()?.dispatchEvent(createDrag('dragleave', []));
+		});
+
+		expect(getDropBox()?.className).not.toContain('border-accent');
+
+		await step(() => {
+			getDropBox()?.dispatchEvent(
+				createDrag('drop', [new File(['1'], 'seite-1.jpg'), new File(['2'], 'seite-2.jpg')]),
+			);
+		});
+
+		expect(container.textContent).toContain('seite-1.jpg');
+		expect(container.textContent).toContain('seite-2.jpg');
+	});
+
+	it('keeps the page open when a file is dropped beside the field', () => {
+		const event = createDrag('drop', [new File(['1'], 'seite-1.jpg')]);
+		document.body.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(container.textContent).not.toContain('seite-1.jpg');
 	});
 
 	it('refuses a file nobody can open', async () => {

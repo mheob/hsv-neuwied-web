@@ -1,13 +1,14 @@
 import { useId, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { associations, homeAssociation } from '#/application/associations.ts';
 import { maxLength } from '#/application/check-entries.ts';
 import { countries, countryKeywords, homeCountry } from '#/application/countries.ts';
 import { answers, deregistrationDates, passKinds } from '#/application/entries.ts';
 import { CheckboxField } from '#/components/forms/checkbox-field.tsx';
 import { ComboboxField } from '#/components/forms/combobox-field.tsx';
 import { FieldMessages } from '#/components/forms/field-messages.tsx';
-import { TextField } from '#/components/forms/form-field.tsx';
+import { SelectField, TextField } from '#/components/forms/form-field.tsx';
 import { getDescribedBy } from '#/components/forms/get-described-by.ts';
 import { RadioCardGroup } from '#/components/forms/radio-card-group.tsx';
 
@@ -34,15 +35,19 @@ export function TransferSection(props: Readonly<SectionProps>) {
 					name="formerClub"
 					required
 				/>
-				<TextField
-					autoComplete="off"
+				<SelectField
+					defaultValue={homeAssociation}
 					error={getMessage(props, 'formerAssociation')}
-					hint={t('application.pass.associationHint')}
 					label={t('application.pass.association')}
-					maxLength={maxLength}
 					name="formerAssociation"
 					required
-				/>
+				>
+					{associations.map((name) => (
+						<option key={name} value={name}>
+							{name}
+						</option>
+					))}
+				</SelectField>
 				<TextField
 					autoComplete="off"
 					error={getMessage(props, 'lastMatch')}

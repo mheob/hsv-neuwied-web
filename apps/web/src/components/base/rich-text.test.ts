@@ -44,6 +44,21 @@ describe('a rich text', () => {
 		expect(html).toMatch(/href="mailto:a@example\.org"[^>]*>Mail<\/a>/u);
 	});
 
+	it('opens links in a tab of their own when asked to, but never a mail', async () => {
+		const html = await renderAstro(RichText, {
+			content: {
+				de: [linked('Datenschutz', '/datenschutz'), linked('Mail', 'mailto:a@example.org')],
+				en: null,
+			},
+			locale: 'de',
+			opensNewTab: true,
+		});
+
+		expect(html).toMatch(/href="\/datenschutz"[^>]*target="_blank"/u);
+		expect(html).toContain('(öffnet einen neuen Tab)');
+		expect(html.match(/target="_blank"/gu)).toHaveLength(1);
+	});
+
 	it('keeps other marks', async () => {
 		const html = await renderText(
 			block('Wichtig', { children: [{ _key: 'a', _type: 'span', marks: ['strong'], text: 'Ja' }] }),

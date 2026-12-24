@@ -30,10 +30,12 @@ const emptyPage: MembershipContent = {
 		forms: text('Anträge auf Papier'),
 		handIn: text('Abgabe'),
 		questions: text('Häufige Fragen'),
+		rules: text('Satzung und Ordnungen'),
 		trial: text('Probetraining'),
 	},
 	online: null,
 	questions: null,
+	rules: null,
 	search: null,
 	steps: null,
 	teaser: null,
@@ -95,14 +97,16 @@ describe('the membership page', () => {
 			feesNote: { _type: 'localeText', de: 'Ab 2027.' },
 			handIn: richText('Per Post.'),
 			questions: [{ _key: 'q', answer: richText('Ja.'), question: text('Geht das?') }],
+			rules: [{ description: null, id: 'r', title: text('Satzung'), url: '/satzung.pdf' }],
 			trial: richText('Komm vorbei.'),
 		});
 
-		for (const id of ['probetraining', 'abgabe', 'antrag', 'beitraege', 'fragen']) {
+		for (const id of ['probetraining', 'abgabe', 'antrag', 'beitraege', 'ordnungen', 'fragen']) {
 			expect(html).toContain(`id="${id}"`);
 		}
 
 		expect(html).toContain('href="/antrag.pdf"');
+		expect(html).toContain('href="/satzung.pdf"');
 		expect(html).toContain('20,00 € einmalig');
 		expect(html).toContain('Ab 2027.');
 		expect(html).toContain('Komm vorbei.');

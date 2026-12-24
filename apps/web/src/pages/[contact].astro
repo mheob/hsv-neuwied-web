@@ -86,7 +86,7 @@ const hasAside = localize(body, locale) !== undefined || addressesHeading !== un
 			texts={getContactFormTexts(page, locale)}
 			topics={topics.map(({ asksBirthYear, id, label }) => ({ asksBirthYear, id, label }))}
 		>
-			<RichText content={form?.privacyNote} locale={locale} />
+			<RichText content={form?.privacyNote} locale={locale} opensNewTab />
 		</ContactForm>
 	</div>
 	{questions !== null && questions.length > 0 && (
