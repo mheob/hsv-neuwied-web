@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { ageClasses, getAges, getBirthYears, getSeason } from './age-classes.ts';
+import { ageClasses, getAges, getBirthYears, getCalendarYear, getSeason } from './age-classes.ts';
 
 describe(getSeason, () => {
 	it('starts a new season on 1 July, German time', () => {
@@ -15,6 +15,13 @@ describe(getSeason, () => {
 
 	it('pads the second year of the label', () => {
 		expect(getSeason(new Date('2099-08-01T12:00:00+02:00')).label).toBe('2099/00');
+	});
+});
+
+describe(getCalendarYear, () => {
+	it('changes at midnight, German time', () => {
+		expect(getCalendarYear(new Date('2026-12-31T23:59:59+01:00'))).toBe(2026);
+		expect(getCalendarYear(new Date('2027-01-01T00:00:00+01:00'))).toBe(2027);
 	});
 });
 

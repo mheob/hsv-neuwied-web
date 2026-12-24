@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { type Finder, getFinder, getOffersForAge } from './finder.ts';
+import { type Finder, getFinder, getOffersForAge, getOfferYears } from './finder.ts';
 import { course, department, offersPage, youthTeam } from './offers.samples.ts';
 import { getOfferLabels } from './offers.ts';
 
@@ -32,7 +32,9 @@ function find(ages: Ages): Finder | undefined {
 }
 
 function findIds(minAge: number | null, maxAge: number | null): string[] {
-	return find([age('x', minAge, maxAge)])?.offers.map(({ id }) => id) ?? [];
+	const offers = find([age('x', minAge, maxAge)])?.offers ?? [];
+
+	return getOffersForAge(offers, 'x').map(({ id }) => id);
 }
 
 describe(getFinder, () => {
@@ -56,6 +58,7 @@ describe(getFinder, () => {
 			linkLabel: 'Zum Steckbrief',
 			photo: undefined,
 			title: 'E-Jugend',
+			years: { oldest: 2016, teamYoungest: 2017, youngest: 2017 },
 		});
 	});
 
@@ -81,6 +84,43 @@ describe(getFinder, () => {
 	it('finds nothing without ages or offers', () => {
 		expect(find(null)).toBeUndefined();
 		expect(getFinder([age('a', 1, 4)], [], context)).toBeUndefined();
+	});
+});
+
+describe(getOfferYears, () => {
+	const classes = [
+		['A', 2008],
+		['B', 2010],
+		['C', 2012],
+		['D', 2014],
+		['E', 2016],
+		['F', 2018],
+	] as const;
+
+	it.each(classes)('leads to the %s youth until the end of June', (ageClass, oldest) => {
+		const team = { ...youthTeam, ageClass };
+
+		expect(getOfferYears(team, new Date('2027-06-30T23:59:59+02:00'))).toStrictEqual({
+			oldest,
+			teamYoungest: oldest + 1,
+			youngest: oldest + 1,
+		});
+		expect(getOfferYears(team, new Date('2027-07-01T00:00:00+02:00')).oldest).toBe(oldest + 1);
+	});
+
+	it('leaves the youngest team open, but knows the years of its class', () => {
+		expect(getOfferYears({ ...youthTeam, ageClass: 'G' }, context.date)).toStrictEqual({
+			oldest: 2020,
+			teamYoungest: 2021,
+			youngest: null,
+		});
+	});
+
+	it('takes everybody who can have the right age in the calendar year', () => {
+		// From 3 to 6 years, in 2027.
+		expect(getOfferYears(course, context.date)).toStrictEqual({ oldest: 2020, youngest: 2024 });
+		expect(getOfferYears(seniorTeam, context.date)).toStrictEqual({ oldest: null, youngest: 2009 });
+		expect(getOfferYears(openCourse, context.date)).toStrictEqual({ oldest: null, youngest: null });
 	});
 });
 

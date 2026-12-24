@@ -50,6 +50,7 @@ export const homePageQuery = defineQuery(`
 			ages[]{ _key, isPreselected, label, maxAge, minAge },
 			lead,
 			links[]{ ${linkFields} },
+			noMatch,
 			title
 		},
 		partners{ links[]{ ${linkFields} }, title },

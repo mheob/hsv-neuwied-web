@@ -79,7 +79,11 @@ const finderOffers = [
 	{ ages: ['a', 'b'], description: 'Jahrgänge 2020 und 2021', id: '2', title: 'G-Jugend' },
 	{ ages: ['b'], description: 'Jahrgänge 2016 und 2017', id: '3', title: 'E-Jugend' },
 	{ ages: ['b'], description: 'Jahrgänge 2018 und 2019', id: '4', title: 'F-Jugend' },
-].map((offer) => ({ ...finderCard, ...offer }));
+].map((offer, index) => ({
+	...finderCard,
+	...offer,
+	years: { oldest: 2022 - index * 2, youngest: 2023 - index * 2 },
+}));
 
 const football = { id: 'f', title: 'Fußball' };
 const gymnastics = { id: 't', title: 'Turnen' };
@@ -193,6 +197,8 @@ const trainingPlan = {
 			locale="de"
 			offers={finderOffers}
 			photoSizes="100vw"
+			season="2026/27"
+			yearLimits={{ max: 2026, min: 1926 }}
 		/>
 	</section>
 

@@ -1,4 +1,4 @@
-import type { AgeRange } from '@hsv-web/shared';
+import { type AgeRange, getBirthYears, getCalendarYear, getSeason } from '@hsv-web/shared';
 
 import { localize } from '#/sanity/localize.ts';
 import { getPhotoAttributes, type PhotoAttributes } from '#/sanity/photo.ts';
@@ -9,6 +9,7 @@ import {
 	getAgeRange,
 	getOfferCard,
 	getOfferTitle,
+	type Group,
 	type OfferContext,
 } from './offers.ts';
 
@@ -20,12 +21,21 @@ export interface FinderAge {
 	label: string;
 }
 
+/** The birth years an offer is open to. `null` stands for no limit. */
+export interface OfferYears {
+	oldest: number | null;
+	/** Only for a youth team: the youngest of the two years that make up its age class. */
+	teamYoungest?: number;
+	youngest: number | null;
+}
+
 /** An offer with everything its card needs. */
 export interface FinderOffer extends ReturnType<typeof getOfferCard> {
 	/** The ids of the ages it fits. */
 	ages: string[];
 	id: string;
 	photo?: PhotoAttributes | undefined;
+	years: OfferYears;
 }
 
 export interface Finder {
@@ -33,13 +43,45 @@ export interface Finder {
 	/** The age that is selected when the page opens. */
 	initialAge: string;
 	offers: FinderOffer[];
+	/** The season of the youth teams, e.g. `2026/27`. */
+	season: string;
+	/** The birth years the field accepts. */
+	yearLimits: { max: number; min: number };
 }
+
+/** Nobody has to scroll to a birth year, so this only catches typing errors. */
+const highestAge = 100;
 
 function overlaps(first: AgeRange, second: AgeRange): boolean {
 	return (
 		(first.min ?? 0) <= (second.max ?? Number.POSITIVE_INFINITY) &&
 		(second.min ?? 0) <= (first.max ?? Number.POSITIVE_INFINITY)
 	);
+}
+
+/**
+ * Tells which birth years an offer is open to. A youth team goes by the season. For all others the age
+ * counts: somebody fits who can have the right age at some time of the calendar year.
+ *
+ * @param group - The team or group.
+ * @param date - The day the page is built.
+ * @returns The birth years.
+ */
+export function getOfferYears(group: Group, date: Date): OfferYears {
+	if (group.kind === 'youthTeam' && group.ageClass !== null) {
+		const years = getBirthYears(group.ageClass, getSeason(date).startYear);
+
+		return { ...years, teamYoungest: years.oldest + 1 };
+	}
+
+	const year = getCalendarYear(date);
+	const { max, min } = getAgeRange(group);
+
+	return {
+		// Who has not had the birthday yet is one year younger than the years suggest.
+		oldest: max === null ? null : year - max - 1,
+		youngest: min === null ? null : year - min,
+	};
 }
 
 /**
@@ -67,7 +109,8 @@ export function getFinder(
 	departments: readonly Department[],
 	context: OfferContext,
 ): Finder | undefined {
-	const { locale } = context;
+	const { date, locale } = context;
+	const year = getCalendarYear(date);
 	const choices = (ages ?? []).flatMap(({ _key, isPreselected, label, maxAge, minAge }) => {
 		const text = localize(label, locale);
 		return text === undefined
@@ -81,6 +124,7 @@ export function getFinder(
 			ages: choices.filter(({ range }) => overlaps(range, getAgeRange(group))).map(({ id }) => id),
 			id: group.id,
 			photo: getPhotoAttributes(group.photo ?? department.photo, locale),
+			years: getOfferYears(group, date),
 		})),
 	);
 
@@ -92,6 +136,8 @@ export function getFinder(
 		: {
 				ages: matching.map(({ id, label }) => ({ id, label })),
 				initialAge: initial.id,
-				offers: offers.filter((offer) => offer.ages.length > 0),
+				offers,
+				season: getSeason(date).label,
+				yearLimits: { max: year, min: year - highestAge },
 			};
 }

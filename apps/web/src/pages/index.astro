@@ -84,6 +84,7 @@ const finderLead = localize(offers?.lead, locale);
 				{...finder}
 				labelledBy={finderLead === undefined ? 'finder-titel' : 'finder-frage'}
 				locale={locale}
+				noMatch={localize(offers.noMatch, locale)}
 				photoSizes={offerPhotoSizes}
 			/>
 		</section>

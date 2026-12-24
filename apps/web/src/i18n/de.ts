@@ -246,6 +246,10 @@ export const de = {
 		birthYearsRange: '{oldest} und {youngest}',
 		breadcrumbs: 'Brotkrumen',
 		finderResult: 'Passende Angebote: {count}',
+		finderYear: 'oder Geburtsjahr',
+		finderYearError: 'Bitte gib ein Geburtsjahr mit vier Ziffern zwischen {min} und {max} ein.',
+		finderYearResult: 'Passende Angebote für den Jahrgang {year}: {count}',
+		finderYearTeams: 'Der Jahrgang {year} spielt in der Saison {season} hier: {teams}.',
 		moreOffers: 'Weitere Angebote',
 		// A word joiner and a no-break space: the time never breaks, only the line after the day.
 		time: '{start}–\u2060{end}\u00A0Uhr',
