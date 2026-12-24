@@ -42,6 +42,7 @@ describe('schema', () => {
 		expect(reviewedTypes).toStrictEqual([
 			'department',
 			'group',
+			'venue',
 			'person',
 			'newsArticle',
 			'page',

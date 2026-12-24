@@ -27,6 +27,7 @@ import NewsCard from '#/components/news/news-card.astro';
 import OfferCard from '#/components/offers/offer-card.astro';
 import OfferFinder from '#/components/offers/offer-finder.astro';
 import TrainingPlan from '#/components/offers/training-plan.astro';
+import VenueList from '#/components/offers/venue-list.astro';
 import PartnerCard from '#/components/partners/partner-card.astro';
 import PartnerTile from '#/components/partners/partner-tile.astro';
 import type { TextPageContent } from '#/components/types.ts';
@@ -83,6 +84,22 @@ const finderOffers = [
 const football = { id: 'f', title: 'Fußball' };
 const gymnastics = { id: 't', title: 'Turnen' };
 const trainingEntry = { href: '#', note: undefined, venue: 'Sportplatz Beispiel' };
+const venue = {
+	address: 'Musterstraße 1, 56564 Neuwied',
+	directions: undefined,
+	groups: [
+		{ days: 'Montag, Mittwoch', href: '#', id: '1', title: 'E-Jugend' },
+		{ days: 'Freitag', href: '#', id: '2', title: 'Danceaerobic' },
+	],
+	id: '1',
+	mapUrl: 'https://www.example.org',
+	photo: null,
+	title: 'Sportplatz Beispiel',
+};
+const venues = [
+	venue,
+	{ ...venue, directions: 'Der Eingang ist hinter der Schule.', id: '2', title: 'Turnhalle' },
+];
 const trainingPlan = {
 	days: [
 		{
@@ -152,6 +169,15 @@ const trainingPlan = {
 	<section class="page-container pb-18">
 		<h2 class="headline-section text-heading mb-6">Trainingsplan</h2>
 		<TrainingPlan {...trainingPlan} locale="de" />
+	</section>
+	<section class="page-container pb-18">
+		<h2 class="headline-section text-heading mb-6">Sportstätten</h2>
+		<VenueList
+			groupsLabel="Hier trainieren"
+			locale="de"
+			mapLabel="In der Karte öffnen"
+			venues={venues}
+		/>
 	</section>
 	<section class="page-container pb-18" id="finder">
 		<h2 class="headline-section text-heading mb-6" id="finder-titel">

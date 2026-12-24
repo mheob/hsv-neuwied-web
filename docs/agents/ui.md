@@ -26,6 +26,7 @@
 - Use the semantic colors (`bg-surface`, `text-heading`, …), they carry a light and a dark value; the palette (`blue-500`) and the `night` colors look the same in both themes. The theme follows the system unless `data-theme` on the root element forces one.
 - A new foreground color goes into the contrast pairs in `tokens.test.ts`.
 - Header, hero and footer are dark blue in both themes. They use the `night-area` utility, which switches the semantic colors inside to their dark values, so components need no variant for dark areas.
+- The last section of a page keeps the background of the page, never `bg-surface-subtle`: in the dark theme that is the blue of the footer, and the two would run together.
 
 ## Motion
 

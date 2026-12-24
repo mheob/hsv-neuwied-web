@@ -119,7 +119,7 @@ export const offersQuery = defineQuery(`{
 				endTime,
 				note,
 				startTime,
-				venue->{ city, directions, "id": _id, mapUrl, postalCode, street, title },
+				venue->{ city, directions, "id": _id, mapUrl, photo{ ${photoFields} }, postalCode, street, title },
 				weekday
 			}
 		},

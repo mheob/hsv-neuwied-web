@@ -37,7 +37,7 @@ Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Na
 | Einwilligungen liegen vor * (mit Foto) | ja/nein, wo abgelegt |  |
 | Bildnachweis | Wer hat fotografiert? |  |
 
-Sportstätten (einmal gesammelt): Name, Straße, PLZ, Ort, Hinweis zur Anfahrt, Kartenlink.
+Sportstätten (einmal gesammelt): Name, Straße, PLZ, Ort, Hinweis zur Anfahrt, Kartenlink, wenn vorhanden ein Foto mit denselben Angaben wie oben.
 
 ## B. Abteilung (Fußball, Turnen, Danceaerobic)
 

@@ -1,0 +1,59 @@
+---
+/* The venues of the club with address, way there and the groups that train there. The map is only a
+   link, never an embed. */
+import CardTitle from '#/components/base/card-title.astro';
+import TextLink from '#/components/base/text-link.astro';
+import PhotoImage from '#/components/media/photo-image.astro';
+import type { Locale } from '#/i18n/config.ts';
+import type { VenueCard } from '#/venues.ts';
+
+interface Props {
+	/** The line above the groups of a venue. */
+	groupsLabel: string;
+	locale: Locale;
+	/** The text of the link to the map. */
+	mapLabel: string;
+	venues: VenueCard[];
+}
+
+const { groupsLabel, locale, mapLabel, venues } = Astro.props;
+const photoSizes = '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw';
+---
+
+<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+	{venues.map(({ address, directions, groups, id, mapUrl, photo, title }) => (
+		<li class="bg-surface border-line border-t-accent flex flex-col border border-t-4">
+			{photo?.asset ? (
+				<div class="aspect-16/9 [&_img]:size-full [&_img]:object-cover">
+					<PhotoImage locale={locale} photo={photo} sizes={photoSizes} />
+				</div>
+			) : null}
+			<div class="flex grow flex-col p-6">
+				<CardTitle level={3}>{title}</CardTitle>
+				<p class="text-foreground-muted mt-1.5">{address}</p>
+				{directions === undefined ? null : (
+					<p class="text-foreground-muted text-small mt-1.5 whitespace-pre-line">{directions}</p>
+				)}
+				{mapUrl === null ? null : (
+					<p class="mt-1.5">
+						<TextLink aria-describedby={`ort-${id}`} href={mapUrl} isExternal>
+							{mapLabel}
+						</TextLink>
+						<span hidden id={`ort-${id}`}>
+							{title}
+						</span>
+					</p>
+				)}
+				<p class="eyebrow-small text-eyebrow border-line mt-5 border-t pt-5">{groupsLabel}</p>
+				<ul class="mt-2 flex flex-col gap-1.5">
+					{groups.map(({ days, href, title: group }) => (
+						<li class="flex flex-wrap items-baseline justify-between gap-x-3">
+							<TextLink href={href}>{group}</TextLink>
+							<span class="text-foreground-muted text-small">{days}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+		</li>
+	))}
+</ul>

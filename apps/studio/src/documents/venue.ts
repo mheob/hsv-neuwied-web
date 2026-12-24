@@ -1,6 +1,9 @@
 import { PinIcon } from '@sanity/icons/Pin';
 import { defineField, defineType } from 'sanity';
 
+import { reviewField } from '../lib/fields.ts';
+import { validateReview } from '../lib/review.ts';
+
 export const venue = defineType({
 	fields: [
 		defineField({
@@ -45,10 +48,18 @@ export const venue = defineType({
 			type: 'url',
 			validation: (rule) => rule.uri({ scheme: ['https'] }),
 		}),
+		defineField({
+			description: 'Steht auf dem Trainingsplan über der Sportstätte. Darf leer bleiben.',
+			name: 'photo',
+			title: 'Foto',
+			type: 'photo',
+		}),
+		reviewField,
 	],
 	icon: PinIcon,
 	name: 'venue',
-	preview: { select: { subtitle: 'street', title: 'title' } },
+	preview: { select: { media: 'photo', subtitle: 'street', title: 'title' } },
 	title: 'Sportstätte',
 	type: 'document',
+	validation: (rule) => rule.custom(validateReview),
 });
