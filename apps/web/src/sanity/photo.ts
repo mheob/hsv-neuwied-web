@@ -16,10 +16,13 @@ export type LogoContent = NonNullable<PartnersQueryResult[number]['logo']>;
 
 export interface PhotoAttributes {
 	alt: string;
+	/** Width and height of the cropped photo give the browser its ratio before it has loaded. */
+	height: number | undefined;
 	/** The part of the photo that stays visible when the page crops it, as CSS `object-position`. */
 	position: string;
 	src: string;
 	srcSet: string;
+	width: number | undefined;
 }
 
 const widths = [480, 768, 1200, 1600, 2000];
@@ -51,6 +54,27 @@ export function getPhotoPosition(photo: PhotoContent): string {
 	return hotspot === null ? '50% 50%' : `${toPercent(x, left, right)} ${toPercent(y, top, bottom)}`;
 }
 
+/** Sanity writes the size of an upload into its id: `image-<hash>-4000x3000-jpg`. */
+const uploadSize = /-(?<width>\d+)x(?<height>\d+)-/u;
+
+function getCroppedSize(
+	reference: string,
+	crop: PhotoContent['crop'],
+): Pick<PhotoAttributes, 'height' | 'width'> {
+	const groups = uploadSize.exec(reference)?.groups;
+
+	if (groups === undefined) {
+		return { height: undefined, width: undefined };
+	}
+
+	const { bottom = 0, left = 0, right = 0, top = 0 } = crop ?? {};
+
+	return {
+		height: Math.round(Number(groups.height) * (1 - top - bottom)),
+		width: Math.round(Number(groups.width) * (1 - left - right)),
+	};
+}
+
 /**
  * Builds the attributes of an image from a photo in Sanity, in several sizes.
  *
@@ -67,6 +91,7 @@ export function getPhotoAttributes(
 	}
 
 	const { asset, crop, hotspot } = photo;
+	const { _ref: reference } = asset;
 	const image = builder.image({
 		asset,
 		...(crop === null ? {} : { crop }),
@@ -75,6 +100,7 @@ export function getPhotoAttributes(
 	const getUrl = (width: number): string => image.width(width).fit('max').auto('format').url();
 
 	return {
+		...getCroppedSize(reference, crop),
 		alt: localize(photo.alt, locale) ?? '',
 		position: getPhotoPosition(photo),
 		src: getUrl(defaultWidth),

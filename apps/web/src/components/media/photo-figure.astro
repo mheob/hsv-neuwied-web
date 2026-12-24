@@ -18,10 +18,12 @@ const image = getPhotoAttributes(photo, locale);
 		<img
 			alt={image.alt}
 			class="h-auto w-full"
+			height={image.height}
 			loading="lazy"
 			sizes="(min-width: 48rem) 45rem, 100vw"
 			src={image.src}
 			srcset={image.srcSet}
+			width={image.width}
 		/>
 		{photo?.credit ? (
 			<figcaption class="text-foreground-soft text-small mt-2">{`© ${photo.credit}`}</figcaption>
