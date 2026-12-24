@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vite-plus/test';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { setUpFeeCalculator } from './fee-calculator.ts';
+import { setUpFeeCalculator, setUpFeeToggle } from './fee-calculator.ts';
 
 const yearlyPrices = {
 	activeAdult: 108,
@@ -124,5 +124,38 @@ describe('fee calculator', () => {
 		expect(getField('activeAdults').value).toBe('0');
 		expect(getElement('[data-yearly]').textContent).toBe('0,00\u00A0€ im Jahr');
 		expect(getElement('[data-rule]').hidden).toBe(true);
+	});
+});
+
+describe('fee toggle', () => {
+	beforeEach(() => {
+		location.hash = '';
+		Element.prototype.scrollIntoView = vi.fn<() => void>();
+		vi.stubGlobal('matchMedia', () => ({ matches: false }));
+		document.body.innerHTML =
+			'<button data-fee-toggle aria-expanded="false"></button><div hidden><section id="beitragsrechner"></section></div>';
+	});
+
+	it('shows the calculator, moves the focus there and hides it again', () => {
+		setUpFeeToggle(getElement('div'));
+		const button = getElement('button');
+
+		button.click();
+
+		expect(getElement('div').hidden).toBe(false);
+		expect(button.getAttribute('aria-expanded')).toBe('true');
+		expect(document.activeElement).toBe(getElement('section'));
+
+		button.click();
+
+		expect(getElement('div').hidden).toBe(true);
+		expect(button.getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('opens for a link to the calculator', () => {
+		location.hash = '#beitragsrechner';
+		setUpFeeToggle(getElement('div'));
+
+		expect(getElement('div').hidden).toBe(false);
 	});
 });

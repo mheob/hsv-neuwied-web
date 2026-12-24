@@ -141,3 +141,41 @@ export function setUpFeeCalculator(calculator: HTMLElement): void {
 	// Browsers keep what was typed when a page is reloaded.
 	update();
 }
+
+/**
+ * Lets a button show and hide the calculator. It is far away from the button on a phone, so the page
+ * scrolls there and the focus follows. A link to the calculator opens it as well.
+ *
+ * @param calculator - The outer element of `fee-calculator.astro`.
+ */
+export function setUpFeeToggle(calculator: HTMLElement): void {
+	const section = calculator.querySelector<HTMLElement>('section[id]');
+	const button = document.querySelector<HTMLButtonElement>('button[data-fee-toggle]');
+
+	if (section === null) {
+		return;
+	}
+
+	const show = (isShown: boolean): void => {
+		calculator.hidden = !isShown;
+		button?.setAttribute('aria-expanded', String(isShown));
+
+		if (isShown) {
+			const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			section.tabIndex = -1;
+			section.focus({ preventScroll: true });
+			calculator.scrollIntoView({ behavior: isCalm ? 'auto' : 'smooth', block: 'start' });
+		}
+	};
+	const followLink = (): void => {
+		if (location.hash === `#${section.id}`) {
+			show(true);
+		}
+	};
+
+	button?.addEventListener('click', () => {
+		show(calculator.hidden !== false);
+	});
+	globalThis.addEventListener('hashchange', followLink);
+	followLink();
+}

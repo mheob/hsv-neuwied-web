@@ -147,7 +147,7 @@ describe('the membership page', () => {
 		const unnamed = await render({ fees: allFees });
 
 		expect(complete).toContain('id="beitragsrechner"');
-		expect(complete).toContain('href="#beitragsrechner"');
+		expect(complete).toMatch(/<button[^>]+aria-controls="beitragsrechner"/u);
 		expect(incomplete).not.toContain('beitragsrechner');
 		expect(unnamed).not.toContain('beitragsrechner');
 	});
