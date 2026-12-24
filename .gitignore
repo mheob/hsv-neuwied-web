@@ -34,3 +34,5 @@ dist/
 .cache/cve-lite
 coverage
 .vitest/
+.lighthouseci/
+lighthouse-report/

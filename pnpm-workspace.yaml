@@ -23,6 +23,9 @@ minimumReleaseAgeExclude:
 
 overrides:
   vitest@*: "catalog:"
+  # Lighthouse CI pulls basic-ftp 5 through proxy-agent, its parser of directory listings can hang
+  # (GHSA-c475-qrg2-pj4r). Lighthouse CI never loads anything over FTP.
+  basic-ftp: ^6.2.6
   # svgo 4.1.0 (through astro) asks for css-select ^6, which pins css-what ^7 with advisories fixed in
   # 8.1.0. Drop these once svgo accepts css-select 7.
   "svgo>css-select": ^7.0.0
@@ -83,6 +86,9 @@ catalog:
   groq: ^7.1.0
   sanity: ^7.1.0
   styled-components: ^6.7.0
+
+  # Lighthouse in CI
+  "@lhci/cli": ^0.18.0
 
   # Hosting
   wrangler: 4.176.0

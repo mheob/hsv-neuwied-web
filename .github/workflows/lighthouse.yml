@@ -1,0 +1,190 @@
+name: Lighthouse
+
+# Measures the Cloudflare preview of a pull request, because only a deployment has the CDN and the
+# real headers. It reports and does not block: the check is not required for a merge.
+on:
+  pull_request:
+  # Measures any address on demand, by default the deployed website.
+  workflow_dispatch:
+    inputs:
+      url:
+        description: The base URL to measure
+        required: false
+        default: https://hsv-neuwied-web.alex-boehm.workers.dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Cloudflare raises no `deployment_status`. It reports the build as a check on the commit, and the
+  # summary of that check names the address of the preview.
+  preview:
+    name: Find the preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      checks: read
+    outputs:
+      url: ${{ steps.find.outputs.url }}
+    steps:
+      - name: Wait for the preview
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_URL: ${{ inputs.url }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$INPUT_URL" ]; then
+            echo "url=$INPUT_URL" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for _ in $(seq 60); do
+            check=$(gh api "repos/$REPOSITORY/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages" and .name == "Workers Builds: hsv-neuwied-web")][0] // empty' || true)
+            if [ "$(jq -r '.status // empty' <<< "$check")" = completed ]; then
+              url=$(jq -r '.output.summary // empty' <<< "$check" \
+                | sed -nE 's#^Preview URL: (https://[a-z0-9-]+-hsv-neuwied-web\.alex-boehm\.workers\.dev)$#\1#p' | sed -n 1p)
+              if [ -n "$url" ]; then
+                echo "Preview: $url"
+                echo "url=$url" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "::error::The build ended without a preview: $(jq -r '.conclusion' <<< "$check")"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "::error::No preview after ten minutes"
+          exit 1
+
+  measure:
+    name: Measure ${{ matrix.route }}
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One machine per route: side by side on one machine the routes would compete for its CPU. The
+    # routes are those of `ROUTES` in `apps/web/lighthouserc.cjs`. `report` names the artifact, whose
+    # name cannot contain a slash.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - route: /
+            report: home
+          - route: /angebote
+            report: angebote
+          - route: /angebote/g-jugend
+            report: profil
+          - route: /mitglied-werden
+            report: mitglied-werden
+          - route: /kontakt
+            report: kontakt
+    env:
+      LHCI_BASE_URL: ${{ needs.preview.outputs.url }}
+      LHCI_ROUTE: ${{ matrix.route }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # The first request of a new preview pays for cold caches, above all for the images of Sanity.
+      # `lhci autorun` below throws the result of this run away.
+      - name: Warm up the preview
+        continue-on-error: true
+        run: pnpm --filter @hsv-web/web exec lhci collect --numberOfRuns=1
+
+      # Lighthouse uses the Chrome of the runner image.
+      - name: Run Lighthouse
+        run: pnpm --filter @hsv-web/web run test:lighthouse
+
+      - name: Upload Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-report-${{ matrix.report }}
+          path: apps/web/lighthouse-report
+          retention-days: 7
+
+  # One table for all routes, in the job summary and as a comment on the pull request, and one check
+  # with a fixed name.
+  lighthouse:
+    name: Lighthouse
+    needs: [preview, measure]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The script needs only Node itself, so nothing is installed.
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Download Reports
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: lighthouse-reports
+          pattern: lighthouse-report-*
+
+      - name: Summarize Reports
+        continue-on-error: true
+        env:
+          LIGHTHOUSE_BASE_URL: ${{ needs.preview.outputs.url }}
+          LIGHTHOUSE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node apps/web/scripts/lighthouse-summary.ts lighthouse-reports > lighthouse-summary.md
+          cat lighthouse-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # The marker on the first line finds the comment of an earlier run, so a pull request carries
+      # one table, always the newest. Pull requests from forks and of Dependabot get a token that
+      # cannot write; they keep the table in the job summary.
+      - name: Comment on the Pull Request
+        if: ${{ github.event_name == 'pull_request' && hashFiles('lighthouse-summary.md') != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          [ -s lighthouse-summary.md ] || { echo "No report, no comment"; exit 0; }
+          comment=$(gh api --paginate "repos/$REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- lighthouse-scores -->"))) | .id' | sed -n 1p)
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment" -F body=@lighthouse-summary.md > /dev/null
+          else
+            gh api --method POST "repos/$REPOSITORY/issues/$PR/comments" -F body=@lighthouse-summary.md > /dev/null
+          fi
+
+      - name: Check the measurements
+        env:
+          RESULT: ${{ needs.measure.result }}
+        run: |
+          echo "The measurements ended with: $RESULT"
+          [ "$RESULT" = success ]

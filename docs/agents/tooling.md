@@ -21,3 +21,12 @@
 - Kodiak merges green pull requests with squash (its config lives in `mheob/.github`). Never rename the labels `bot 🤖`, `deps 📦` and `major ⚠️`.
 - A rule that misfires in Sonar is switched off in `sonar-project.properties`, never through "Accept" or "False positive" in the Sonar UI.
 - Snyk reads its policy per project, so the ignores for `apps/web` live in `apps/web/.snyk`, each with a reason and an expiry date.
+
+## Lighthouse
+
+- `lighthouse.yml` measures the Cloudflare preview of every pull request on an emulated phone: five routes, one job each, the median of five runs. The table lands as one comment in the pull request and in the job summary, the full reports are artifacts of the run.
+- Accessibility, best practices and SEO have to reach 100, otherwise `Lighthouse` fails. Performance (goal: 90) and the budgets for LCP, TBT and CLS only warn, because they vary between two runs on GitHub's machines. The check is not required, so it never blocks a merge.
+- The routes are listed twice, in `apps/web/lighthouserc.cjs` and in the matrix of the workflow. `/angebote/g-jugend` comes from Sanity: when its address changes, change both.
+- Cloudflare raises no deployment event. The workflow waits for the check `Workers Builds: hsv-neuwied-web` and reads the address of the preview from its summary.
+- `is-crawlable` is skipped, because previews are served with `noindex`.
+- By hand: start the workflow with an address, or run `LHCI_BASE_URL=<address> pnpm --filter @hsv-web/web run test:lighthouse`. Without a Chrome in the usual place, set `CHROME_PATH`.
