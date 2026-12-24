@@ -25,6 +25,7 @@ export function setUpFeeCalculator(calculator: HTMLElement): void {
 		activeYouth: readPrice('[data-kind="activeYouth"]'),
 		familyActive: readPrice('[data-kind="familyActive"]'),
 		familyChild: readPrice('[data-kind="familyChild"]'),
+		familyMaximum: readPrice('[data-reduction]'),
 		familyPassive: readPrice('[data-kind="familyPassive"]'),
 		footballAdmission: readPrice('[data-admission]'),
 		passive: readPrice('[data-kind="passive"]'),
@@ -75,8 +76,9 @@ export function setUpFeeCalculator(calculator: HTMLElement): void {
 			passiveChildren: read('passiveChildren'),
 			passiveYouths: read('passiveYouths'),
 		};
-		const { admission, counts, saving, yearly } = calculateFees(household, prices);
+		const { admission, counts, reduction, saving, yearly } = calculateFees(household, prices);
 		const admissionLine = find('[data-admission]');
+		const reductionLine = find('[data-reduction]');
 		const rule = find('[data-rule]');
 
 		showPrice('[data-yearly]', yearly);
@@ -84,6 +86,11 @@ export function setUpFeeCalculator(calculator: HTMLElement): void {
 		showPrice('[data-admission]', admission);
 		if (admissionLine !== null) {
 			admissionLine.hidden = admission === 0;
+		}
+
+		if (reductionLine !== null) {
+			reductionLine.hidden = reduction === 0;
+			setText(reductionLine.querySelector('[data-sum]'), formatPrice(-reduction, locale));
 		}
 
 		let members = 0;

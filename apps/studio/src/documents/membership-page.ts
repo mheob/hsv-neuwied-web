@@ -31,6 +31,7 @@ const feeKinds = [
 	{ title: 'Familienmitglied aktiv', value: 'familyActive' },
 	{ title: 'Familienmitglied passiv ab 16', value: 'familyPassive' },
 	{ title: 'Familienmitglied passiv unter 16', value: 'familyChild' },
+	{ title: 'Höchstbetrag je Familie', value: 'familyMaximum' },
 	{ title: 'Aufnahmegebühr Fußball', value: 'footballAdmission' },
 ];
 
