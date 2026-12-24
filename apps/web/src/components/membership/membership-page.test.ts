@@ -57,6 +57,7 @@ const allFees = [
 	fee('familyActive', 102),
 	fee('familyPassive', 42),
 	fee('familyChild', 0),
+	fee('familyMaximum', 408),
 	fee('footballAdmission', 20, 'once'),
 ];
 

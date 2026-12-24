@@ -446,6 +446,7 @@ export type MembershipPage = {
       | "familyActive"
       | "familyPassive"
       | "familyChild"
+      | "familyMaximum"
       | "footballAdmission";
     _type: "fee";
     _key: string;
@@ -4399,6 +4400,7 @@ export type MembershipPageQueryResult = {
       | "activeYouth"
       | "familyActive"
       | "familyChild"
+      | "familyMaximum"
       | "familyPassive"
       | "footballAdmission"
       | "passive"

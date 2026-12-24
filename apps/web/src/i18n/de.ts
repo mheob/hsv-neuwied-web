@@ -234,6 +234,7 @@ export const de = {
 		once: '{price} einmalig',
 		perHalfYear: 'Das sind {price} je Halbjahr.',
 		perYear: '{price} im Jahr',
+		reduction: 'Abzug durch den Höchstbetrag je Familie',
 		single: 'Es gelten die Einzelbeiträge.',
 	},
 	footer: {

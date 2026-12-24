@@ -14,6 +14,7 @@ const prices: FeePrices = {
 	activeYouth: 120,
 	familyActive: 102,
 	familyChild: 0,
+	familyMaximum: 408,
 	familyPassive: 42,
 	footballAdmission: 20,
 	passive: 54,
@@ -64,6 +65,19 @@ describe(calculateFees, () => {
 		expect(yearly).toBe(108 + 102 + 84);
 	});
 
+	it.each<[string, Partial<Household>, number, number]>([
+		['exactly the maximum', { activeAdults: 2, activeYouths: 2 }, 408, 0],
+		['five active members', { activeAdults: 2, activeYouths: 3 }, 408, 102],
+		['a passive member above it', { activeAdults: 2, activeYouths: 2, passiveYouths: 1 }, 408, 42],
+		['a third adult pays on top', { activeAdults: 3, activeYouths: 3 }, 516, 102],
+	])('limits the fees of a family: %s', (_, household, yearly, reduction) => {
+		expect(calculate(household)).toMatchObject({ reduction, yearly });
+	});
+
+	it('does not limit single fees', () => {
+		expect(calculate({ activeAdults: 5 })).toMatchObject({ reduction: 0, yearly: 540 });
+	});
+
 	it('keeps the single fees when they are cheaper', () => {
 		const result = calculate(
 			{ activeAdults: 1, activeYouths: 1 },
@@ -83,13 +97,15 @@ describe(calculateFees, () => {
 });
 
 describe(getFeePrices, () => {
-	const fees = [...yearlyKinds, 'footballAdmission' as const].map((kind) => ({
-		_key: kind,
-		interval: 'year' as const,
-		kind,
-		label: null,
-		price: prices[kind],
-	}));
+	const fees = [...yearlyKinds, 'familyMaximum' as const, 'footballAdmission' as const].map(
+		(kind) => ({
+			_key: kind,
+			interval: 'year' as const,
+			kind,
+			label: null,
+			price: prices[kind],
+		}),
+	);
 
 	it('collects the amount of each kind and ignores other fees', () => {
 		const other = { _key: 'x', interval: null, kind: null, label: null, price: 5 };

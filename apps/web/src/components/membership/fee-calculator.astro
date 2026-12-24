@@ -35,7 +35,7 @@ const household: Household = {
 	passiveChildren: 0,
 	passiveYouths: 0,
 };
-const { admission, counts, yearly } = calculateFees(household, prices);
+const { admission, counts, reduction, yearly } = calculateFees(household, prices);
 const groups = [
 	'activeAdults',
 	'passiveAdults',
@@ -143,6 +143,17 @@ const stepClass =
 							</span>
 						</li>
 					))}
+					<li
+						class="border-line flex justify-between gap-4 border-b py-2"
+						data-price={prices.familyMaximum}
+						data-reduction
+						hidden={reduction === 0}
+					>
+						<span>{t('fees.reduction')}</span>
+						<span class="shrink-0" data-sum>
+							{formatPrice(-reduction, locale)}
+						</span>
+					</li>
 				</ul>
 				<p
 					class="text-heading mt-4 font-medium"

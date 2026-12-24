@@ -35,13 +35,16 @@ export interface Household {
 	passiveYouths: number;
 }
 
-export type FeeCounts = Readonly<Record<FeeKind, number>>;
+/** The maximum limits a sum, nobody pays it as a fee of their own. */
+export type FeeCounts = Readonly<Record<Exclude<FeeKind, 'familyMaximum'>, number>>;
 
 export interface FeeResult {
 	/** Paid once, on top of the yearly fee. */
 	admission: number;
 	/** How many members pay which fee. */
 	counts: FeeCounts;
+	/** What the maximum takes off the fees of a family, 0 below it. */
+	reduction: number;
 	/** What the family membership saves in a year, 0 without one. */
 	saving: number;
 	yearly: number;
@@ -69,6 +72,16 @@ function getYearly(counts: FeeCounts, prices: FeePrices): number {
 		counts.familyPassive * prices.familyPassive +
 		counts.familyChild * prices.familyChild
 	);
+}
+
+/** How far the fees of the family members are above the maximum. Adults outside the family do not count. */
+function getReduction(counts: FeeCounts, prices: FeePrices): number {
+	const family =
+		counts.familyActive * prices.familyActive +
+		counts.familyPassive * prices.familyPassive +
+		counts.familyChild * prices.familyChild;
+
+	return Math.max(family - prices.familyMaximum, 0);
 }
 
 function countSingleFees(household: Household): FeeCounts {
@@ -115,13 +128,16 @@ export function calculateFees(household: Household, prices: FeePrices): FeeResul
 	const single = countSingleFees(household);
 	const singleYearly = getYearly(single, prices);
 	let counts = single;
+	let reduction = 0;
 	let yearly = singleYearly;
 
 	for (const family of countFamilyFees(household)) {
-		const familyYearly = getYearly(family, prices);
+		const familyReduction = getReduction(family, prices);
+		const familyYearly = getYearly(family, prices) - familyReduction;
 
 		if (familyYearly < yearly) {
 			counts = family;
+			reduction = familyReduction;
 			yearly = familyYearly;
 		}
 	}
@@ -134,6 +150,7 @@ export function calculateFees(household: Household, prices: FeePrices): FeeResul
 	return {
 		admission: footballAdmission * prices.footballAdmission,
 		counts: { ...counts, footballAdmission },
+		reduction,
 		saving: singleYearly - yearly,
 		yearly,
 	};
@@ -159,6 +176,7 @@ export function getFeePrices(fees: readonly Fee[] | null): FeePrices | undefined
 		activeYouth,
 		familyActive,
 		familyChild,
+		familyMaximum,
 		familyPassive,
 		footballAdmission,
 		passive,
@@ -168,6 +186,7 @@ export function getFeePrices(fees: readonly Fee[] | null): FeePrices | undefined
 		activeYouth === undefined ||
 		familyActive === undefined ||
 		familyChild === undefined ||
+		familyMaximum === undefined ||
 		familyPassive === undefined ||
 		footballAdmission === undefined ||
 		passive === undefined
@@ -177,6 +196,7 @@ export function getFeePrices(fees: readonly Fee[] | null): FeePrices | undefined
 				activeYouth,
 				familyActive,
 				familyChild,
+				familyMaximum,
 				familyPassive,
 				footballAdmission,
 				passive,

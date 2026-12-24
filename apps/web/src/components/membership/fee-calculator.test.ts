@@ -59,7 +59,7 @@ describe('fee calculator', () => {
 						([kind, price]) =>
 							`<li data-kind="${kind}" data-price="${price}"><b data-count></b><i data-sum></i></li>`,
 					)
-					.join('')}</ul>
+					.join('')}<li data-reduction data-price="408"><i data-sum></i></li></ul>
 				<p data-rule data-family="spart {price}" data-single="einzeln"></p>
 			</section>`;
 		setUpFeeCalculator(getElement('section'));
@@ -79,6 +79,20 @@ describe('fee calculator', () => {
 		getStep('passiveChildren', 1).click();
 
 		expect(getElement('[data-kind="familyChild"] [data-sum]').textContent).toBe('frei');
+	});
+
+	it('shows what the maximum takes off', () => {
+		for (let children = 0; children < 3; children += 1) {
+			getStep('activeYouths', 1).click();
+		}
+
+		expect(getElement('[data-reduction]').hidden).toBe(true);
+
+		getStep('activeYouths', 1).click();
+
+		expect(getElement('[data-reduction]').hidden).toBe(false);
+		expect(getElement('[data-reduction] [data-sum]').textContent).toBe('-102,00\u00A0€');
+		expect(getElement('[data-yearly]').textContent).toBe('408,00\u00A0€ im Jahr');
 	});
 
 	it('shows the admission fee only for new footballers', () => {
