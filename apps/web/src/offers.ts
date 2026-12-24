@@ -14,7 +14,7 @@ export type Group = Department['groups'][number];
 
 type LabelFields = NonNullable<OffersPage['labels']>;
 type TrainingTime = NonNullable<Group['trainingTimes']>[number];
-type Venue = NonNullable<TrainingTime['venue']>;
+export type Venue = NonNullable<TrainingTime['venue']>;
 
 export type OfferLabels = Record<keyof LabelFields, string>;
 
@@ -60,6 +60,8 @@ export function getOfferLabels(page: OffersPage, locale: Locale): OfferLabels {
 		season: get('season'),
 		training: get('training'),
 		venue: get('venue'),
+		venueGroups: get('venueGroups'),
+		venues: get('venues'),
 	};
 }
 
@@ -217,13 +219,22 @@ function getTrainingEntries(
 	});
 }
 
+/**
+ * Writes the address of a venue in one line.
+ *
+ * @param venue - The venue.
+ * @returns Street, postal code and town, as far as they are known.
+ */
+export function getAddress({ city, postalCode, street }: Venue): string {
+	return toNotes([street, toNotes([postalCode, city]).join(' ')]).join(', ');
+}
+
 function getVenueEntry(venue: Venue, labels: OfferLabels, locale: Locale): FactEntry {
-	const { city, directions, mapUrl, postalCode, street, title } = venue;
-	const town = toNotes([postalCode, city]).join(' ');
+	const { directions, mapUrl, title } = venue;
 
 	return {
 		link: mapUrl === null ? undefined : { href: mapUrl, isExternal: true, label: labels.map },
-		notes: toNotes([toNotes([street, town]).join(', '), localize(directions, locale)]),
+		notes: toNotes([getAddress(venue), localize(directions, locale)]),
 		value: title ?? '',
 	};
 }

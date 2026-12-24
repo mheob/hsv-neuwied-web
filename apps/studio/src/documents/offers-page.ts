@@ -48,6 +48,12 @@ export const offersPage = defineType({
 				defineLabel('age', 'Eckdaten: Alter', 'Alter'),
 				defineLabel('training', 'Eckdaten: Training', 'Training'),
 				defineLabel('venue', 'Eckdaten: Ort', 'Ort'),
+				defineLabel(
+					'venues',
+					'Überschrift der Sportstätten auf dem Trainingsplan',
+					'Unsere Sportstätten',
+				),
+				defineLabel('venueGroups', 'Sportstätten: Wort über den Gruppen', 'Hier trainieren'),
 				defineLabel('map', 'Link zur Karte', 'In der Karte öffnen'),
 				defineLabel('fixtures', 'Eckdaten: Spielbetrieb', 'Spielbetrieb'),
 				defineLabel('fixturesLink', 'Link zum Spielplan', 'Spielplan auf fussball.de'),
