@@ -28,7 +28,7 @@ const steps = content?.steps ?? [];
 		class="text-night-foreground relative overflow-hidden bg-blue-500 scheme-dark"
 	>
 		{image && (
-			<div class="aspect-4/3 w-full sm:aspect-video lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:h-full lg:w-[55%] lg:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] [&_img]:size-full [&_img]:object-cover">
+			<div class="slant-photo aspect-4/3 w-full sm:aspect-video lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:h-full lg:w-[55%] [&_img]:size-full [&_img]:object-cover">
 				<ResponsivePhoto image={image} sizes="(min-width: 64rem) 55vw, 100vw" />
 			</div>
 		)}
@@ -37,7 +37,7 @@ const steps = content?.steps ?? [];
 				class={
 					image === undefined
 						? 'max-w-180 py-12 md:py-18'
-						: 'py-12 lg:ml-auto lg:flex lg:min-h-105 lg:w-[45%] lg:flex-col lg:justify-center lg:py-18 lg:pl-8'
+						: 'slant-text py-12 lg:ml-auto lg:flex lg:min-h-105 lg:w-[45%] lg:flex-col lg:justify-center lg:py-18 lg:pl-12 xl:pl-20'
 				}
 			>
 				<h2 class="headline-section wrap-break-word hyphens-auto" id="mitglied-titel">
@@ -74,3 +74,26 @@ const steps = content?.steps ?? [];
 		</div>
 	</section>
 )}
+
+<style>
+	/* The text follows the edge of the photo: the column is sheared and every block sheared back, so
+	   the letters stay upright and only move sideways. The angle is the one of the edge. */
+	@media (min-width: 64rem) {
+		/* A gradient as mask keeps the edge at exactly this angle, however tall the section grows. */
+		.slant-photo {
+			mask-image: linear-gradient(
+				calc(90deg + var(--slant-angle)),
+				black calc(100% - 5rem),
+				transparent calc(100% - 5rem + 1px)
+			);
+		}
+
+		.slant-text {
+			transform: skewX(calc(-1 * var(--slant-angle)));
+		}
+
+		.slant-text :global(:is(h2, p, li, h2 ~ div)) {
+			transform: skewX(var(--slant-angle));
+		}
+	}
+</style>

@@ -111,8 +111,8 @@
 
 	--radius-round: 9999px;
 
-	/* The slant is always 8 degrees; sections and cards use a fixed offset. */
-	--spacing-slant-section: 6rem;
+	/* The slant is always 8 degrees (`--slant-angle`): build an edge from the angle, never from a
+	   fixed offset. This one is how far the panel of a stacked hero reaches into the photo. */
 	--spacing-slant-card: 2.5rem;
 
 	--container-page: 96rem;
