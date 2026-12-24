@@ -30,6 +30,7 @@ describe('schema', () => {
 			'clubPage',
 			'membershipPage',
 			'applicationPage',
+			'uploadPage',
 			'contactPage',
 			'notFoundPage',
 			'navigation',
@@ -50,6 +51,7 @@ describe('schema', () => {
 			'clubPage',
 			'membershipPage',
 			'applicationPage',
+			'uploadPage',
 			'contactPage',
 		]);
 	});

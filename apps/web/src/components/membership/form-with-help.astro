@@ -1,0 +1,42 @@
+---
+/* A form with the help and the questions beside it. */
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+import type { ApplicationPageQueryResult } from '#/sanity/types.generated.ts';
+
+import MembershipSection from './membership-section.astro';
+
+interface Props {
+	locale: Locale;
+	page: Pick<NonNullable<ApplicationPageQueryResult>, 'help' | 'labels' | 'questions'>;
+}
+
+const { locale, page } = Astro.props;
+const { help, labels, questions } = page;
+---
+
+<div class="bg-surface-subtle">
+	{/* The help comes first: on a phone people read it before they start. On a wide screen it stands
+	    beside the form together with the questions. */}
+	<div class="page-container grid items-start gap-x-12 gap-y-10 py-12 md:py-18 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+		{localize(help, locale) !== undefined && (
+			<div class="lg:col-start-2">
+				<MembershipSection heading={localize(labels?.help, locale)} id="hilfe">
+					<RichText content={help} locale={locale} />
+				</MembershipSection>
+			</div>
+		)}
+		<div class="max-w-220 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+			<slot />
+		</div>
+		{questions !== null && questions.length > 0 && (
+			<div class="lg:col-start-2">
+				<MembershipSection heading={localize(labels?.questions, locale)} id="fragen">
+					<QuestionList locale={locale} questions={questions} />
+				</MembershipSection>
+			</div>
+		)}
+	</div>
+</div>

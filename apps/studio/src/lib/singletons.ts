@@ -15,6 +15,7 @@ const ownTypes = new Set<SitePageId>([
 	'homePage',
 	'membershipPage',
 	'offersPage',
+	'uploadPage',
 ]);
 
 /** The pages with a fixed address. Most of them share one type. */

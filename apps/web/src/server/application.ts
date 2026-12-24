@@ -1,9 +1,17 @@
-import { storeApplication, type StoreEnvironment } from './application-store.ts';
+import {
+	storeApplication,
+	type StoredApplication,
+	type StoredFile,
+	type StoreEnvironment,
+} from './application-store.ts';
+import { type MailEnvironment, sendMail } from './mail.ts';
 import { isFromElsewhere, isTooFast, type Limiter, readForm } from './requests.ts';
 
-export interface ApplicationEnvironment extends StoreEnvironment {
+export interface ApplicationEnvironment extends MailEnvironment, StoreEnvironment {
 	/** Slows down who sends many applications in a short time. Missing in local tests. */
 	APPLICATION_LIMITER?: Limiter;
+	/** The club address that hears about a new application. */
+	APPLICATION_RECIPIENT?: string | undefined;
 }
 
 type Result = 'failed' | 'invalid' | 'stored' | 'too-many';
@@ -15,10 +23,10 @@ const statusCodes: Record<Result, number> = {
 	'too-many': 429,
 };
 
-/** A filled-in application has about 200 KB. */
-const maxBytes = 2_000_000;
+/** The page makes photos smaller, so this is enough for many pages. */
+const maxBytes = 15_000_000;
+const maxFiles = 10;
 const maxNameLength = 80;
-const pdfStart = '%PDF-';
 
 function getName(form: FormData, name: string): string | undefined {
 	const value = form.get(name);
@@ -27,33 +35,93 @@ function getName(form: FormData, name: string): string | undefined {
 	return text !== '' && text.length <= maxNameLength ? text : undefined;
 }
 
-async function getPdf(form: FormData): Promise<Blob | undefined> {
-	const file = form.get('application');
-	if (file === null || typeof file === 'string') {
+// Trusts the first bytes of a file, not the type the browser names.
+async function readFile(entry: File | string): Promise<StoredFile | undefined> {
+	if (typeof entry === 'string') {
+		return undefined;
+	}
+	const start = new Uint8Array(await entry.slice(0, 5).arrayBuffer());
+	if (new TextDecoder().decode(start) === '%PDF-') {
+		return { content: entry, type: 'application/pdf' };
+	}
+
+	return start[0] === 0xff && start[1] === 0xd8 && start[2] === 0xff
+		? { content: entry, type: 'image/jpeg' }
+		: undefined;
+}
+
+async function readApplication(form: FormData): Promise<StoredApplication | undefined> {
+	const firstName = getName(form, 'firstName');
+	const lastName = getName(form, 'lastName');
+	const entries = form.getAll('application');
+	const photoEntry = form.get('photo');
+	if (
+		firstName === undefined ||
+		lastName === undefined ||
+		entries.length === 0 ||
+		entries.length > maxFiles
+	) {
 		return undefined;
 	}
 
-	return (await file.slice(0, pdfStart.length).text()) === pdfStart ? file : undefined;
+	const read = await Promise.all(entries.map(async (entry) => readFile(entry)));
+	const files = read.filter((file) => file !== undefined);
+	const photo = photoEntry === null ? undefined : await readFile(photoEntry);
+	const isPhotoFine = photoEntry === null || photo?.type === 'image/jpeg';
+
+	return files.length === entries.length && isPhotoFine
+		? { files, firstName, lastName, photo }
+		: undefined;
+}
+
+// Without the name of the member, because mails stay longer than the application.
+async function announce(
+	environment: ApplicationEnvironment,
+	{ photo }: StoredApplication,
+	libraryUrl: string | undefined,
+	now: Date,
+): Promise<void> {
+	const received = new Intl.DateTimeFormat('de-DE', {
+		dateStyle: 'medium',
+		timeStyle: 'short',
+		timeZone: 'Europe/Berlin',
+	}).format(now);
+
+	try {
+		await sendMail(environment, {
+			subject: 'Website: Neuer Mitgliedsantrag',
+			text: [
+				'Über die Website wurde ein unterschriebener Mitgliedsantrag hochgeladen.',
+				'',
+				`Eingang: ${received} Uhr`,
+				`Passbild: ${photo === undefined ? 'nein' : 'ja'}`,
+				...(libraryUrl === undefined ? [] : [`Ablage: ${libraryUrl}`]),
+				'',
+				'Der Name des Ordners beginnt mit Datum und Uhrzeit des Eingangs.',
+				'Der Ordner wird 90 Tage nach dem Eingang automatisch endgültig gelöscht.',
+			].join('\n'),
+			to: environment.APPLICATION_RECIPIENT ?? '',
+		});
+	} catch (error) {
+		// The application is stored, so the applicant does not have to send it again.
+		console.error(error instanceof Error ? error.message : 'Sending the mail failed');
+	}
 }
 
 async function handleForm(request: Request, environment: ApplicationEnvironment): Promise<Result> {
 	const form = await readForm(request, maxBytes);
-	if (form === undefined) {
-		return 'invalid';
-	}
-
-	const firstName = getName(form, 'firstName');
-	const lastName = getName(form, 'lastName');
-	const pdf = await getPdf(form);
-	if (firstName === undefined || lastName === undefined || pdf === undefined) {
+	const application = form === undefined ? undefined : await readApplication(form);
+	if (application === undefined) {
 		return 'invalid';
 	}
 	if (await isTooFast(request, environment.APPLICATION_LIMITER)) {
 		return 'too-many';
 	}
 
+	const now = new Date();
 	try {
-		await storeApplication(environment, { firstName, lastName, pdf }, new Date());
+		const { libraryUrl } = await storeApplication(environment, application, now);
+		await announce(environment, application, libraryUrl, now);
 		return 'stored';
 	} catch (error) {
 		// The messages of `storeApplication` carry no entries of the applicant.
@@ -63,10 +131,10 @@ async function handleForm(request: Request, environment: ApplicationEnvironment)
 }
 
 /**
- * Takes the finished PDF of the application form and stores it in the protected SharePoint area. The
- * browser creates the PDF, because that takes more computing time than the Worker may use.
+ * Takes a signed application, stores it in the protected SharePoint area and tells the
+ * administration.
  *
- * @param request - The request with the PDF and the name of the member
+ * @param request - The request with the files and the name of the member
  * @param environment - The settings of the Worker
  * @returns The answer for the script of the form
  */

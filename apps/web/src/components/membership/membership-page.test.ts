@@ -23,6 +23,7 @@ const emptyPage: MembershipContent = {
 	fees: null,
 	feesNote: null,
 	handIn: null,
+	handInButton: null,
 	hero: null,
 	labels: {
 		fees: text('Beiträge'),

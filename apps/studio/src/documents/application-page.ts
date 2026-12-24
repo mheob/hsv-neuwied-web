@@ -59,6 +59,13 @@ export const applicationPage = defineType({
 					type: 'localeRichText',
 					validation: (rule) => rule.custom(requireGerman('Der Text ist erforderlich.')),
 				}),
+				defineField({
+					description:
+						'Führt nach dem Ausfüllen zum Hochladen. Er fehlt, solange sein Ziel nicht veröffentlicht ist.',
+					name: 'uploadButton',
+					title: 'Button zum Hochladen',
+					type: 'siteLink',
+				}),
 			],
 			group: 'form',
 			name: 'form',

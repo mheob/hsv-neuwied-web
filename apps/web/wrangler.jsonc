@@ -17,6 +17,8 @@
 	// Mail and applications through the club's Microsoft 365. `M365_CLIENT_ID` and
 	// `M365_CLIENT_SECRET` are secrets of the Worker, see `README.md`.
 	"vars": {
+		// Hears about every new application, without the name of the member.
+		"APPLICATION_RECIPIENT": "verwaltung@hsv-neuwied.de",
 		// The document library for the applications. Its id is no secret: only the app and the
 		// administration have access.
 		"M365_APPLICATIONS_DRIVE": "b!BH_G8w_MN0CdhTlXAFHgKLgWhPRkseBLu55VmLVKKtcFTGaYReeoSZ0dAG72xsr7",

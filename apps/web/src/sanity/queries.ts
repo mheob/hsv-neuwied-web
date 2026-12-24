@@ -241,7 +241,20 @@ export const newsQuery = defineQuery(`{
 /** The application as a form. */
 export const applicationPageQuery = defineQuery(`
 	*[_type == "applicationPage" && _id == "applicationPage"][0]{
-		form{ button, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title },
+		form{ button, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title, uploadButton{ ${linkFields} } },
+		help${localeRichText},
+		hero{ ${heroFields} },
+		labels,
+		questions[]{ _key, answer${localeRichText}, question },
+		search,
+		teaser,
+		title
+	}
+`);
+
+export const uploadPageQuery = defineQuery(`
+	*[_type == "uploadPage" && _id == "uploadPage"][0]{
+		form{ button, privacyNote${localeRichText}, success${localeRichText}, successTitle, title },
 		help${localeRichText},
 		hero{ ${heroFields} },
 		labels,
@@ -258,6 +271,7 @@ export const membershipPageQuery = defineQuery(`
 		fees[]{ _key, amount, label },
 		feesNote,
 		handIn${localeRichText},
+		handInButton{ ${linkFields} },
 		hero{ ${heroFields} },
 		labels,
 		online{ button{ ${linkFields} }, text, title },
@@ -294,7 +308,7 @@ export const clubQuery = defineQuery(`{
 
 /** When the documents behind the pages were last changed, for the sitemap. */
 export const lastModifiedQuery = defineQuery(`
-	*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "sectionPage", "clubPage", "contactPage",
+	*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",
 		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{
 		"id": _id,
 		"slug": slug.current,

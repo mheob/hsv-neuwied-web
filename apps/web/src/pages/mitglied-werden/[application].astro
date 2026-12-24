@@ -3,14 +3,14 @@
    the links to it. */
 import type { GetStaticPaths } from 'astro';
 
-import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
 import { ApplicationForm } from '#/components/forms/application/application-form.tsx';
 import PageHero from '#/components/layout/page-hero.astro';
-import MembershipSection from '#/components/membership/membership-section.astro';
+import FormWithHelp from '#/components/membership/form-with-help.astro';
 import { getLocaleFromPathname, useTranslations } from '#/i18n/utils.ts';
 import PageLayout from '#/layouts/page-layout.astro';
 import { client } from '#/sanity/client.ts';
+import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
 import { applicationPageQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
@@ -30,7 +30,7 @@ const { page } = Astro.props;
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const t = useTranslations(locale);
 const place = '„Startseite und Hauptseiten“ → „Online-Antrag“';
-const { help, labels, questions, search, teaser } = page;
+const { search, teaser } = page;
 const title = requireContent(localize(page.title, locale), `${place} → „Titel“`);
 const form = requireContent(page.form, `${place} → „Formular“`);
 const texts = {
@@ -41,6 +41,9 @@ const texts = {
 	),
 	title: requireContent(localize(form.title, locale), `${place} → „Überschrift“`),
 };
+const uploadLink = resolveLink(form.uploadButton, locale);
+const upload =
+	uploadLink === undefined ? undefined : { href: uploadLink.href, label: uploadLink.label };
 ---
 
 <PageLayout
@@ -51,35 +54,15 @@ const texts = {
 	title={title}
 >
 	<PageHero content={page.hero} locale={locale} place={place} />
-	<div class="bg-surface-subtle">
-		{/* The help comes first: on a phone people read it before they start. On a wide screen it stands
-		    beside the form together with the questions. */}
-		<div class="page-container grid items-start gap-x-12 gap-y-10 py-12 md:py-18 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
-			{localize(help, locale) !== undefined && (
-				<div class="lg:col-start-2">
-					<MembershipSection heading={localize(labels?.help, locale)} id="hilfe">
-						<RichText content={help} locale={locale} />
-					</MembershipSection>
-				</div>
-			)}
-			<div class="max-w-220 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-				{/* Only in the browser: without its script the form could not create the PDF, and the
-				    current day decides which questions it asks. */}
-				<ApplicationForm client:only="react" locale={locale} texts={texts}>
-					<noscript slot="fallback">
-						<p class="text-lead">{t('application.noScript')}</p>
-					</noscript>
-					<RichText content={form.privacyNote} locale={locale} />
-					<RichText content={form.result} locale={locale} slot="result" />
-				</ApplicationForm>
-			</div>
-			{questions !== null && questions.length > 0 && (
-				<div class="lg:col-start-2">
-					<MembershipSection heading={localize(labels?.questions, locale)} id="fragen">
-						<QuestionList locale={locale} questions={questions} />
-					</MembershipSection>
-				</div>
-			)}
-		</div>
-	</div>
+	<FormWithHelp locale={locale} page={page}>
+		{/* Only in the browser: without its script the form could not create the PDF, and the current
+		    day decides which questions it asks. */}
+		<ApplicationForm client:only="react" locale={locale} texts={texts} upload={upload}>
+			<noscript slot="fallback">
+				<p class="text-lead">{t('application.noScript')}</p>
+			</noscript>
+			<RichText content={form.privacyNote} locale={locale} />
+			<RichText content={form.result} locale={locale} slot="result" />
+		</ApplicationForm>
+	</FormWithHelp>
 </PageLayout>

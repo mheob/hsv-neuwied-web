@@ -19,11 +19,13 @@ interface Props {
 }
 
 const { locale, page } = Astro.props;
-const { downloads, fees, feesNote, handIn, labels, online, questions, steps, trial } = page;
+const { downloads, fees, feesNote, handIn, handInButton, labels, online, questions, steps, trial } =
+	page;
 const feesHeading = localize(labels?.fees, locale);
 const note = localize(feesNote, locale);
 // Without a published application there is no link, and then no way to it either.
 const onlineLink = resolveLink(online?.button, locale);
+const uploadLink = resolveLink(handInButton, locale);
 const hasForms = downloads !== null && downloads.length > 0;
 const onlineText = localize(online?.text, locale);
 ---
@@ -76,6 +78,11 @@ const onlineText = localize(online?.text, locale);
 			{localize(handIn, locale) !== undefined && (
 				<MembershipSection heading={localize(labels?.handIn, locale)} id="abgabe">
 					<RichText content={handIn} locale={locale} />
+					{uploadLink === undefined ? null : (
+						<ButtonLink class="mt-6" href={uploadLink.href}>
+							{uploadLink.label}
+						</ButtonLink>
+					)}
 				</MembershipSection>
 			)}
 		</div>

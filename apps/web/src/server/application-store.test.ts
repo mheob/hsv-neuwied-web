@@ -15,11 +15,9 @@ const environment = {
 };
 const drive = 'https://graph.microsoft.com/v1.0/drives/b!drive';
 const now = new Date('2027-04-15T02:17:00Z');
-const application = {
-	firstName: 'Zoë',
-	lastName: "O'Neil / Şahin",
-	pdf: new Blob(['%PDF-1.7'], { type: 'application/pdf' }),
-};
+const pdf = { content: new Blob(['%PDF-1.7']), type: 'application/pdf' as const };
+const jpeg = { content: new Blob(['JPEG']), type: 'image/jpeg' as const };
+const application = { files: [pdf], firstName: 'Zoë', lastName: "O'Neil / Şahin" };
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -59,17 +57,55 @@ describe(getFolderName, () => {
 
 describe(storeApplication, () => {
 	it('puts the PDF into a folder of its own', async () => {
-		answer(Response.json({ parentReference: { id: 'folder' } }, { status: 201 }));
+		const webUrl = 'https://example.sharepoint.com/sites/x/Dokumente/Ordner/Mitgliedsantrag.pdf';
+		answer(Response.json({ parentReference: { id: 'folder' }, webUrl }, { status: 201 }));
 
-		await expect(storeApplication(environment, application, now)).resolves.toBe('folder');
+		await expect(storeApplication(environment, application, now)).resolves.toStrictEqual({
+			folderId: 'folder',
+			libraryUrl: 'https://example.sharepoint.com/sites/x/Dokumente',
+		});
 
 		const [url, init] = fetchMock.mock.calls[1] ?? [];
 
 		expect(decodeURIComponent(typeof url === 'string' ? url : '')).toMatch(
 			/\/drives\/b!drive\/root:\/2027-04-15 04-17 O’Neil Şahin, Zoë \(.{8}\)\/Mitgliedsantrag\.pdf:\/content$/u,
 		);
-		expect(init).toMatchObject({ body: application.pdf, method: 'PUT' });
+		expect(init).toMatchObject({ body: pdf.content, method: 'PUT' });
 		expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token');
+	});
+
+	it('numbers the pages and adds the photo to the same folder', async () => {
+		const item = { parentReference: { id: 'folder' } };
+		answer(Response.json(item), Response.json(item), Response.json(item));
+
+		await storeApplication(environment, { ...application, files: [jpeg, jpeg], photo: jpeg }, now);
+
+		const paths = getCalls()
+			.slice(1)
+			.map((call) => decodeURIComponent(call).split('/').at(-2));
+		const folders = getCalls()
+			.slice(1)
+			.map((call) => call.split('/').at(-3));
+
+		expect(paths).toStrictEqual([
+			'Mitgliedsantrag 1.jpg:',
+			'Mitgliedsantrag 2.jpg:',
+			'Passbild.jpg:',
+		]);
+		expect(new Set(folders).size).toBe(1);
+	});
+
+	it('removes a folder that is not complete', async () => {
+		answer(
+			Response.json({ parentReference: { id: 'folder' } }),
+			Response.json({ error: { code: 'serviceNotAvailable' } }, { status: 503 }),
+			new Response(null, { status: 204 }),
+		);
+
+		await expect(
+			storeApplication(environment, { ...application, photo: jpeg }, now),
+		).rejects.toThrow('storing failed: 503');
+		expect(getCalls().at(-1)).toBe(`POST ${drive}/items/folder/permanentDelete`);
 	});
 
 	it('names missing settings', async () => {
@@ -165,7 +201,8 @@ describe(deleteExpiredApplications, () => {
 
 describe(checkStore, () => {
 	it('deletes only its own folder', async () => {
-		answer(Response.json({ parentReference: { id: 'test-folder' } }));
+		const item = { parentReference: { id: 'test-folder' } };
+		answer(Response.json(item), Response.json(item));
 		answer(
 			Response.json({ value: [{ createdDateTime: '2026-12-01T00:00:00Z', id: 'real' }] }),
 			new Response(null, { status: 204 }),
@@ -179,7 +216,7 @@ describe(checkStore, () => {
 	});
 
 	it('fails when Microsoft does not name the folder', async () => {
-		answer(Response.json({}));
+		answer(Response.json({}), Response.json({}));
 
 		await expect(checkStore(environment, now)).rejects.toThrow('names no folder');
 	});

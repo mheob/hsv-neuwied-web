@@ -56,12 +56,13 @@ Done once by a Global Administrator, or by somebody who may register apps and is
 
 ## Applications
 
-`/mitglied-werden/antrag` creates the filled-in PDF in the browser and sends it to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications. The page tries up to three times and says nothing about it, because the application signed on paper counts.
+`/mitglied-werden/antrag` creates the filled-in PDF in the browser and transmits nothing. After signing it on paper, applicants hand it in at `/mitglied-werden/hochladen`, together with the passport photo if they play football. The page makes photos smaller and sends everything to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications.
 
-- Each application is a folder at the top of the library, named after the time and the member. The administration opens or downloads the files there; there is no export.
+- Each upload is a folder at the top of the library, named after the time and the member. It contains `Mitgliedsantrag.pdf`, or `Mitgliedsantrag 1.jpg` and so on for photos of several pages, and `Passbild.jpg`. The administration opens or downloads the files there; there is no export.
+- `APPLICATION_RECIPIENT` gets a mail with the time and a link to the library, without the name of the member. If only the mail fails, the application is stored all the same and the failure is logged.
 - Once a night (`triggers` in `wrangler.jsonc`) the Worker deletes every folder that was created 90 days ago or earlier, past the recycle bin. This applies to everything at the top of the library, so nothing else may be kept there. A failed run is listed in Cloudflare: Workers & Pages → `hsv-neuwied-web` → Observability; the next night tries again.
 - What an applicant entered never appears in a log, and nothing of it goes to Sanity.
-- Against misuse: only PDF files up to 2 MB, at most five applications per minute and visitor (`APPLICATION_LIMITER`).
+- Against misuse: only PDF and JPEG files, at most ten and 15 MB together, and five uploads per minute and visitor (`APPLICATION_LIMITER`).
 
 ### Setup in SharePoint
 
