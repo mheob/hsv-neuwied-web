@@ -268,8 +268,9 @@ export const uploadPageQuery = defineQuery(`
 
 export const membershipPageQuery = defineQuery(`
 	*[_type == "membershipPage" && _id == "membershipPage"][0]{
+		calculator{ note, text, title },
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
-		fees[]{ _key, amount, label },
+		fees[]{ _key, interval, kind, label, price },
 		feesNote,
 		handIn${localeRichText},
 		handInButton{ ${linkFields} },

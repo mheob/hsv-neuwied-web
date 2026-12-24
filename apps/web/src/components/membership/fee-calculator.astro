@@ -1,0 +1,169 @@
+---
+/* Adds up the fees of a household. Astro builds the result for one active adult, the script updates it.
+   Nothing is stored or sent. Without JavaScript only the list of fees remains. */
+import {
+	calculateFees,
+	type FeeKind,
+	type FeePrices,
+	formatPrice,
+	type Household,
+	yearlyKinds,
+} from '#/fees.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { fillText, useTranslations } from '#/i18n/utils.ts';
+
+import MembershipSection from './membership-section.astro';
+
+interface Props {
+	/** The names of the fees, as in the list. */
+	feeLabels: Readonly<Partial<Record<FeeKind, string | undefined>>>;
+	heading: string;
+	locale: Locale;
+	/** Says that the fee regulations are binding. */
+	note?: string | undefined;
+	prices: FeePrices;
+	text?: string | undefined;
+}
+
+const { feeLabels, heading, locale, note, prices, text } = Astro.props;
+const t = useTranslations(locale);
+const household: Household = {
+	activeAdults: 1,
+	activeYouths: 0,
+	newFootballers: 0,
+	passiveAdults: 0,
+	passiveChildren: 0,
+	passiveYouths: 0,
+};
+const { admission, counts, yearly } = calculateFees(household, prices);
+const groups = [
+	'activeAdults',
+	'passiveAdults',
+	'activeYouths',
+	'passiveYouths',
+	'passiveChildren',
+	'newFootballers',
+] as const;
+const stepClass =
+	'border-primary text-heading bg-background hover:bg-selected focus-visible:bg-selected text-lead grid size-11 cursor-pointer place-items-center border-2 font-medium transition-colors aria-disabled:cursor-default aria-disabled:opacity-40';
+---
+
+<div
+	class="bg-surface-subtle border-accent border-t-6 p-6 md:p-8 noscript:hidden"
+	data-fee-calculator
+	data-free={t('fees.free')}
+	data-locale={locale}
+>
+	<MembershipSection heading={heading} id="beitragsrechner">
+		{text === undefined ? null : <p class="mb-6 max-w-180 whitespace-pre-line">{text}</p>}
+		<div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
+			<div class="flex flex-col">
+				{groups.map((group) => {
+					const label = t(`fees.groups.${group}`);
+
+					return (
+						<div class="border-line flex items-center justify-between gap-4 border-b py-3">
+							<label for={`beitrag-${group}`}>
+								<span class="text-heading block font-medium">{label}</span>
+								<span class="text-small text-foreground-muted">
+									{t(`fees.groups.${group}Hint`)}
+								</span>
+							</label>
+							<div class="flex shrink-0 items-center gap-1">
+								<button
+									aria-label={fillText(t('fees.fewer'), { group: label })}
+									class={stepClass}
+									data-step="-1"
+									type="button"
+								>
+									<span aria-hidden="true">−</span>
+								</button>
+								<input
+									autocomplete="off"
+									class="text-foreground text-lead h-11 w-10 bg-transparent text-center font-medium"
+									id={`beitrag-${group}`}
+									inputmode="numeric"
+									maxlength="1"
+									name={group}
+									type="text"
+									value={household[group]}
+								/>
+								<button
+									aria-label={fillText(t('fees.more'), { group: label })}
+									class={stepClass}
+									data-step="1"
+									type="button"
+								>
+									<span aria-hidden="true">+</span>
+								</button>
+							</div>
+						</div>
+					);
+				})}
+			</div>
+			<div>
+				<output class="block" for={groups.map((group) => `beitrag-${group}`).join(' ')}>
+					<span
+						class="font-display text-heading-l text-heading block font-extrabold italic"
+						data-text={t('fees.perYear')}
+						data-yearly
+					>
+						{fillText(t('fees.perYear'), { price: formatPrice(yearly, locale) })}
+					</span>
+					<span class="mt-1 block" data-half-year data-text={t('fees.perHalfYear')}>
+						{fillText(t('fees.perHalfYear'), { price: formatPrice(yearly / 2, locale) })}
+					</span>
+					<span
+						class="text-heading mt-1 block font-medium"
+						data-admission
+						data-price={prices.footballAdmission}
+						data-text={t('fees.admission')}
+						hidden={admission === 0}
+					>
+						{fillText(t('fees.admission'), { price: formatPrice(admission, locale) })}
+					</span>
+				</output>
+				<ul class="mt-5">
+					{yearlyKinds.map((kind) => (
+						<li
+							class="border-line flex justify-between gap-4 border-b py-2"
+							data-kind={kind}
+							data-price={prices[kind]}
+							hidden={counts[kind] === 0}
+						>
+							<span>
+								<span data-count>{counts[kind]}</span>
+								{' × '}
+								{feeLabels[kind]}
+							</span>
+							<span class="shrink-0" data-sum>
+								{prices[kind] === 0
+									? t('fees.free')
+									: formatPrice(counts[kind] * prices[kind], locale)}
+							</span>
+						</li>
+					))}
+				</ul>
+				<p
+					class="text-heading mt-4 font-medium"
+					data-family={t('fees.family')}
+					data-rule
+					data-single={t('fees.single')}
+				>
+					{t('fees.single')}
+				</p>
+				{note === undefined ? null : (
+					<p class="text-small text-foreground-muted mt-4 whitespace-pre-line">{note}</p>
+				)}
+			</div>
+		</div>
+	</MembershipSection>
+</div>
+
+<script>
+	import { setUpFeeCalculator } from './fee-calculator.ts';
+
+	for (const calculator of document.querySelectorAll<HTMLElement>('[data-fee-calculator]')) {
+		setUpFeeCalculator(calculator);
+	}
+</script>

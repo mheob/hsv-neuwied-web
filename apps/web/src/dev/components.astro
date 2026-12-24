@@ -24,6 +24,7 @@ import Hero from '#/components/layout/hero.astro';
 import PageHero from '#/components/layout/page-hero.astro';
 import TextPage from '#/components/layout/text-page.astro';
 import PhotoGallery from '#/components/media/photo-gallery.astro';
+import FeeCalculator from '#/components/membership/fee-calculator.astro';
 import ArticleCard from '#/components/news/article-card.astro';
 import NewsCard from '#/components/news/news-card.astro';
 import OfferCard from '#/components/offers/offer-card.astro';
@@ -222,6 +223,30 @@ const trainingPlan = {
 		}}
 		locale="de"
 	/>
+	<div class="page-container py-8">
+		<FeeCalculator
+			feeLabels={{
+				activeAdult: 'Aktiv ab 19',
+				activeYouth: 'Aktiv unter 19',
+				familyActive: 'Familienmitglied aktiv',
+				familyChild: 'Familienmitglied passiv unter 16',
+				familyPassive: 'Familienmitglied passiv ab 16',
+				passive: 'Passiv',
+			}}
+			heading="Beitragsrechner"
+			locale="de"
+			note="Beispielbeträge."
+			prices={{
+				activeAdult: 100,
+				activeYouth: 80,
+				familyActive: 60,
+				familyChild: 0,
+				familyPassive: 20,
+				footballAdmission: 10,
+				passive: 40,
+			}}
+		/>
+	</div>
 	<ClubHistory
 		content={{
 			stations: [2007, 2014, 2018, 2024].map((year) => ({
