@@ -1,4 +1,5 @@
 import { type Mail, type MailEnvironment, sendMail } from './mail.ts';
+import { isFromElsewhere, isTooFast, type Limiter, readForm } from './requests.ts';
 
 /** Who gets the messages of a form, written by `pages/contact-recipients.json.ts`. */
 export interface Recipient {
@@ -14,7 +15,7 @@ export interface ContactEnvironment extends MailEnvironment {
 	/** The static files in `dist`. */
 	ASSETS: { fetch: (request: Request) => Promise<Response> };
 	/** Slows down who sends many messages in a short time. Missing in local tests. */
-	CONTACT_LIMITER?: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
+	CONTACT_LIMITER?: Limiter;
 }
 
 interface Message {
@@ -123,29 +124,6 @@ function writeText(
 	].join('\n');
 }
 
-async function readForm(request: Request): Promise<FormData | undefined> {
-	const length = Number(request.headers.get('content-length') ?? Number.NaN);
-	if (Number.isNaN(length) || length > maxBytes) {
-		return undefined;
-	}
-
-	try {
-		return await request.formData();
-	} catch {
-		return undefined;
-	}
-}
-
-async function isTooFast(request: Request, environment: ContactEnvironment): Promise<boolean> {
-	const key = request.headers.get('cf-connecting-ip');
-	if (environment.CONTACT_LIMITER === undefined || key === null) {
-		return false;
-	}
-
-	const { success } = await environment.CONTACT_LIMITER.limit({ key });
-	return !success;
-}
-
 async function trySending(environment: ContactEnvironment, mail: Mail): Promise<boolean> {
 	try {
 		await sendMail(environment, mail);
@@ -161,7 +139,7 @@ async function handleForm(
 	request: Request,
 	environment: ContactEnvironment,
 ): Promise<{ path?: string; result: Result }> {
-	const form = await readForm(request);
+	const form = await readForm(request, maxBytes);
 	if (form === undefined) {
 		return { result: 'invalid' };
 	}
@@ -184,7 +162,7 @@ async function handleForm(
 	if (message === undefined) {
 		return { path, result: 'invalid' };
 	}
-	if (await isTooFast(request, environment)) {
+	if (await isTooFast(request, environment.CONTACT_LIMITER)) {
 		return { path, result: 'too-many' };
 	}
 
@@ -218,8 +196,7 @@ export async function handleContact(
 		);
 	}
 
-	const { origin } = new URL(request.url);
-	if ((request.headers.get('origin') ?? origin) !== origin) {
+	if (isFromElsewhere(request)) {
 		return Response.json({ result: 'invalid' }, { headers, status: 403 });
 	}
 

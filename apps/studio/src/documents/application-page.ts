@@ -2,6 +2,8 @@ import { ComposeIcon } from '@sanity/icons/Compose';
 import { defineField, defineType } from 'sanity';
 
 import {
+	defineLabel,
+	defineLabelsField,
 	defineTitleField,
 	heroField,
 	questionsField,
@@ -18,7 +20,6 @@ export const applicationPage = defineType({
 		{ ...defineTitleField('Titel'), group: 'page' },
 		{ ...teaserField, group: 'page' },
 		{ ...heroField, group: 'page' },
-		{ ...questionsField, group: 'page' },
 		{ ...searchField, group: 'page' },
 		defineField({
 			fields: [
@@ -65,11 +66,33 @@ export const applicationPage = defineType({
 			type: 'object',
 			validation: (rule) => rule.required().error('Die Texte des Formulars sind erforderlich.'),
 		}),
+		defineField({
+			description:
+				'Steht neben dem Formular, auf dem Handy darüber. Zum Beispiel, was man zum Ausfüllen bereithalten sollte.',
+			group: 'help',
+			name: 'help',
+			title: 'Hilfe',
+			type: 'localeRichText',
+		}),
+		{
+			...questionsField,
+			description: 'Stehen neben dem Formular, auf dem Handy darunter.',
+			group: 'help',
+		},
+		defineLabelsField({
+			fields: [
+				defineLabel('help', 'Überschrift der Hilfe', 'Das brauchst du'),
+				defineLabel('questions', 'Überschrift der Fragen', 'Häufige Fragen'),
+			],
+			group: 'help',
+			title: 'Überschriften',
+		}),
 		reviewField,
 	],
 	groups: [
 		{ default: true, name: 'page', title: 'Seite' },
 		{ name: 'form', title: 'Formular' },
+		{ name: 'help', title: 'Hilfe' },
 	],
 	icon: ComposeIcon,
 	name: 'applicationPage',

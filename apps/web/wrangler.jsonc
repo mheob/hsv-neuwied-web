@@ -14,16 +14,26 @@
 		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/*"],
 	},
-	// Mail through the club's Microsoft 365. `M365_CLIENT_ID` and `M365_CLIENT_SECRET` are secrets of
-	// the Worker, see `README.md`.
+	// Mail and applications through the club's Microsoft 365. `M365_CLIENT_ID` and
+	// `M365_CLIENT_SECRET` are secrets of the Worker, see `README.md`.
 	"vars": {
+		// The document library for the applications. Its id is no secret: only the app and the
+		// administration have access.
+		"M365_APPLICATIONS_DRIVE": "b!BH_G8w_MN0CdhTlXAFHgKLgWhPRkseBLu55VmLVKKtcFTGaYReeoSZ0dAG72xsr7",
 		"M365_SENDER": "website@hsv-neuwied.de",
 		"M365_TENANT": "hsv-neuwied.de",
 	},
-	// At most five messages per minute and visitor (`src/server/contact.ts`). The id only has to be
-	// unique within the Cloudflare account.
+	// Deletes the applications received 90 days ago (`src/server/application-store.ts`), every night.
+	"triggers": { "crons": ["17 2 * * *"] },
+	// At most five messages and five applications per minute and visitor (`src/server/requests.ts`).
+	// The ids only have to be unique within the Cloudflare account.
 	"ratelimits": [
 		{ "name": "CONTACT_LIMITER", "namespace_id": "3401", "simple": { "limit": 5, "period": 60 } },
+		{
+			"name": "APPLICATION_LIMITER",
+			"namespace_id": "3402",
+			"simple": { "limit": 5, "period": 60 },
+		},
 	],
 	"observability": { "enabled": true },
 	"preview_urls": true,

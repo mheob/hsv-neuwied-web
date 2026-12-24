@@ -21,7 +21,7 @@ async function load(url: string): Promise<Uint8Array> {
 }
 
 /**
- * Creates the filled-in application. The entries stay in the browser.
+ * Creates the filled-in application in the browser.
  *
  * @param entries - The entries, without errors.
  * @param today - The current day.

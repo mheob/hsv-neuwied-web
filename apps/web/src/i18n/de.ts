@@ -134,23 +134,23 @@ export const de = {
 			nationality: 'Staatsangehörigkeit',
 			nationalityEmpty: 'Kein Land gefunden',
 			nationalityHint: 'Tipp ein paar Buchstaben des Landes ein oder wähle es aus der Liste.',
-			photoHint: 'Mindestens eine Angabe ist nötig, beides zusammen geht auch.',
-			photoTitle: 'Foto für den Spielerpass',
 			photoByClub:
 				'Der Verein darf ein Foto von mir bzw. meinem Kind erstellen und nur zum Nachweis der Spielberechtigung nutzen. Das Foto wird nicht veröffentlicht.',
+			photoHint: 'Mindestens eine Angabe ist nötig, beides zusammen geht auch.',
 			photoOwn:
 				'Ich stelle das Foto selbst zur Verfügung und besitze die nötigen Bildrechte. Der Verein darf es zum Nachweis der Spielberechtigung nutzen.',
 			photoPublic:
 				'Das Spielerfoto darf auf FUSSBALL.DE und in Medien des Vereins und der Verbände veröffentlicht werden, zum Beispiel in Mannschaftslisten und Spielberichten.',
+			photoTitle: 'Foto für den Spielerpass',
 			suspension: 'Sperre (falls ja: von – bis)',
 			title: 'Spielberechtigung',
 			transferTitle: 'Vereinswechsel',
 			wants: 'Soll das Mitglied an Spielen teilnehmen und einen Spielerpass bekommen?',
 		},
 		pdf: {
-			noAccount: 'entfällt, der Beitrag wird über einen Gutschein bezahlt',
-			isMember: 'bereits Mitglied',
 			fileName: 'HSV-Mitgliedsantrag.pdf',
+			isMember: 'bereits Mitglied',
+			noAccount: 'entfällt, der Beitrag wird über einen Gutschein bezahlt',
 			noPass: 'Keine Spielberechtigung beantragt',
 		},
 		relatives: {
@@ -190,6 +190,14 @@ export const de = {
 			next: 'Weiter',
 			position: 'Schritt {number} von {count}',
 			skipped: '(entfällt)',
+		},
+		transferStatus: {
+			failed:
+				'Die Verwaltung hat deinen Antrag noch nicht erhalten. Bitte prüfe deine Internetverbindung und übertrag ihn noch einmal. Das fertige PDF kannst du auch so ausdrucken und abgeben.',
+			retry: 'Noch einmal übertragen',
+			sending: 'Dein Antrag wird an die Verwaltung übertragen …',
+			stored:
+				'Die Verwaltung hat deinen Antrag erhalten. Gültig wird er erst mit der Unterschrift auf Papier.',
 		},
 		working: 'PDF wird erstellt …',
 	},
@@ -250,12 +258,6 @@ export const de = {
 		// A word joiner and a no-break space: the time never breaks, only the line after the day.
 		time: '{start}–\u2060{end}\u00A0Uhr',
 	},
-	trainingPlan: {
-		allDepartments: 'Alle',
-		filter: 'Nach Abteilung filtern',
-		result: 'Angezeigte Trainingszeiten: {count}',
-		today: 'Heute',
-	},
 	partners: {
 		mainList: 'Hauptpartner',
 		otherList: 'Weitere Partner',
@@ -266,6 +268,12 @@ export const de = {
 		legend: 'Farbschema',
 		light: 'Hell',
 		system: 'System',
+	},
+	trainingPlan: {
+		allDepartments: 'Alle',
+		filter: 'Nach Abteilung filtern',
+		result: 'Angezeigte Trainingszeiten: {count}',
+		today: 'Heute',
 	},
 	weekdays: {
 		friday: 'Freitag',
