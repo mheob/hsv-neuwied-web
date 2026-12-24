@@ -4,8 +4,9 @@ import DownloadList from '#/components/base/download-list.astro';
 import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
 import type { MembershipContent } from '#/components/types.ts';
-/* The way into the club below the opening of the page: the steps, then both ways to apply, trial
-   training and handing in the application beside the fees, then the questions. Empty parts are left out. */
+/* The way into the club below the opening of the page: the steps, then the online application,
+   trial training and handing in the application beside the paper forms and fees, then the questions.
+   Empty parts are left out. */
 import type { Locale } from '#/i18n/config.ts';
 import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
@@ -26,7 +27,6 @@ const note = localize(feesNote, locale);
 // Without a published application there is no link, and then no way to it either.
 const onlineLink = resolveLink(online?.button, locale);
 const uploadLink = resolveLink(handInButton, locale);
-const hasForms = downloads !== null && downloads.length > 0;
 const onlineText = localize(online?.text, locale);
 ---
 
@@ -50,24 +50,14 @@ const onlineText = localize(online?.text, locale);
 <div class="page-container flex flex-col gap-12 py-12 md:py-18">
 	<div class="flex flex-wrap items-start gap-12">
 		<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-10">
-			{/* Both ways to apply share one target, so that a link to it never skips the online form. */}
-			{(onlineLink !== undefined || hasForms) && (
-				<div class="flex scroll-mt-6 flex-col gap-10" id="antrag">
-					{onlineLink === undefined ? null : (
-						<div class="bg-surface-subtle border-accent border-t-6 p-6 md:p-8">
-							<MembershipSection heading={localize(online?.title, locale)} id="online-antrag">
-								{onlineText === undefined ? null : (
-									<p class="text-lead mb-6 whitespace-pre-line">{onlineText}</p>
-								)}
-								<ButtonLink href={onlineLink.href}>{onlineLink.label}</ButtonLink>
-							</MembershipSection>
-						</div>
-					)}
-					{hasForms && (
-						<MembershipSection heading={localize(labels?.forms, locale)} id="antrag-auf-papier">
-							<DownloadList downloads={downloads} locale={locale} />
-						</MembershipSection>
-					)}
+			{onlineLink === undefined ? null : (
+				<div class="bg-surface-subtle border-accent border-t-6 p-6 md:p-8">
+					<MembershipSection heading={localize(online?.title, locale)} id="antrag">
+						{onlineText === undefined ? null : (
+							<p class="text-lead mb-6 whitespace-pre-line">{onlineText}</p>
+						)}
+						<ButtonLink href={onlineLink.href}>{onlineLink.label}</ButtonLink>
+					</MembershipSection>
 				</div>
 			)}
 			{localize(trial, locale) !== undefined && (
@@ -87,6 +77,15 @@ const onlineText = localize(online?.text, locale);
 			)}
 		</div>
 		<div class="flex min-w-0 flex-[1_1_20rem] flex-col gap-10">
+			{/* A link to the application leads to the online form, and here while there is none. */}
+			{downloads !== null && downloads.length > 0 && (
+				<MembershipSection
+					heading={localize(labels?.forms, locale)}
+					id={onlineLink === undefined ? 'antrag' : 'antrag-auf-papier'}
+				>
+					<DownloadList downloads={downloads} locale={locale} />
+				</MembershipSection>
+			)}
 			{fees !== null && fees.length > 0 && (
 				<MembershipSection heading={feesHeading} id="beitraege">
 					<table aria-label={feesHeading} class="w-full border-collapse">
