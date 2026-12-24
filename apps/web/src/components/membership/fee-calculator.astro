@@ -1,6 +1,7 @@
 ---
 /* Adds up the fees of a household. Astro builds the result for one active adult, the script updates it.
-   Nothing is stored or sent. Without JavaScript only the list of fees remains. */
+   Nothing is stored or sent. It is hidden until somebody presses a button with `data-fee-toggle` and
+   `aria-controls="beitragsrechner"` or follows a link to `#beitragsrechner`. */
 import {
 	calculateFees,
 	type FeeKind,
@@ -49,10 +50,11 @@ const stepClass =
 ---
 
 <div
-	class="bg-surface-subtle border-accent border-t-6 p-6 md:p-8 noscript:hidden"
+	class="bg-surface-subtle border-accent duration-base ease-enter scroll-mt-6 border-t-6 p-6 transition-opacity md:p-8 starting:opacity-0"
 	data-fee-calculator
 	data-free={t('fees.free')}
 	data-locale={locale}
+	hidden
 >
 	<MembershipSection heading={heading} id="beitragsrechner">
 		{text === undefined ? null : <p class="mb-6 max-w-180 whitespace-pre-line">{text}</p>}
@@ -172,9 +174,10 @@ const stepClass =
 </div>
 
 <script>
-	import { setUpFeeCalculator } from './fee-calculator.ts';
+	import { setUpFeeCalculator, setUpFeeToggle } from './fee-calculator.ts';
 
 	for (const calculator of document.querySelectorAll<HTMLElement>('[data-fee-calculator]')) {
 		setUpFeeCalculator(calculator);
+		setUpFeeToggle(calculator);
 	}
 </script>

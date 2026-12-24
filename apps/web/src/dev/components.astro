@@ -3,6 +3,7 @@
    texts are samples, so they are not part of the i18n files. */
 
 import Breadcrumbs from '#/components/base/breadcrumbs.astro';
+import { getButtonClasses } from '#/components/base/button-classes.ts';
 import ButtonLink from '#/components/base/button-link.astro';
 import DownloadList from '#/components/base/download-list.astro';
 import Facts from '#/components/base/facts.astro';
@@ -224,6 +225,15 @@ const trainingPlan = {
 		locale="de"
 	/>
 	<div class="page-container py-8">
+		<button
+			aria-controls="beitragsrechner"
+			aria-expanded="false"
+			class:list={[getButtonClasses('outline'), 'mb-8']}
+			data-fee-toggle
+			type="button"
+		>
+			Beitragsrechner zeigen
+		</button>
 		<FeeCalculator
 			feeLabels={{
 				activeAdult: 'Aktiv ab 19',
