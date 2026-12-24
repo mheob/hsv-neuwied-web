@@ -70,7 +70,6 @@ export const childEntries: Entries = {
  * @returns The other entries.
  */
 export function without(entries: Entries, ...names: FieldName[]): Entries {
-	return Object.fromEntries(
-		Object.entries(entries).filter(([name]) => !names.some((left) => left === name)),
-	);
+	const left: readonly string[] = names;
+	return Object.fromEntries(Object.entries(entries).filter(([name]) => !left.includes(name)));
 }

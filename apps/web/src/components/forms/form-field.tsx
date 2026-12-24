@@ -41,7 +41,7 @@ interface FieldProps extends FieldTextProps {
  * @param props.label - The label.
  * @returns The rendered field.
  */
-export function Field({ children, error, hint, id, label }: FieldProps) {
+export function Field({ children, error, hint, id, label }: Readonly<FieldProps>) {
 	return (
 		<div className="grid content-start gap-1.5">
 			<label className="text-foreground font-medium" htmlFor={id}>
