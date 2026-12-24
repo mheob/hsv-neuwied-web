@@ -14,6 +14,8 @@ import TextLink from '#/components/base/text-link.astro';
 import ContactCards from '#/components/club/contact-cards.astro';
 import PersonCard from '#/components/club/person-card.astro';
 import { Button } from '#/components/forms/button.tsx';
+import { CheckboxField } from '#/components/forms/checkbox-field.tsx';
+import { ComboboxField } from '#/components/forms/combobox-field.tsx';
 import { SelectField, TextareaField, TextField } from '#/components/forms/form-field.tsx';
 import { RadioCardGroup } from '#/components/forms/radio-card-group.tsx';
 import Hero from '#/components/layout/hero.astro';
@@ -287,6 +289,33 @@ const trainingPlan = {
 					<TextField autoComplete="tel" label="Telefon (freiwillig)" type="tel" />
 				</div>
 				<TextareaField label="Nachricht" />
+				<RadioCardGroup
+					client:load
+					isCompact
+					legend="Teilnahme"
+					name="status"
+					options={[
+						{ label: 'aktiv', value: 'active' },
+						{ label: 'passiv', value: 'passive' },
+					]}
+				/>
+				<ComboboxField
+					emptyText="Kein Land gefunden"
+					label="Staatsangehörigkeit"
+					name="nationality"
+					onChange={() => undefined}
+					options={[
+						{ label: 'Deutschland', value: 'DE' },
+						{ label: 'Türkei', value: 'TR' },
+					]}
+					value="DE"
+				/>
+				<TextField label="Kreditinstitut" readOnly value="Commerzbank" />
+				<CheckboxField label="Aufnahmen für Werbemittel, Sponsoring und Plakate" />
+				<CheckboxField
+					error="Bitte bestätige, dass du erziehungsberechtigt bist."
+					label="Ich bin erziehungsberechtigt und fülle den Antrag für mein Kind aus."
+				/>
 				<div>
 					<Button type="submit">Nachricht senden</Button>
 				</div>

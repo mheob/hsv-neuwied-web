@@ -238,6 +238,18 @@ export const newsQuery = defineQuery(`{
 }`);
 
 /** „Mitglied werden“; empty as long as it is not published. */
+/** The application as a form. */
+export const applicationPageQuery = defineQuery(`
+	*[_type == "applicationPage" && _id == "applicationPage"][0]{
+		form{ button, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title },
+		hero{ ${heroFields} },
+		questions[]{ _key, answer${localeRichText}, question },
+		search,
+		teaser,
+		title
+	}
+`);
+
 export const membershipPageQuery = defineQuery(`
 	*[_type == "membershipPage" && _id == "membershipPage"][0]{
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
@@ -279,7 +291,7 @@ export const clubQuery = defineQuery(`{
 
 /** When the documents behind the pages were last changed, for the sitemap. */
 export const lastModifiedQuery = defineQuery(`
-	*[_type in ["homePage", "offersPage", "membershipPage", "sectionPage", "clubPage", "contactPage",
+	*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "sectionPage", "clubPage", "contactPage",
 		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{
 		"id": _id,
 		"slug": slug.current,

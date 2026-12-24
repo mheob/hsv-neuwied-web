@@ -8,3 +8,9 @@ declare module '*.astro' {
 	const component: AstroComponentFactory;
 	export default component;
 }
+
+// The address of a file that a script loads itself.
+declare module '*?url' {
+	const url: string;
+	export default url;
+}

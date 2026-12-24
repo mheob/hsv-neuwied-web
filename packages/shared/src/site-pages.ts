@@ -7,6 +7,7 @@ export const sitePages = [
 	{ id: 'offersPage', path: '/angebote', title: 'Angebote' },
 	{ id: 'trainingPlanPage', path: '/angebote/trainingsplan', title: 'Trainingsplan' },
 	{ id: 'membershipPage', path: '/mitglied-werden', title: 'Mitglied werden' },
+	{ id: 'applicationPage', path: '/mitglied-werden/antrag', title: 'Online-Antrag' },
 	{ id: 'newsPage', path: '/aktuelles', title: 'Aktuelles' },
 	{ id: 'clubPage', path: '/verein', title: 'Verein' },
 	{ id: 'partnersPage', path: '/partner', title: 'Partner' },

@@ -63,6 +63,10 @@ catalog:
   astro: ^7.5.2
   astro-portabletext: ^1.0.1
 
+  # The filled-in application as PDF: a maintained fork of pdf-lib, and its reader for custom fonts
+  "@cantoo/fontkit": ^2.0.12
+  "@cantoo/pdf-lib": ^2.11.1
+
   # React
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0

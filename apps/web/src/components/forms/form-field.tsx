@@ -4,7 +4,7 @@ import { joinClassNames } from './class-names.ts';
 import { FieldMessages } from './field-messages.tsx';
 import { getDescribedBy } from './get-described-by.ts';
 
-interface FieldTextProps {
+export interface FieldTextProps {
 	/** What is wrong and how to fix it. Marks the field as invalid, so leave it out if it is fine. */
 	error?: string | undefined;
 	/** Help that is always visible. */
@@ -17,15 +17,31 @@ export type TextFieldProps = ComponentProps<'input'> & FieldTextProps;
 export type TextareaFieldProps = ComponentProps<'textarea'> & FieldTextProps;
 export type SelectFieldProps = ComponentProps<'select'> & FieldTextProps;
 
-const CONTROL =
+/** The look of a field. */
+export const CONTROL =
 	'bg-field text-foreground border-field-border aria-invalid:border-error text-body w-full border px-3 aria-invalid:border-2';
+
+// Grey like a disabled field, but its value still belongs to the form.
+const READ_ONLY =
+	'read-only:bg-line read-only:border-line read-only:text-foreground-muted read-only:cursor-not-allowed';
 
 interface FieldProps extends FieldTextProps {
 	children: ReactNode;
 	id: string;
 }
 
-function Field({ children, error, hint, id, label }: FieldProps) {
+/**
+ * The label, the hint and the error around a field.
+ *
+ * @param props - The component props.
+ * @param props.children - The field.
+ * @param props.error - What is wrong.
+ * @param props.hint - Help that is always visible.
+ * @param props.id - The id of the field.
+ * @param props.label - The label.
+ * @returns The rendered field.
+ */
+export function Field({ children, error, hint, id, label }: FieldProps) {
 	return (
 		<div className="grid content-start gap-1.5">
 			<label className="text-foreground font-medium" htmlFor={id}>
@@ -53,7 +69,7 @@ export function TextField(props: TextFieldProps) {
 			<input
 				aria-describedby={getDescribedBy(fieldId, { error, hint })}
 				aria-invalid={error !== undefined}
-				className={joinClassNames(CONTROL, 'h-12', className)}
+				className={joinClassNames(CONTROL, READ_ONLY, 'h-12', className)}
 				id={fieldId}
 				type="text"
 				{...rest}

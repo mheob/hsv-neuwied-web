@@ -1,5 +1,6 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
+import { applicationPage } from './documents/application-page.ts';
 import { clubPage } from './documents/club-page.ts';
 import { contactPage } from './documents/contact-page.ts';
 import { department } from './documents/department.ts';
@@ -35,6 +36,7 @@ export const documentTypes = [
 	sectionPage,
 	clubPage,
 	membershipPage,
+	applicationPage,
 	contactPage,
 	notFoundPage,
 	navigation,
