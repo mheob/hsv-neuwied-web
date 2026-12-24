@@ -7,6 +7,7 @@ type Entry = LastModifiedQueryResult[number];
 
 /** The types of the documents a page with a fixed address lists besides its own. */
 const listedTypes: Record<SitePageId, readonly string[]> = {
+	applicationPage: [],
 	clubPage: ['role', 'person'],
 	contactPage: [],
 	homePage: ['department', 'group', 'newsArticle', 'partner'],

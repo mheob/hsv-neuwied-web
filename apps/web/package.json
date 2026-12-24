@@ -7,6 +7,7 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
+		"banks:update": "node scripts/update-banks.ts",
 		"build": "astro build",
 		"deploy": "pnpm run build && wrangler deploy",
 		"dev": "astro dev",
@@ -14,6 +15,7 @@
 		"lint:fix": "vp lint --fix",
 		"lint:github": "vp lint --format=github",
 		"mail:test": "node scripts/send-test-mail.ts",
+		"places:update": "node scripts/update-places.ts",
 		"preview": "astro preview",
 		"preview:worker": "pnpm run build && wrangler dev",
 		"test": "vp test run --passWithNoTests",
@@ -23,6 +25,9 @@
 	"dependencies": {
 		"@astrojs/react": "catalog:",
 		"@astrojs/sitemap": "catalog:",
+		"@cantoo/fontkit": "catalog:",
+		"@cantoo/pdf-lib": "catalog:",
+		"@fontsource/barlow": "catalog:",
 		"@hsv-web/shared": "workspace:*",
 		"@hsv-web/ui": "workspace:*",
 		"@sanity/client": "catalog:",

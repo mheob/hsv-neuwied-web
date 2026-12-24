@@ -2,3 +2,7 @@
 # https://help.github.com/en/articles/about-code-owners
 
 * @mheob
+
+# Without an owner, so Kodiak can merge the pull requests of the workflow `update-lists.yml`.
+/apps/web/src/assets/application/banks.json
+/apps/web/src/assets/application/places.json

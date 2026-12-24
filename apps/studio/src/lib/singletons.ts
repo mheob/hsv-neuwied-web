@@ -9,6 +9,7 @@ export interface Singleton {
 }
 
 const ownTypes = new Set<SitePageId>([
+	'applicationPage',
 	'clubPage',
 	'contactPage',
 	'homePage',

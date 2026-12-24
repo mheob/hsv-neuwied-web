@@ -1,0 +1,75 @@
+---
+/* The application as a form. It does not exist until „Online-Antrag“ is published in Sanity, just like
+   the links to it. */
+import type { GetStaticPaths } from 'astro';
+
+import QuestionList from '#/components/base/question-list.astro';
+import RichText from '#/components/base/rich-text.astro';
+import { ApplicationForm } from '#/components/forms/application/application-form.tsx';
+import PageHero from '#/components/layout/page-hero.astro';
+import { getLocaleFromPathname, useTranslations } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { applicationPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { ApplicationPageQueryResult } from '#/sanity/types.generated.ts';
+
+interface Props {
+	page: NonNullable<ApplicationPageQueryResult>;
+}
+
+export const getStaticPaths = (async () => {
+	const page = await client.fetch(applicationPageQuery);
+
+	return page === null ? [] : [{ params: { application: 'antrag' }, props: { page } }];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const t = useTranslations(locale);
+const place = '„Startseite und Hauptseiten“ → „Online-Antrag“';
+const { questions, search, teaser } = page;
+const title = requireContent(localize(page.title, locale), `${place} → „Titel“`);
+const form = requireContent(page.form, `${place} → „Formular“`);
+const texts = {
+	button: requireContent(localize(form.button, locale), `${place} → „Button“`),
+	resultTitle: requireContent(
+		localize(form.resultTitle, locale),
+		`${place} → „Überschrift über dem fertigen PDF“`,
+	),
+	title: requireContent(localize(form.title, locale), `${place} → „Überschrift“`),
+};
+---
+
+<PageLayout
+	breadcrumbs={[{ name: title, path: Astro.url.pathname }]}
+	description={localize(teaser, locale)}
+	photo={page.hero?.photo}
+	search={search}
+	title={title}
+>
+	<PageHero content={page.hero} locale={locale} place={place} />
+	<div class="bg-surface-subtle">
+		<div class="page-container py-12 md:py-18">
+			<div class="max-w-220">
+				{/* Only in the browser: without its script the form could not create the PDF, and the
+				    current day decides which questions it asks. */}
+				<ApplicationForm client:only="react" locale={locale} texts={texts}>
+					<noscript slot="fallback">
+						<p class="text-lead">{t('application.noScript')}</p>
+					</noscript>
+					<RichText content={form.privacyNote} locale={locale} />
+					<RichText content={form.result} locale={locale} slot="result" />
+				</ApplicationForm>
+			</div>
+		</div>
+	</div>
+	{questions !== null && questions.length > 0 && (
+		<div class="page-container py-12 md:py-18">
+			<div class="max-w-180">
+				<QuestionList locale={locale} questions={questions} />
+			</div>
+		</div>
+	)}
+</PageLayout>
