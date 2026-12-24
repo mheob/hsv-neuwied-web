@@ -1,4 +1,5 @@
 ---
+import ButtonLink from '#/components/base/button-link.astro';
 import DownloadList from '#/components/base/download-list.astro';
 import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
@@ -6,6 +7,7 @@ import type { MembershipContent } from '#/components/types.ts';
 /* The way into the club below the opening of the page: the steps, then trial training and handing in
    the application beside the forms and fees, then the questions. Empty parts are left out. */
 import type { Locale } from '#/i18n/config.ts';
+import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
 
 import MembershipSection from './membership-section.astro';
@@ -17,9 +19,12 @@ interface Props {
 }
 
 const { locale, page } = Astro.props;
-const { downloads, fees, feesNote, handIn, labels, questions, steps, trial } = page;
+const { downloads, fees, feesNote, handIn, labels, online, questions, steps, trial } = page;
 const feesHeading = localize(labels?.fees, locale);
 const note = localize(feesNote, locale);
+// Without a published application there is no link, and then no way to it either.
+const onlineLink = resolveLink(online?.button, locale);
+const onlineText = localize(online?.text, locale);
 ---
 
 {steps === null || steps.length === 0 ? null : (
@@ -42,6 +47,16 @@ const note = localize(feesNote, locale);
 <div class="page-container flex flex-col gap-12 py-12 md:py-18">
 	<div class="flex flex-wrap items-start gap-12">
 		<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-10">
+			{onlineLink === undefined ? null : (
+				<div class="bg-surface-subtle border-accent border-t-6 p-6 md:p-8">
+					<MembershipSection heading={localize(online?.title, locale)} id="online-antrag">
+						{onlineText === undefined ? null : (
+							<p class="text-lead mb-6 whitespace-pre-line">{onlineText}</p>
+						)}
+						<ButtonLink href={onlineLink.href}>{onlineLink.label}</ButtonLink>
+					</MembershipSection>
+				</div>
+			)}
 			{localize(trial, locale) !== undefined && (
 				<MembershipSection heading={localize(labels?.trial, locale)} id="probetraining">
 					<RichText content={trial} locale={locale} />

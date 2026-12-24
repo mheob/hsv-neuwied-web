@@ -242,7 +242,9 @@ export const newsQuery = defineQuery(`{
 export const applicationPageQuery = defineQuery(`
 	*[_type == "applicationPage" && _id == "applicationPage"][0]{
 		form{ button, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title },
+		help${localeRichText},
 		hero{ ${heroFields} },
+		labels,
 		questions[]{ _key, answer${localeRichText}, question },
 		search,
 		teaser,
@@ -258,6 +260,7 @@ export const membershipPageQuery = defineQuery(`
 		handIn${localeRichText},
 		hero{ ${heroFields} },
 		labels,
+		online{ button{ ${linkFields} }, text, title },
 		questions[]{ _key, answer${localeRichText}, question },
 		steps,
 		search,

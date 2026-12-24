@@ -47,6 +47,30 @@ export const membershipPage = defineType({
 		{ ...heroField, group: 'hero' },
 		{ ...stepsField, group: 'hero' },
 		defineField({
+			description:
+				'Der Weg zum Online-Antrag. Er steht erst auf der Seite, wenn das Ziel des Buttons veröffentlicht ist.',
+			fields: [
+				defineField({
+					name: 'title',
+					title: 'Überschrift',
+					type: 'localeString',
+					validation: (rule) => rule.custom(requireGerman('Die Überschrift ist erforderlich.')),
+				}),
+				defineField({ name: 'text', title: 'Text', type: 'localeText' }),
+				defineField({
+					name: 'button',
+					title: 'Button',
+					type: 'siteLink',
+					validation: (rule) => rule.required().error('Der Button ist erforderlich.'),
+				}),
+			],
+			group: 'forms',
+			name: 'online',
+			options: { collapsed: false, collapsible: true },
+			title: 'Online ausfüllen',
+			type: 'object',
+		}),
+		defineField({
 			description: 'Ein Link mit dem Abschnitt „probetraining“ springt hierher.',
 			group: 'trial',
 			name: 'trial',

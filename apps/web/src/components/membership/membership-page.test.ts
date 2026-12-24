@@ -31,6 +31,7 @@ const emptyPage: MembershipContent = {
 		questions: text('Häufige Fragen'),
 		trial: text('Probetraining'),
 	},
+	online: null,
 	questions: null,
 	search: null,
 	steps: null,
@@ -57,6 +58,25 @@ describe('the membership page', () => {
 
 		expect(html).toContain('>1</span><span class="text-heading font-medium">Antrag drucken<');
 		expect(html).toContain('>2</span><span class="text-heading font-medium">Antrag abgeben<');
+	});
+
+	it('leads to the online application only while that page is published', async () => {
+		const button = {
+			_key: null,
+			anchor: null,
+			kind: 'internal' as const,
+			label: text('Zum Online-Antrag'),
+			page: { id: 'applicationPage', slug: null, type: 'applicationPage' as const },
+			url: null,
+		};
+		const online = { button, text: null, title: text('Online ausfüllen') };
+
+		const published = await render({ online });
+		const unpublished = await render({ online: { ...online, button: { ...button, page: null } } });
+
+		expect(published).toContain('href="/mitglied-werden/antrag"');
+		expect(published).toContain('Online ausfüllen');
+		expect(unpublished).not.toContain('Online ausfüllen');
 	});
 
 	it('gives every part a name a link can jump to', async () => {
