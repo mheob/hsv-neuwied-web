@@ -7,6 +7,7 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
+		"applications:test": "node scripts/check-application-store.ts",
 		"banks:update": "node scripts/update-banks.ts",
 		"build": "astro build",
 		"deploy": "pnpm run build && wrangler deploy",

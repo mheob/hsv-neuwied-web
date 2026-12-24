@@ -22,10 +22,10 @@ The forms send their mails through the club's Microsoft 365: `sendMail` in `src/
 
 | Name | Place |
 | --- | --- |
-| `M365_SENDER`, `M365_TENANT` | `vars` in `wrangler.jsonc` |
+| `M365_APPLICATIONS_DRIVE`, `M365_SENDER`, `M365_TENANT` | `vars` in `wrangler.jsonc` |
 | `M365_CLIENT_ID`, `M365_CLIENT_SECRET` | Secrets of the Worker: Cloudflare dashboard → Workers & Pages → `hsv-neuwied-web` → Settings → Variables and Secrets. For local use in `.dev.vars` (copy `.dev.vars.example`) |
 
-Preview URLs use the same secrets, so a preview sends real mails.
+Preview URLs use the same secrets, so a preview sends real mails and stores real applications.
 
 Send a test mail with the local settings:
 
@@ -54,6 +54,43 @@ Done once by a Global Administrator, or by somebody who may register apps and is
 
    `InScope` has to be `True` for this mailbox and `False` for any other. A change takes up to two hours to apply.
 
-### Renew the client secret
+## Applications
 
-The sign-in fails with `invalid_client` once the secret has expired. Before that, create a new client secret in the app, replace `M365_CLIENT_SECRET` in Cloudflare, send a test mail and delete the old secret in Entra.
+`/mitglied-werden/antrag` creates the filled-in PDF in the browser and sends it to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications. If that fails, the applicant still has the PDF and can try again.
+
+- Each application is a folder at the top of the library, named after the time and the member. The administration opens or downloads the files there; there is no export.
+- Once a night (`triggers` in `wrangler.jsonc`) the Worker deletes every folder that was created 90 days ago or earlier, past the recycle bin. This applies to everything at the top of the library, so nothing else may be kept there. A failed run is listed in Cloudflare: Workers & Pages → `hsv-neuwied-web` → Observability; the next night tries again.
+- What an applicant entered never appears in a log, and nothing of it goes to Sanity.
+- Against misuse: only PDF files up to 2 MB, at most five applications per minute and visitor (`APPLICATION_LIMITER`).
+
+### Setup in SharePoint
+
+Done once by a Global Administrator, after the setup of the mail.
+
+1. Entra admin center → Groups → New group: type Security, `HSV Mitgliedsanträge`. Add the people of the administration by name, nobody else.
+2. Entra admin center → Overview → Properties: security defaults are on, or a Conditional Access policy asks this group for a second factor.
+3. SharePoint admin center → Sites → Active sites → Create → Communication site: `Mitgliedsanträge`, address `/sites/mitgliedsantraege`. This kind of site has no Microsoft 365 group that others could join.
+4. Active sites → the site → Settings → External file sharing: „Only people in your organization“.
+5. On the site: Settings (gear) → Site permissions. Add the group `HSV Mitgliedsanträge` as site members and nobody as visitors. Under „Change how members can share“ allow only site owners to share and switch off access requests.
+6. Microsoft Purview: no retention policy or label may cover the site, otherwise deleted files are kept.
+7. Entra admin center → App registrations → `HSV Website Mail` → API permissions → Add → Microsoft Graph → Application permissions: `Sites.Selected`, then „Grant admin consent“. On its own this gives access to no site. Do **not** add `Sites.ReadWrite.All` or `Files.ReadWrite.All`, they would open every site of the club.
+8. Give the app this one site and read the id of its library:
+
+   ```powershell
+   Connect-MgGraph -Scopes "Sites.FullControl.All"
+   $site = Get-MgSite -SiteId "<tenant>.sharepoint.com:/sites/mitgliedsantraege"
+   $app = @{ application = @{ id = "<application id>"; displayName = "HSV Website Mail" } }
+   New-MgSitePermission -SiteId $site.Id -BodyParameter @{ roles = @("write"); grantedToIdentities = @($app) }
+   Get-MgSiteDrive -SiteId $site.Id | Select-Object Name, Id
+   Disconnect-MgGraph
+   ```
+
+9. Put the `Id` of the library into `M365_APPLICATIONS_DRIVE` in `wrangler.jsonc` and check the setup. The command stores an invented application and deletes it for good:
+
+   ```bash
+   pnpm --filter @hsv-web/web run applications:test
+   ```
+
+## Renew the client secret
+
+Mails and applications use the same secret. The sign-in fails with `invalid_client` once it has expired. Before that, create a new client secret in the app, replace `M365_CLIENT_SECRET` in Cloudflare, send a test mail and delete the old secret in Entra.

@@ -10,7 +10,12 @@ import { ApplicationForm } from './application-form.tsx';
 
 const createApplicationPdf = vi.hoisted(() => vi.fn<() => Promise<Blob>>());
 
+const sendApplication = vi.hoisted(() =>
+	vi.fn<(pdf: Blob, entries: Entries) => Promise<boolean>>(),
+);
+
 vi.mock(import('#/application/create-application-pdf.ts'), () => ({ createApplicationPdf }));
+vi.mock(import('./send-application.ts'), () => ({ sendApplication }));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -67,7 +72,7 @@ async function submit(): Promise<void> {
 }
 
 function getStep(): string | null | undefined {
-	return container.querySelector('[data-step]:not([hidden])')?.getAttribute('data-step');
+	return container.querySelector<HTMLElement>('[data-step]:not([hidden])')?.dataset.step;
 }
 
 async function submitAll(): Promise<void> {
@@ -92,9 +97,10 @@ beforeEach(async () => {
 	vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 	vi.useFakeTimers({ now: new Date('2027-01-15T12:00:00Z'), toFake: ['Date'] });
 	URL.createObjectURL = () => 'blob:antrag';
-	URL.revokeObjectURL = () => undefined;
-	Element.prototype.scrollIntoView = () => undefined;
+	URL.revokeObjectURL = () => {};
+	Element.prototype.scrollIntoView = () => {};
 	createApplicationPdf.mockReset().mockResolvedValue(new Blob());
+	sendApplication.mockReset().mockResolvedValue(true);
 	container = document.createElement('div');
 	document.body.append(container);
 	root = createRoot(container);
@@ -338,11 +344,40 @@ describe('the application form in the browser', () => {
 		expect(getFields('iban')[0]?.getAttribute('aria-invalid')).toBe('false');
 	});
 
+	it('sends the finished application to the administration once', async () => {
+		await fillIn(adultEntries);
+		await submitAll();
+
+		expect(sendApplication).toHaveBeenCalledOnce();
+		expect(sendApplication.mock.calls[0]?.[1]).toMatchObject({
+			firstName: 'Erika',
+			lastName: 'Mustermann',
+		});
+		expect(container.querySelector('output')?.textContent).toContain('erhalten');
+	});
+
+	it('keeps the PDF and offers another try when the transfer fails', async () => {
+		sendApplication.mockResolvedValueOnce(false);
+		await fillIn(adultEntries);
+		await submitAll();
+
+		expect(container.querySelector('[role="alert"]')?.textContent).toContain('noch nicht');
+		expect(container.querySelector('a[download]')).not.toBeNull();
+
+		await clickButton('Noch einmal übertragen');
+
+		expect(sendApplication).toHaveBeenCalledTimes(2);
+		expect(createApplicationPdf).toHaveBeenCalledOnce();
+		expect(container.querySelector('[role="alert"]')).toBeNull();
+		expect(container.querySelector('output')?.textContent).toContain('erhalten');
+	});
+
 	it('says when the PDF could not be created', async () => {
 		createApplicationPdf.mockRejectedValue(new Error('offline'));
 		await fillIn(adultEntries);
 		await submitAll();
 
 		expect(container.querySelector('[role="alert"]')?.textContent).toContain('nicht erstellen');
+		expect(sendApplication).not.toHaveBeenCalled();
 	});
 });

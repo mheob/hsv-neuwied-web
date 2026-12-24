@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
+import { deleteExpiredApplications } from './application-store.ts';
 import worker from './worker.ts';
+
+vi.mock(import('./application-store.ts'), async (importOriginal) => ({
+	...(await importOriginal()),
+	deleteExpiredApplications: vi.fn<typeof deleteExpiredApplications>(),
+}));
 
 const page = new Response('Seite nicht gefunden', { status: 404 });
 const environment = { ASSETS: { fetch: vi.fn<() => Promise<Response>>().mockResolvedValue(page) } };
@@ -21,6 +27,28 @@ describe('server code', () => {
 		);
 
 		expect(response.status).toBe(405);
+	});
+
+	it('hands applications over', async () => {
+		const response = await worker.fetch(
+			new Request('https://example.com/api/application'),
+			environment,
+		);
+
+		expect(response.status).toBe(405);
+	});
+
+	it('deletes expired applications on schedule', async () => {
+		const log = vi.spyOn(console, 'info').mockReturnValue();
+		vi.mocked(deleteExpiredApplications).mockResolvedValue(3);
+
+		await worker.scheduled({}, environment);
+
+		expect(deleteExpiredApplications).toHaveBeenCalledExactlyOnceWith(
+			environment,
+			expect.any(Date),
+		);
+		expect(log).toHaveBeenCalledWith('Expired applications deleted: 3');
 	});
 
 	it('leaves every other address to the static files', async () => {
