@@ -38,6 +38,22 @@ describe(getPhotoAttributes, () => {
 		expect(attributes?.srcSet).toMatch(/w=480\S* 480w, .*w=2000\S* 2000w$/u);
 	});
 
+	it('names the size of the cropped photo', () => {
+		const crop = {
+			_type: 'sanity.imageCrop',
+			bottom: 0.1,
+			left: 0.25,
+			right: 0,
+			top: 0.1,
+		} as const;
+
+		expect(getPhotoAttributes(photo, 'de')).toMatchObject({ height: 3000, width: 4000 });
+		expect(getPhotoAttributes({ ...photo, crop }, 'de')).toMatchObject({
+			height: 2400,
+			width: 3000,
+		});
+	});
+
 	it('returns nothing without an upload', () => {
 		expect(getPhotoAttributes(null, 'de')).toBeUndefined();
 		expect(getPhotoAttributes({ ...photo, asset: null }, 'de')).toBeUndefined();

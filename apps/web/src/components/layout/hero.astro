@@ -7,7 +7,12 @@
    photo would get too tall.
 
    The default slot takes the buttons below the text, the slot `photo` an image and the slot
-   `breadcrumbs` the way to the page. Without an image the area stays blue. */
+   `breadcrumbs` the way to the page. Without an image the area stays blue.
+
+   When the page opens, the straight edge of the panel tilts into the slant once and the stripes slide
+   in. Text and photo are there from the start; the edge first covers less of the photo, never more.
+   After a change of the page (`is-page-change`, set in `page-layout.astro`) the slant already stands,
+   because the page fades over, and only the stripes follow. */
 import Eyebrow from '#/components/base/eyebrow.astro';
 import { renderSlot } from '#/components/base/render-slot.ts';
 
@@ -28,8 +33,9 @@ const buttons = await renderSlot(Astro.slots, 'default');
 	<div class="has-[img]:bg-night w-full pt-4 not-has-[img]:aspect-4/3 md:not-has-[img]:aspect-3/1 xl:-ml-(--spacing-slant-section) xl:min-w-0 xl:flex-1 xl:pt-0 xl:not-has-[img]:aspect-auto [&_img]:block [&_img]:size-full [&_img]:max-h-208 [&_img]:object-cover">
 		<slot name="photo" />
 	</div>
-	{/* On very wide screens the panel grows instead of the photo, which would get too tall. */}
-	<div class="bg-night @container relative -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 [clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-var(--container-page)/2+2rem))] xl:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:group-not-has-[img]:min-h-155">
+	{/* The blue area is a layer of its own behind the text, so its edge can move without ever cutting
+	    into the heading. On very wide screens the panel grows instead of the photo, which would get too tall. */}
+	<div class="hero-panel before:bg-night @container relative isolate -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 before:absolute before:inset-0 before:-z-1 before:[--slant-start:polygon(0_var(--spacing-slant-card),100%_var(--spacing-slant-card),100%_100%,0_100%)] before:[clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-var(--container-page)/2+2rem))] xl:group-not-has-[img]:min-h-155 xl:before:[--slant-start:polygon(0_0,calc(100%-var(--spacing-slant-section))_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:before:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)]">
 		{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
 		{/* The heading may use some of the padding: at its height the slant is still far away. */}
 		<h1 class="headline-hero mt-5 wrap-break-word whitespace-pre-line xl:-mr-12">{title}</h1>
@@ -38,3 +44,45 @@ const buttons = await renderSlot(Astro.slots, 'default');
 		<slot name="breadcrumbs" />
 	</div>
 </section>
+
+<style>
+	.hero-panel::before {
+		animation: hero-slant var(--transition-duration-slow) var(--ease-enter);
+	}
+
+	.hero-panel :global(.tempo-stripe) {
+		--stripe-start: 0ms;
+
+		animation: hero-stripe var(--transition-duration-base) var(--ease-enter) var(--stripe-start)
+			backwards;
+	}
+
+	.hero-panel :global(.tempo-stripe:nth-child(2)) {
+		animation-delay: calc(var(--stripe-start) + 100ms);
+	}
+
+	.hero-panel :global(.tempo-stripe:nth-child(3)) {
+		animation-delay: calc(var(--stripe-start) + 200ms);
+	}
+
+	:global(.is-page-change) .hero-panel::before {
+		animation: none;
+	}
+
+	:global(.is-page-change) .hero-panel :global(.tempo-stripe) {
+		--stripe-start: var(--transition-duration-base);
+	}
+
+	@keyframes hero-slant {
+		from {
+			clip-path: var(--slant-start);
+		}
+	}
+
+	@keyframes hero-stripe {
+		from {
+			opacity: 0;
+			translate: -1.5rem 0;
+		}
+	}
+</style>

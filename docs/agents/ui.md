@@ -36,3 +36,4 @@
 - To test, turn on "reduce motion" in the system, or emulate it in the developer tools of the browser (Rendering, "Emulate CSS media feature prefers-reduced-motion"): nothing moves, content and function stay the same.
 - A change of the page fades over (`@view-transition` in `styles.css`); the header has a name of its own and stays still. A script that uses `document.startViewTransition` names its elements only while it runs and leaves the rest of the page live, see `offers/offer-finder.ts`.
 - A clickable card answers to hover and keyboard focus alike: `group-hover:` together with `group-has-focus-visible:`. Its photo grows inside its shape, its arrow moves.
+- The hero opens with the slant and the stripes of the eyebrow (`layout/hero.astro`). After a change of the page the root element has the class `is-page-change` (set in `page-layout.astro`): an entrance animation that would move twice with the fade is off there.

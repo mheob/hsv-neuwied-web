@@ -17,9 +17,11 @@ const { image, isPriority = false, sizes } = Astro.props;
 <img
 	alt={image.alt}
 	fetchpriority={isPriority ? 'high' : undefined}
+	height={image.height}
 	loading={isPriority ? undefined : 'lazy'}
 	sizes={sizes}
 	src={image.src}
 	srcset={image.srcSet}
 	style={{ objectPosition: image.position }}
+	width={image.width}
 />
