@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import {
 	checkStore,
 	deleteExpiredApplications,
-	getFolderName,
+	getNames,
 	storeApplication,
 } from './application-store.ts';
 
@@ -43,15 +43,22 @@ afterEach(() => {
 	fetchMock.mockReset();
 });
 
-describe(getFolderName, () => {
-	it('sorts by the time in Neuwied and drops signs SharePoint refuses', () => {
-		expect(getFolderName(application, now)).toMatch(
-			/^2027-04-15 04-17 O’Neil Şahin, Zoë \([\da-f]{8}\)$/u,
-		);
+describe(getNames, () => {
+	it('follows the filing policy and the time in Neuwied', () => {
+		expect(
+			getNames({ files: [pdf], firstName: 'Jörg René', lastName: 'Groß-Müller' }, now),
+		).toStrictEqual({
+			files: ['2027-04-15_Antrag_Mitgliedschaft-Gross-Mueller-Joerg-Rene.pdf'],
+			folder: '2027-04-15_Gross-Mueller-Joerg-Rene_04-17-00',
+			photo: '2027-04-15_Foto_Passbild-Gross-Mueller-Joerg-Rene_01.jpg',
+		});
 	});
 
 	it('never leaves the area', () => {
-		expect(getFolderName({ firstName: '..', lastName: '../../x:y' }, now)).not.toMatch(/[./:]/u);
+		const names = getNames({ files: [pdf], firstName: '..', lastName: '../../x:y' }, now);
+
+		expect(names.folder).toBe('2027-04-15_x-y_04-17-00');
+		expect(names.files).toStrictEqual(['2027-04-15_Antrag_Mitgliedschaft-x-y.pdf']);
 	});
 });
 
@@ -67,8 +74,8 @@ describe(storeApplication, () => {
 
 		const [url, init] = fetchMock.mock.calls[1] ?? [];
 
-		expect(decodeURIComponent(typeof url === 'string' ? url : '')).toMatch(
-			/\/drives\/b!drive\/root:\/2027-04-15 04-17 O’Neil Şahin, Zoë \(.{8}\)\/Mitgliedsantrag\.pdf:\/content$/u,
+		expect(decodeURIComponent(typeof url === 'string' ? url : '')).toBe(
+			`${drive}/root:/2027-04-15_ONeil-Sahin-Zoe_04-17-00/2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe.pdf:/content?@microsoft.graph.conflictBehavior=fail`,
 		);
 		expect(init).toMatchObject({ body: pdf.content, method: 'PUT' });
 		expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token');
@@ -88,9 +95,9 @@ describe(storeApplication, () => {
 			.map((call) => call.split('/').at(-3));
 
 		expect(paths).toStrictEqual([
-			'Mitgliedsantrag 1.jpg:',
-			'Mitgliedsantrag 2.jpg:',
-			'Passbild.jpg:',
+			'2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe_01.jpg:',
+			'2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe_02.jpg:',
+			'2027-04-15_Foto_Passbild-ONeil-Sahin-Zoe_01.jpg:',
 		]);
 		expect(new Set(folders).size).toBe(1);
 	});

@@ -83,7 +83,7 @@ async function announce(
 ): Promise<void> {
 	const received = new Intl.DateTimeFormat('de-DE', {
 		dateStyle: 'medium',
-		timeStyle: 'short',
+		timeStyle: 'medium',
 		timeZone: 'Europe/Berlin',
 	}).format(now);
 
@@ -97,7 +97,7 @@ async function announce(
 				`Passbild: ${photo === undefined ? 'nein' : 'ja'}`,
 				...(libraryUrl === undefined ? [] : [`Ablage: ${libraryUrl}`]),
 				'',
-				'Der Name des Ordners beginnt mit Datum und Uhrzeit des Eingangs.',
+				'Der Name des Ordners beginnt mit dem Datum des Eingangs und endet mit der Uhrzeit.',
 				'Der Ordner wird 90 Tage nach dem Eingang automatisch endgültig gelöscht.',
 			].join('\n'),
 			to: environment.APPLICATION_RECIPIENT ?? '',

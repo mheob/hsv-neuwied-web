@@ -48,11 +48,19 @@ export const retentionInDays = 90;
 /** A run of the Worker may only send 50 requests. The next run deletes the rest. */
 const maxDeletions = 40;
 
-const applicationName = 'Mitgliedsantrag';
-const photoName = 'Passbild';
 const extensions: Record<StoredFileType, string> = {
 	'application/pdf': 'pdf',
 	'image/jpeg': 'jpg',
+};
+const umlauts: Record<string, string> = {
+	Ä: 'Ae',
+	Ö: 'Oe',
+	Ü: 'Ue',
+	ß: 'ss',
+	ä: 'ae',
+	ö: 'oe',
+	ü: 'ue',
+	ẞ: 'SS',
 };
 const maxNameLength = 80;
 const millisecondsPerDay = 86_400_000;
@@ -78,39 +86,58 @@ function getDriveUrl({ M365_APPLICATIONS_DRIVE: drive }: Settings): string {
 	return `${graphUrl}/drives/${encodeURIComponent(drive)}`;
 }
 
-// Keeps what SharePoint accepts in the name of a folder: letters, digits and a few signs.
+// Writes a name as the filing policy of the club wants it: `ae` for `ä`, no accents, no special
+// characters, hyphens instead of spaces.
 function cleanName(name: string): string {
 	return name
 		.normalize('NFC')
-		.replaceAll("'", '’')
-		.replaceAll(/[^\p{L}\p{M}\p{N} ’-]+/gu, ' ')
-		.replaceAll(/\s+/gu, ' ')
+		.replaceAll(/[äöüßÄÖÜẞ]/gu, (letter) => umlauts[letter] ?? letter)
+		.normalize('NFD')
+		.replaceAll(/[\p{M}'’]/gu, '')
+		.replaceAll(/[^\p{L}\p{N}]+/gu, '-')
 		.slice(0, maxNameLength)
-		.trim();
+		.replaceAll(/^-|-$/gu, '');
+}
+
+interface Names {
+	files: string[];
+	folder: string;
+	photo: string;
 }
 
 /**
- * Names the folder of an application: day and time in Neuwied, the name of the member and a few
- * random characters, so two applications never share a folder.
+ * Names the folder and the files of an application after the filing policy of the club
+ * (`Richtlinie_Ablage`): date, kind of document, subject and number, separated by underscores. The
+ * time at the end of the folder keeps two applications of the same member apart.
  *
- * @param application - Whose application it is
+ * @param application - Whose application it is, and its files
  * @param now - When it was received
- * @returns The name, e.g. `2027-01-31 18-05 Mustermann, Erika (1a2b3c4d)`
+ * @returns The names, e.g. the folder `2027-01-31_Mustermann-Erika_18-05-09`
  */
-export function getFolderName(
-	{ firstName, lastName }: Pick<StoredApplication, 'firstName' | 'lastName'>,
+export function getNames(
+	{ files, firstName, lastName }: Omit<StoredApplication, 'photo'>,
 	now: Date,
-): string {
-	// Swedish dates look like `2027-01-31 18:05`, so the folders sort by time.
-	const received = new Intl.DateTimeFormat('sv-SE', {
+): Names {
+	// Swedish dates look like `2027-01-31 18:05:09`, so the folders sort by day.
+	const [day = '', time = ''] = new Intl.DateTimeFormat('sv-SE', {
 		dateStyle: 'short',
-		timeStyle: 'short',
+		timeStyle: 'medium',
 		timeZone: 'Europe/Berlin',
 	})
 		.format(now)
-		.replace(':', '-');
+		.split(' ');
+	const member = [cleanName(lastName), cleanName(firstName)]
+		.filter((name) => name !== '')
+		.join('-');
 
-	return `${received} ${cleanName(lastName)}, ${cleanName(firstName)} (${crypto.randomUUID().slice(0, 8)})`;
+	return {
+		files: files.map(({ type }, index) => {
+			const page = files.length > 1 ? `_${String(index + 1).padStart(2, '0')}` : '';
+			return `${day}_Antrag_Mitgliedschaft-${member}${page}.${extensions[type]}`;
+		}),
+		folder: `${day}_${member}_${time.replaceAll(':', '-')}`,
+		photo: `${day}_Foto_Passbild-${member}_01.jpg`,
+	};
 }
 
 async function deleteForGood(accessToken: string, driveUrl: string, id: string): Promise<void> {
@@ -118,17 +145,6 @@ async function deleteForGood(accessToken: string, driveUrl: string, id: string):
 		action: 'deleting',
 		method: 'POST',
 	});
-}
-
-function getNamedFiles({ files, photo }: StoredApplication): (StoredFile & { name: string })[] {
-	const pages = files.map((file, index) => ({
-		...file,
-		name: `${applicationName}${files.length > 1 ? ` ${index + 1}` : ''}.${extensions[file.type]}`,
-	}));
-
-	return photo === undefined
-		? pages
-		: [...pages, { ...photo, name: `${photoName}.${extensions[photo.type]}` }];
 }
 
 function readPlace(item: unknown): StoredPlace {
@@ -160,16 +176,24 @@ export async function storeApplication(
 	const settings = requireSettings(environment);
 	const accessToken = await getAccessToken(settings);
 	const driveUrl = getDriveUrl(settings);
-	const folder = encodeURIComponent(getFolderName(application, now));
+	const names = getNames(application, now);
+	const files = application.files.map((file, index) => ({
+		...file,
+		name: names.files[index] ?? '',
+	}));
+	if (application.photo !== undefined) {
+		files.push({ ...application.photo, name: names.photo });
+	}
 	let place: StoredPlace = { folderId: undefined, libraryUrl: undefined };
 
 	try {
-		for (const { content, name, type } of getNamedFiles(application)) {
+		for (const { content, name, type } of files) {
 			// SharePoint creates the folder together with its first file.
 			// oxlint-disable-next-line no-await-in-loop -- the first file creates the folder
 			const response = await callGraph(
 				accessToken,
-				`${driveUrl}/root:/${folder}/${encodeURIComponent(name)}:/content`,
+				// Never replaces the file of somebody else.
+				`${driveUrl}/root:/${encodeURIComponent(names.folder)}/${encodeURIComponent(name)}:/content?@microsoft.graph.conflictBehavior=fail`,
 				{ action: 'storing', body: content, contentType: type, method: 'PUT' },
 			);
 			// oxlint-disable-next-line no-await-in-loop -- the first file creates the folder
