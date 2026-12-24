@@ -1,4 +1,5 @@
 /* Checks the entries of the application form. It runs without a browser, so a server can use it too. */
+import { associations } from './associations.ts';
 import { countries } from './countries.ts';
 import { entryNow, getEntryMonths, isDate } from './dates.ts';
 import {
@@ -92,10 +93,10 @@ function getPassChecks(
 	];
 	// There is no player pass without a photo: the club takes it or the member hands it in.
 	const photo: FieldCheck[] =
-		entries.passPhotoOwn === undefined ? [['passPhotoByClub', () => undefined]] : [];
+		entries.passPhotoOwn === undefined ? [['passPhotoByClub', () => {}]] : [];
 	const transfer: FieldCheck[] = [
 		['deregisters', checkOption(answers)],
-		['formerAssociation', checkText],
+		['formerAssociation', checkOption(associations)],
 		['formerClub', checkText],
 	];
 	const date: FieldCheck[] = [['deregistersFrom', checkOption(deregistrationDates)]];
@@ -140,7 +141,7 @@ function getRequiredChecks(entries: Entries, today: string): FieldCheck[] {
 	const questions = getQuestions(entries, today);
 	const guardian: FieldCheck[] = [
 		['guardian1Name', checkText],
-		['isGuardian', () => undefined],
+		['isGuardian', () => {}],
 	];
 
 	return [

@@ -61,7 +61,7 @@ const upload =
 			<noscript slot="fallback">
 				<p class="text-lead">{t('application.noScript')}</p>
 			</noscript>
-			<RichText content={form.privacyNote} locale={locale} />
+			<RichText content={form.privacyNote} locale={locale} opensNewTab />
 			<RichText content={form.result} locale={locale} slot="result" />
 		</ApplicationForm>
 	</FormWithHelp>

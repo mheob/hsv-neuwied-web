@@ -276,6 +276,7 @@ export const membershipPageQuery = defineQuery(`
 		labels,
 		online{ button{ ${linkFields} }, text, title },
 		questions[]{ _key, answer${localeRichText}, question },
+		rules[]->{ "id": _id, description, title, "url": file.asset->url },
 		steps,
 		search,
 		teaser,

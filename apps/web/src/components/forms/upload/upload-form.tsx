@@ -222,6 +222,7 @@ export function UploadForm({ children, locale, success, texts }: Readonly<Upload
 			<FileField
 				accept="application/pdf,image/jpeg,image/png"
 				chooseLabel={t(files.length === 0 ? 'upload.choose' : 'upload.chooseMore')}
+				dropLabel={t('upload.drop')}
 				error={getError('application')}
 				files={files}
 				hint={t('upload.applicationHint')}
@@ -254,6 +255,7 @@ export function UploadForm({ children, locale, success, texts }: Readonly<Upload
 				<FileField
 					accept="image/jpeg,image/png"
 					chooseLabel={t(photos.length === 0 ? 'upload.choosePhoto' : 'upload.replacePhoto')}
+					dropLabel={t('upload.dropPhoto')}
 					error={getError('photo')}
 					files={photos}
 					hint={t('upload.photoHint')}

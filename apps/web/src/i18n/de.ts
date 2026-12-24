@@ -105,7 +105,6 @@ export const de = {
 			'Das Online-Formular braucht JavaScript. Du kannst den Antrag stattdessen unter „Mitglied werden“ herunterladen und von Hand ausfüllen.',
 		pass: {
 			association: 'Landesverband des bisherigen Vereins',
-			associationHint: 'Für Vereine aus der Region: Rheinland',
 			birthPlace: 'Geburtsort',
 			birthPlaceOptional: 'Geburtsort (freiwillig)',
 			club: 'Bisheriger Verein',
@@ -223,6 +222,9 @@ export const de = {
 		wordMarkName: 'Neuwied 2014 e. V.',
 		wordMarkPrefix: 'Heimatsportverein',
 	},
+	link: {
+		newTab: 'öffnet einen neuen Tab',
+	},
 	meta: {
 		homeTitle: 'HSV Neuwied: Fußball, Kinderturnen, Danceaerobic in Neuwied',
 		siteName: 'HSV Neuwied',
@@ -273,6 +275,8 @@ export const de = {
 		choose: 'Dateien auswählen',
 		chooseMore: 'Weitere Dateien auswählen',
 		choosePhoto: 'Passbild auswählen',
+		drop: 'oder Dateien hierher ziehen',
+		dropPhoto: 'oder Bild hierher ziehen',
 		errors: {
 			application: 'Bitte wähle den unterschriebenen Antrag aus.',
 			firstName: 'Bitte gib den Vornamen des Mitglieds an.',

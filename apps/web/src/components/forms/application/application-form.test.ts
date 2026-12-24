@@ -284,6 +284,17 @@ describe('the application form in the browser', () => {
 		expect(getFields('birthPlace')[0]?.required).toBe(true);
 	});
 
+	it('suggests the association most former clubs belong to', async () => {
+		await fillIn({
+			department: 'football',
+			passKind: 'transfer',
+			status: 'active',
+			wantsPass: 'yes',
+		});
+
+		expect(getFields('formerAssociation')[0]?.value).toBe('Rheinland');
+	});
+
 	it('names the bank of a German IBAN', async () => {
 		await fillIn(without(adultEntries, 'bank', 'iban'));
 		await submitAll();

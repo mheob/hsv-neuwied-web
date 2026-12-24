@@ -1,8 +1,16 @@
-import { type ChangeEvent, type RefObject, useId } from 'react';
+import {
+	type ChangeEvent,
+	type DragEvent,
+	type RefObject,
+	useEffect,
+	useId,
+	useState,
+} from 'react';
 
 import { getButtonClasses } from '#/components/base/button-classes.ts';
 
 import { Button } from './button.tsx';
+import { joinClassNames } from './class-names.ts';
 import { FieldMessages } from './field-messages.tsx';
 import type { FieldTextProps } from './form-field.tsx';
 import { getDescribedBy } from './get-described-by.ts';
@@ -12,6 +20,8 @@ export interface FileFieldProps extends FieldTextProps {
 	accept: string;
 	/** The button that opens the choice, e.g. „Dateien auswählen“. */
 	chooseLabel: string;
+	/** Says that files can be dropped here, e.g. „oder Dateien hierher ziehen“. */
+	dropLabel: string;
 	files: readonly File[];
 	/** Reaches the native input, e.g. to focus it. */
 	inputRef?: RefObject<HTMLInputElement | null>;
@@ -22,13 +32,21 @@ export interface FileFieldProps extends FieldTextProps {
 	removeLabel: string;
 }
 
+// A file dropped beside the field would open in the browser, and all entries would be lost.
+function ignoreDrop(event: globalThis.DragEvent): void {
+	if (event.dataTransfer?.types.includes('Files') === true) {
+		event.preventDefault();
+	}
+}
+
 /**
  * Picks files and lists them. With `isMultiple` every choice adds to the list, because the camera of
- * a phone takes one photo at a time.
+ * a phone takes one photo at a time. Files can also be dropped onto the field.
  *
  * @param props - The component props.
  * @param props.accept - The types the browser offers.
  * @param props.chooseLabel - The text of the button that opens the choice.
+ * @param props.dropLabel - Says that files can be dropped here.
  * @param props.error - What is wrong.
  * @param props.files - The chosen files.
  * @param props.hint - Help that is always visible.
@@ -42,6 +60,7 @@ export interface FileFieldProps extends FieldTextProps {
 export function FileField({
 	accept,
 	chooseLabel,
+	dropLabel,
 	error,
 	files,
 	hint,
@@ -52,14 +71,41 @@ export function FileField({
 	removeLabel,
 }: Readonly<FileFieldProps>) {
 	const id = useId();
+	const [isOver, setIsOver] = useState(false);
+
+	useEffect(() => {
+		window.addEventListener('dragover', ignoreDrop);
+		window.addEventListener('drop', ignoreDrop);
+		return () => {
+			window.removeEventListener('dragover', ignoreDrop);
+			window.removeEventListener('drop', ignoreDrop);
+		};
+	}, []);
+
+	function addFiles(chosen: File[]): void {
+		if (chosen.length > 0) {
+			onChange(isMultiple ? [...files, ...chosen] : chosen.slice(0, 1));
+		}
+	}
 
 	function handleChange({ target }: ChangeEvent<HTMLInputElement>): void {
 		const chosen = [...(target.files ?? [])];
 		// Empty again, so the same file can be chosen after it was removed.
 		target.value = '';
-		if (chosen.length > 0) {
-			onChange(isMultiple ? [...files, ...chosen] : chosen.slice(0, 1));
+		addFiles(chosen);
+	}
+
+	function handleDragLeave({ currentTarget, relatedTarget }: DragEvent): void {
+		// Moving onto the button inside also leaves the box, but the files are still above it.
+		if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) {
+			setIsOver(false);
 		}
+	}
+
+	function handleDrop(event: DragEvent): void {
+		event.preventDefault();
+		setIsOver(false);
+		addFiles([...event.dataTransfer.files]);
 	}
 
 	return (
@@ -68,7 +114,17 @@ export function FileField({
 				{label}
 			</label>
 			{/* The browser would say „no file chosen“ in its own words, even above the list of files. */}
-			<div>
+			<div
+				className={joinClassNames(
+					'flex flex-wrap items-center gap-x-4 gap-y-2 border-2 border-dashed p-4',
+					isOver ? 'border-accent bg-surface-subtle' : 'border-field-border',
+				)}
+				onDragLeave={handleDragLeave}
+				onDragOver={() => {
+					setIsOver(true);
+				}}
+				onDrop={handleDrop}
+			>
 				<input
 					accept={accept}
 					aria-describedby={getDescribedBy(id, { error, hint })}
@@ -86,6 +142,8 @@ export function FileField({
 				>
 					{chooseLabel}
 				</label>
+				{/* Nobody drags files with a finger. */}
+				<span className="text-foreground-muted pointer-coarse:hidden">{dropLabel}</span>
 			</div>
 			{files.length === 0 ? null : (
 				<ul className="grid gap-2">
