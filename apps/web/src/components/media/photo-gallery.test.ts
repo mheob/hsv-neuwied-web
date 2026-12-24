@@ -39,6 +39,15 @@ describe('photo gallery', () => {
 		expect(html).toContain('© Vorname Nachname');
 	});
 
+	it('brings the viewer, which stays closed and holds no photo yet', async () => {
+		const html = await renderGallery({ photos: [{ ...photo, _key: 'a' }], title: text('Fotos') });
+
+		expect(html).toMatch(/<dialog aria-label="Fotoansicht"/u);
+		expect(html).toContain('data-position="{number} von {count}"');
+		expect(html).toContain('Foto vergrößern: </span>');
+		expect(html.match(/<img/gu)).toHaveLength(1);
+	});
+
 	it('is left out without photos', async () => {
 		await expect(renderGallery(null)).resolves.toBe('');
 		await expect(renderGallery({ photos: null, title: text('Fotos') })).resolves.toBe('');

@@ -261,6 +261,14 @@ export const de = {
 		otherList: 'Weitere Partner',
 		singleList: 'Unsere Partner',
 	},
+	photos: {
+		close: 'Schließen',
+		label: 'Fotoansicht',
+		next: 'Nächstes Foto',
+		open: 'Foto vergrößern',
+		position: '{number} von {count}',
+		previous: 'Vorheriges Foto',
+	},
 	theme: {
 		dark: 'Dunkel',
 		legend: 'Farbschema',

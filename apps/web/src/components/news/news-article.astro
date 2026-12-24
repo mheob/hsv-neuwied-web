@@ -4,6 +4,7 @@ import Eyebrow from '#/components/base/eyebrow.astro';
 import RichText from '#/components/base/rich-text.astro';
 import TextLink from '#/components/base/text-link.astro';
 import PhotoFigure from '#/components/media/photo-figure.astro';
+import PhotoViewer from '#/components/media/photo-viewer.astro';
 /* One message: date and heading on the dark blue area, then photo and text. */
 import type { Locale } from '#/i18n/config.ts';
 import { useTranslations } from '#/i18n/utils.ts';
@@ -50,8 +51,10 @@ const overview = getNewsPath(undefined, locale);
 	</div>
 	<div class="page-container py-12 md:py-18">
 		<div class="flex max-w-180 flex-col gap-10">
-			<PhotoFigure locale={locale} photo={article.photo} />
-			<RichText content={article.body} locale={locale} />
+			<PhotoViewer locale={locale}>
+				<PhotoFigure locale={locale} photo={article.photo} />
+				<RichText content={article.body} locale={locale} />
+			</PhotoViewer>
 			{overviewTitle === undefined ? null : (
 				<p>
 					<TextLink href={overview}>{t('news.all')}</TextLink>
