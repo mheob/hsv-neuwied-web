@@ -30,12 +30,12 @@ const buttons = await renderSlot(Astro.slots, 'default');
 
 <section class="night-area bg-night-raised group overflow-hidden xl:flex xl:flex-row-reverse">
 	{/* Stacked, the top padding in the color of the header keeps the photo clear of the crest. */}
-	<div class="has-[img]:bg-night w-full pt-4 not-has-[img]:aspect-4/3 md:not-has-[img]:aspect-3/1 xl:-ml-(--spacing-slant-section) xl:min-w-0 xl:flex-1 xl:pt-0 xl:not-has-[img]:aspect-auto [&_img]:block [&_img]:size-full [&_img]:max-h-208 [&_img]:object-cover">
+	<div class="has-[img]:bg-night w-full pt-4 not-has-[img]:aspect-4/3 md:not-has-[img]:aspect-3/1 xl:-ml-40 xl:min-w-0 xl:flex-1 xl:pt-0 xl:not-has-[img]:aspect-auto [&_img]:block [&_img]:size-full [&_img]:max-h-208 [&_img]:object-cover">
 		<slot name="photo" />
 	</div>
 	{/* The blue area is a layer of its own behind the text, so its edge can move without ever cutting
 	    into the heading. On very wide screens the panel grows instead of the photo, which would get too tall. */}
-	<div class="hero-panel before:bg-night @container relative isolate -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 before:absolute before:inset-0 before:-z-1 before:[--slant-start:polygon(0_var(--spacing-slant-card),100%_var(--spacing-slant-card),100%_100%,0_100%)] before:[clip-path:polygon(0_var(--spacing-slant-card),100%_0,100%_100%,0_100%)] md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-var(--container-page)/2+2rem))] xl:group-not-has-[img]:min-h-155 xl:before:[--slant-start:polygon(0_0,calc(100%-var(--spacing-slant-section))_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)] xl:before:[clip-path:polygon(0_0,100%_0,calc(100%-var(--spacing-slant-section))_100%,0_100%)]">
+	<div class="hero-panel before:bg-night @container relative isolate -mt-(--spacing-slant-card) flex flex-col justify-center px-6 pt-18 pb-12 before:absolute before:inset-x-0 before:top-(--spacing-slant-card) before:-bottom-[20cqw] before:-z-1 md:px-8 xl:mt-0 xl:w-[max(50%-4rem,100%-74rem)] xl:shrink-0 xl:pt-14 xl:pr-28 xl:pb-8 xl:pl-[max(2rem,calc(50%-var(--container-page)/2+2rem))] xl:group-not-has-[img]:min-h-155 xl:before:top-0 xl:before:bottom-0 xl:before:-left-48">
 		{eyebrow === undefined ? null : <Eyebrow>{eyebrow}</Eyebrow>}
 		{/* The heading may use some of the padding: at its height the slant is still far away. */}
 		<h1 class="headline-hero mt-5 wrap-break-word whitespace-pre-line xl:-mr-12">{title}</h1>
@@ -46,8 +46,20 @@ const buttons = await renderSlot(Astro.slots, 'default');
 </section>
 
 <style>
+	/* The blue layer is sheared, not cut: that keeps the angle at any size. Stacked, its top edge
+	   rises to the right; side by side, its right edge leans in from the top right corner. */
 	.hero-panel::before {
+		transform: skewY(calc(-1 * var(--slant-angle)));
+		transform-origin: top left;
 		animation: hero-slant var(--transition-duration-slow) var(--ease-enter);
+	}
+
+	@media (min-width: 80rem) {
+		.hero-panel::before {
+			transform: skewX(calc(-1 * var(--slant-angle)));
+			transform-origin: top right;
+			animation-name: hero-slant-side;
+		}
 	}
 
 	.hero-panel :global(.tempo-stripe) {
@@ -75,7 +87,13 @@ const buttons = await renderSlot(Astro.slots, 'default');
 
 	@keyframes hero-slant {
 		from {
-			clip-path: var(--slant-start);
+			transform: none;
+		}
+	}
+
+	@keyframes hero-slant-side {
+		from {
+			transform: translateX(-6rem);
 		}
 	}
 
