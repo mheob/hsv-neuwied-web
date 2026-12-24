@@ -10,6 +10,7 @@ interface FakeCard {
 
 interface FakeChip extends EventTarget {
 	dataset: { age: string; result: string };
+	getAttribute: () => null;
 	setAttribute: (name: string, value: string) => void;
 }
 
@@ -36,6 +37,7 @@ function createFinder(): FakeFinder {
 	const chips = ['a', 'b'].map((age) =>
 		Object.assign(new EventTarget(), {
 			dataset: { age, result: `Ergebnis ${age}` },
+			getAttribute: () => null,
 			setAttribute: vi.fn<(name: string, value: string) => void>(),
 		}),
 	);
@@ -44,9 +46,9 @@ function createFinder(): FakeFinder {
 		hidden: false,
 		style: { viewTransitionClass: '', viewTransitionName: '' },
 	}));
-	const output = { textContent: '' };
+	const output = { classList: { toggle: () => false }, textContent: '' };
 	const root: HTMLElement = Object.assign(Object.create(null), {
-		querySelector: () => output,
+		querySelector: (selector: string) => (selector === 'output' ? output : null),
 		querySelectorAll: (selector: string) => (selector.startsWith('button') ? chips : cards),
 	});
 	const choose = (index: number): void => {

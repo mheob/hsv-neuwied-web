@@ -33,11 +33,22 @@ const germanDate = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
 });
 
-export function getSeason(date: Date): Season {
+function readGermanDate(date: Date): { month: number; year: number } {
 	const parts = germanDate.formatToParts(date);
 	const read = (type: 'month' | 'year'): number =>
 		Number(parts.find((part) => part.type === type)?.value);
-	const startYear = read('month') >= firstMonthOfSeason ? read('year') : read('year') - 1;
+
+	return { month: read('month'), year: read('year') };
+}
+
+/** The calendar year in German time. */
+export function getCalendarYear(date: Date): number {
+	return readGermanDate(date).year;
+}
+
+export function getSeason(date: Date): Season {
+	const { month, year } = readGermanDate(date);
+	const startYear = month >= firstMonthOfSeason ? year : year - 1;
 	const endYear = String((startYear + 1) % 100).padStart(2, '0');
 
 	return { label: `${startYear}/${endYear}`, startYear };

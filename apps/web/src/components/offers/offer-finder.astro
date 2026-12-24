@@ -2,7 +2,7 @@
 import FilterChip from '#/components/base/filter-chip.astro';
 import ResponsivePhoto from '#/components/media/responsive-photo.astro';
 /* Shows the teams and groups that fit an age. All cards are in the HTML, the script shows those for
-   the chosen age. `hidden` keeps the others out of the tab order and away from screen readers, and
+   the chosen age or birth year. `hidden` keeps the others out of the tab order and away from screen readers, and
    their photos do not load, because they are lazy. */
 import { type Finder, getOffersForAge } from '#/finder.ts';
 import type { Locale } from '#/i18n/config.ts';
@@ -14,11 +14,15 @@ interface Props extends Finder {
 	/** The id of the text that names the group of buttons. */
 	labelledBy: string;
 	locale: Locale;
+	/** What a visitor reads when nothing fits a birth year. */
+	noMatch?: string | undefined;
 	/** How wide the photo of a card is shown, as the attribute `sizes`. */
 	photoSizes: string;
 }
 
-const { ages, initialAge, labelledBy, locale, offers, photoSizes } = Astro.props;
+const { ages, initialAge, labelledBy, locale, noMatch, offers, photoSizes, season, yearLimits } =
+	Astro.props;
+const yearId = `${labelledBy}-jahr`;
 const t = useTranslations(locale);
 
 function getResultText(age: string): string {
@@ -27,29 +31,69 @@ function getResultText(age: string): string {
 ---
 
 <div data-offer-finder>
-	<fieldset aria-labelledby={labelledBy} class="flex flex-wrap gap-2.5">
-		{ages.map(({ id, label }) => (
-			<FilterChip data-age={id} data-result={getResultText(id)} isSelected={id === initialAge}>
-				{label}
-			</FilterChip>
-		))}
-	</fieldset>
-	{/* Only the number is read aloud after a click, not every card. */}
-	<output class="sr-only">{getResultText(initialAge)}</output>
+	<div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+		<fieldset aria-labelledby={labelledBy} class="flex flex-wrap gap-2.5">
+			{ages.map(({ id, label }) => (
+				<FilterChip data-age={id} data-result={getResultText(id)} isSelected={id === initialAge}>
+					{label}
+				</FilterChip>
+			))}
+		</fieldset>
+		<div class="flex items-center gap-3">
+			<label class="text-foreground font-medium" for={yearId}>
+				{t('offers.finderYear')}
+			</label>
+			<input
+				aria-describedby={`${yearId}-fehler`}
+				autocomplete="off"
+				class="bg-field text-foreground border-field-border aria-invalid:border-error text-body h-13 w-24 border px-3 aria-invalid:border-2"
+				data-error={fillText(t('offers.finderYearError'), yearLimits)}
+				data-max={yearLimits.max}
+				data-min={yearLimits.min}
+				data-no-match={noMatch}
+				data-result={t('offers.finderYearResult')}
+				data-teams={fillText(t('offers.finderYearTeams'), { season })}
+				id={yearId}
+				inputmode="numeric"
+				maxlength="4"
+				type="text"
+			/>
+		</div>
+	</div>
+	<p
+		aria-live="polite"
+		class="text-error font-medium not-empty:mt-3"
+		data-year-error
+		id={`${yearId}-fehler`}
+	/>
+	{/* Only the result is read aloud, not every card. For a birth year everybody can read it. */}
+	<output class="text-lead text-heading sr-only mt-6 block font-medium whitespace-pre-line">
+		{getResultText(initialAge)}
+	</output>
 	<ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-		{offers.map(({ ages: offerAges, category, description, href, linkLabel, photo, title }) => (
-			<li class="grid" data-ages={offerAges.join(' ')} hidden={!offerAges.includes(initialAge)}>
-				<OfferCard
-					category={category}
-					description={description}
-					href={href}
-					linkLabel={linkLabel}
-					title={title}
+		{offers.map(
+			({ ages: offerAges, category, description, href, linkLabel, photo, title, years }) => (
+				<li
+					class="grid"
+					data-ages={offerAges.join(' ')}
+					data-oldest={years.oldest}
+					data-team-youngest={years.teamYoungest}
+					data-title={title}
+					data-youngest={years.youngest}
+					hidden={!offerAges.includes(initialAge)}
 				>
-					{photo && <ResponsivePhoto image={photo} sizes={photoSizes} slot="photo" />}
-				</OfferCard>
-			</li>
-		))}
+					<OfferCard
+						category={category}
+						description={description}
+						href={href}
+						linkLabel={linkLabel}
+						title={title}
+					>
+						{photo && <ResponsivePhoto image={photo} sizes={photoSizes} slot="photo" />}
+					</OfferCard>
+				</li>
+			),
+		)}
 	</ul>
 </div>
 

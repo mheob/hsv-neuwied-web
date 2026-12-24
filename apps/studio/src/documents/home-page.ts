@@ -133,6 +133,13 @@ export const homePage = defineType({
 		defineSection('offers', 'Angebotsfinder', [
 			leadField,
 			agesField,
+			defineField({
+				description:
+					'Steht statt der Karten, wenn zu einem Geburtsjahr nichts passt, z. B. „Schreib uns, wir helfen dir gern weiter.“',
+				name: 'noMatch',
+				title: 'Hinweis ohne passendes Angebot',
+				type: 'localeText',
+			}),
 			defineLinksField({
 				description: 'Steht neben der Überschrift, z. B. „Alle Angebote ansehen“.',
 				max: 1,
