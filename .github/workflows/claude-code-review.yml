@@ -33,9 +33,14 @@ jobs:
       # The condition sits on the step, not on the job: `claude-review` is a required status check
       # on `next`, and a job that runs and skips its work still reports success, while a skipped
       # job is a bet on how branch protection reads that state.
+      #
+      # The pull requests of `mheob-helper` only update generated lists (`update-lists.yml`), there is
+      # nothing to review.
       - name: Run Claude Code Review
         id: claude-review
-        if: github.event.sender.type != 'Bot' || github.event.action != 'synchronize'
+        if: >-
+          github.event.pull_request.user.login != 'mheob-helper[bot]' && (github.event.sender.type != 'Bot' || github.event.action
+          != 'synchronize')
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
