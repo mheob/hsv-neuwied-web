@@ -1,0 +1,199 @@
+---
+/* Lets a visitor open the photos in the slot large, one after the other. It finds every photo in a
+   `figure` and turns it into a button; without JavaScript the photos stay as they are. */
+import type { Locale } from '#/i18n/config.ts';
+import { useTranslations } from '#/i18n/utils.ts';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const buttonClasses =
+	'hover:bg-night-raised focus-visible:bg-night-raised flex size-12 cursor-pointer items-center justify-center border-2 border-white transition-colors [&>svg]:size-6';
+const icon = {
+	'aria-hidden': 'true',
+	fill: 'none',
+	stroke: 'currentColor',
+	'stroke-linecap': 'round',
+	'stroke-width': '2.5',
+	viewBox: '0 0 24 24',
+} as const;
+---
+
+<div class="contents" data-photo-viewer>
+	<slot />
+	<template>
+		<button
+			class="[&_img]:duration-base block size-full cursor-zoom-in overflow-hidden [&_img]:transition-transform hover:[&_img]:motion-safe:scale-105 focus-visible:[&_img]:motion-safe:scale-105"
+			type="button"
+		>
+			<span class="sr-only">{`${t('photos.open')}: `}</span>
+		</button>
+	</template>
+	<dialog
+		aria-label={t('photos.label')}
+		class="photo-dialog night-area m-0 h-dvh max-h-none w-full max-w-none overscroll-contain open:grid"
+	>
+		<div class="stage relative min-h-0 min-w-0 overflow-hidden" data-stage></div>
+		<div aria-live="polite" class="caption min-w-0">
+			<p class="max-h-[30dvh] overflow-y-auto wrap-break-word" data-description></p>
+			<p class="text-night-muted text-small mt-1" data-credit></p>
+			<p
+				class="position text-night-muted text-small tabular-nums"
+				data-position={t('photos.position')}
+			></p>
+		</div>
+		<button
+			aria-label={t('photos.close')}
+			autofocus
+			class:list={[buttonClasses, 'close']}
+			type="button"
+		>
+			<svg {...icon}>
+				<path d="m6 6 12 12M18 6 6 18"></path>
+			</svg>
+		</button>
+		<button
+			aria-label={t('photos.previous')}
+			class:list={[buttonClasses, 'previous']}
+			type="button"
+		>
+			<svg {...icon}>
+				<path d="m15 5-7 7 7 7" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		<button aria-label={t('photos.next')} class:list={[buttonClasses, 'next']} type="button">
+			<svg {...icon}>
+				<path d="m9 5 7 7-7 7" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+	</dialog>
+</div>
+
+<style>
+	/* On a phone the buttons are below the photo, where the thumb is. */
+	.photo-dialog {
+		gap: 1rem;
+		grid-template: auto minmax(0, 1fr) auto auto / auto 1fr auto;
+		grid-template-areas:
+			'position position close'
+			'stage stage stage'
+			'caption caption caption'
+			'previous . next';
+		opacity: 0;
+		padding: 1rem;
+		transition:
+			opacity var(--transition-duration-base) var(--ease-exit),
+			display var(--transition-duration-base) allow-discrete,
+			overlay var(--transition-duration-base) allow-discrete;
+
+		&[open] {
+			opacity: 1;
+			transition-timing-function: var(--ease-enter);
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		&::backdrop {
+			background: none;
+		}
+	}
+
+	.stage {
+		grid-area: stage;
+		/* The photo reaches the edges of a phone. */
+		margin-inline: -1rem;
+	}
+
+	.caption {
+		grid-area: caption;
+	}
+
+	.position {
+		left: 1rem;
+		line-height: 3rem;
+		position: absolute;
+		top: 1rem;
+	}
+
+	.close {
+		grid-area: close;
+	}
+
+	.previous {
+		grid-area: previous;
+	}
+
+	.next {
+		grid-area: next;
+	}
+
+	/* A wide screen has room beside the photo, and so has a phone on its side. */
+	@media (min-width: 40rem) {
+		.photo-dialog {
+			align-items: center;
+			grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
+			grid-template-areas:
+				'position . close'
+				'previous stage next'
+				'. caption .';
+		}
+
+		.stage {
+			height: 100%;
+			margin-inline: 0;
+		}
+
+		.caption {
+			text-align: center;
+		}
+	}
+
+	@media (min-width: 40rem) and (max-height: 32rem) {
+		.photo-dialog {
+			gap: 0.5rem 1rem;
+			grid-template-areas:
+				'position stage close'
+				'previous stage next'
+				'. caption .';
+			padding-block: 0.5rem;
+		}
+	}
+</style>
+
+<style is:global>
+	/* The page behind the viewer does not scroll along. */
+	:root:has([data-photo-viewer] > dialog[open]) {
+		overflow: hidden;
+	}
+
+	/* The script creates the large photo. The small one is its background until it has loaded. */
+	[data-photo-viewer] [data-stage] > img {
+		animation: photo-enter var(--transition-duration-base) var(--ease-enter);
+		background: center / contain no-repeat;
+		inset: 0;
+		height: 100%;
+		object-fit: contain;
+		position: absolute;
+		width: 100%;
+	}
+
+	@keyframes photo-enter {
+		from {
+			opacity: 0;
+			transform: translateX(var(--photo-from, 0));
+		}
+	}
+</style>
+
+<script>
+	import { setUpPhotoViewer } from './photo-viewer.ts';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-photo-viewer]')) {
+		setUpPhotoViewer(root);
+	}
+</script>

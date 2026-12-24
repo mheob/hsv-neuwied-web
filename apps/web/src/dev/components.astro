@@ -22,6 +22,7 @@ import { RadioCardGroup } from '#/components/forms/radio-card-group.tsx';
 import Hero from '#/components/layout/hero.astro';
 import PageHero from '#/components/layout/page-hero.astro';
 import TextPage from '#/components/layout/text-page.astro';
+import PhotoGallery from '#/components/media/photo-gallery.astro';
 import ArticleCard from '#/components/news/article-card.astro';
 import NewsCard from '#/components/news/news-card.astro';
 import OfferCard from '#/components/offers/offer-card.astro';
@@ -202,7 +203,25 @@ const trainingPlan = {
 		/>
 	</section>
 
-	<section class="page-container pb-18" id="karten">
+	<PhotoGallery
+		content={{
+			photos: [
+				'31e61c1f5387913d9a04c331a296c2f2378f80d8',
+				'3b78866a8d081ebe458bda05865112c502d26d43',
+				'923e319840467751ea07cbd99569c725206973d7',
+			].map((id, index) => ({
+				_key: id,
+				alt: label(`Beschreibung von Foto ${index + 1}`),
+				asset: { _ref: `image-${id}-2496x1664-jpg`, _type: 'reference' },
+				credit: index === 0 ? 'Vorname Nachname' : null,
+				crop: null,
+				hotspot: null,
+			})),
+			title: label('Fotos, die sich groß öffnen'),
+		}}
+		locale="de"
+	/>
+	<section class="page-container py-18" id="karten">
 		<h2 class="headline-section text-heading mb-6">Karten</h2>
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 			{['G-Jugend', 'F-Jugend', 'E-Jugend', 'Turnklötzchen'].map((title) => (
