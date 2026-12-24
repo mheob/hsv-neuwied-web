@@ -10,6 +10,7 @@ import type { Locale } from '#/i18n/config.ts';
 import { localize } from '#/sanity/localize.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 
+import ClubHistory from './club-history.astro';
 import { clubPlace } from './club-place.ts';
 import RoleSection from './role-section.astro';
 
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const { locale, page, roles } = Astro.props;
-const { body, downloads, hero, labels, questions } = page;
+const { body, downloads, hero, history, labels, questions } = page;
 const place = `${clubPlace} → „Überschriften“`;
 const texts = requireContent(labels, place);
 const get = (name: keyof NonNullable<ClubPageContent['labels']>): string =>
@@ -38,6 +39,7 @@ const vacant = get('vacant');
 		</div>
 	</div>
 )}
+<ClubHistory content={history} locale={locale} />
 <div class="py-6">
 	<RoleSection
 		id="vorstand"

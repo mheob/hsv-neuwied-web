@@ -292,6 +292,10 @@ export const clubQuery = defineQuery(`{
 		body${localeRichText},
 		downloads[]->{ "id": _id, description, title, "url": file.asset->url },
 		hero{ ${heroFields} },
+		history{
+			stations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },
+			title
+		},
 		labels,
 		questions[]{ _key, answer${localeRichText}, question },
 		search,

@@ -19,6 +19,7 @@ const page: ClubPageContent = {
 		photo: null,
 		title: { _type: 'localeText', de: 'Unser Verein' },
 	},
+	history: null,
 	labels: {
 		board: text('Vorstand'),
 		contacts: text('Ansprechpersonen'),
