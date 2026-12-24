@@ -1,0 +1,148 @@
+---
+/* The history of the club as a timeline on the dark blue area. While scrolling, the line grows along
+   with the page. Renders nothing without stations. */
+import Eyebrow from '#/components/base/eyebrow.astro';
+import PhotoImage from '#/components/media/photo-image.astro';
+import PhotoViewer from '#/components/media/photo-viewer.astro';
+import type { ClubPageContent } from '#/components/types.ts';
+import type { Locale } from '#/i18n/config.ts';
+import { localize } from '#/sanity/localize.ts';
+
+interface Props {
+	/** The section from Sanity. */
+	content: ClubPageContent['history'];
+	locale: Locale;
+}
+
+const { content, locale } = Astro.props;
+const stations = (content?.stations ?? []).toSorted((a, b) => (a.year ?? 0) - (b.year ?? 0));
+const years = [stations.at(0)?.year, stations.at(-1)?.year].filter(Boolean);
+const photoSizes = '(min-width: 96rem) 40rem, (min-width: 64rem) 42vw, 90vw';
+---
+
+{content && stations.length > 0 && (
+	<section aria-labelledby="geschichte-titel" class="night-area mt-18" id="geschichte">
+		<div class="page-container py-12 md:py-18">
+			<Eyebrow>{[...new Set(years)].join('–')}</Eyebrow>
+			<h2 class="headline-section mt-5 wrap-break-word hyphens-auto" id="geschichte-titel">
+				{localize(content.title, locale)}
+			</h2>
+			<PhotoViewer locale={locale}>
+				<ol class="timeline relative mt-12 grid gap-12 lg:gap-6">
+					{stations.map(({ photo, text, title, year }) => (
+						<li class="station relative grid pl-8 lg:grid-cols-2 lg:gap-x-40 lg:pl-0">
+							<p class="year font-display text-heading-m text-night mb-4 -ml-8 w-24 justify-self-start bg-blue-200 py-1.5 text-center font-extrabold italic lg:top-0 lg:left-1/2 lg:m-0 lg:-translate-x-1/2">
+								{year}
+							</p>
+							<div class="words bg-night-raised p-6 lg:row-start-1 lg:self-start">
+								<h3 class="font-display text-heading-m font-bold wrap-break-word hyphens-auto">
+									{localize(title, locale)}
+								</h3>
+								<p class="text-night-soft mt-2 whitespace-pre-line">{localize(text, locale)}</p>
+							</div>
+							{photo?.asset ? (
+								<figure class="photo lg:row-start-1">
+									<div class="aspect-16/9 [&_img]:size-full [&_img]:object-cover">
+										<PhotoImage locale={locale} photo={photo} sizes={photoSizes} />
+									</div>
+									{photo.credit && (
+										<figcaption class="text-night-muted text-small mt-2">
+											{`© ${photo.credit}`}
+										</figcaption>
+									)}
+								</figure>
+							) : null}
+						</li>
+					))}
+				</ol>
+			</PhotoViewer>
+		</div>
+	</section>
+)}
+
+<style>
+	/* The line behind the years: a quiet one over the whole height, a bright one that grows on it. */
+	.timeline::before,
+	.timeline::after {
+		background-color: var(--color-night-raised);
+		content: '';
+		inset-block: 0;
+		left: 0;
+		position: absolute;
+		width: 0.25rem;
+	}
+
+	.timeline::after {
+		background-color: var(--color-blue-400);
+		transform-origin: top;
+	}
+
+	.year {
+		clip-path: polygon(
+			calc(2.9rem * tan(var(--slant-angle))) 0,
+			100% 0,
+			calc(100% - 2.9rem * tan(var(--slant-angle))) 100%,
+			0 100%
+		);
+		height: 2.9rem;
+		position: relative;
+		z-index: 1;
+	}
+
+	@media (min-width: 64rem) {
+		.timeline::before,
+		.timeline::after {
+			left: calc(50% - 0.125rem);
+		}
+
+		/* Text and photo face each other and change sides from station to station. */
+		.station:nth-child(odd) .words,
+		.station:nth-child(even) .photo {
+			--slide-from: -2rem;
+
+			grid-column: 1;
+		}
+
+		.station:nth-child(even) .words,
+		.station:nth-child(odd) .photo {
+			grid-column: 2;
+		}
+
+		.year {
+			position: absolute;
+		}
+	}
+
+	/* Without support for scroll animations, and with reduced motion, everything is simply there. */
+	@supports (animation-timeline: view()) {
+		.timeline::after {
+			/* The variable keeps the build from moving the timeline into the shorthand, which no browser
+			   reads. */
+			--line-easing: linear;
+
+			animation: line-grow var(--line-easing) both;
+			animation-range: entry-crossing 40vh entry-crossing calc(100% + 40vh);
+			animation-timeline: view();
+		}
+
+		.words,
+		.photo {
+			animation: station-enter var(--ease-enter) both;
+			animation-range: entry 0% entry 12rem;
+			animation-timeline: view();
+		}
+	}
+
+	@keyframes line-grow {
+		from {
+			transform: scaleY(0);
+		}
+	}
+
+	@keyframes station-enter {
+		from {
+			opacity: 0;
+			transform: translateX(var(--slide-from, 2rem));
+		}
+	}
+</style>

@@ -61,6 +61,8 @@ Sportstätten (einmal gesammelt): Name, Straße, PLZ, Ort, Hinweis zur Anfahrt, 
 | Downloads                 | Datei und Bezeichnung                     |         |
 | Foto                      | mit den Foto-Angaben wie in A             |         |
 
+Geschichte des Vereins (für den Zeitstrahl, mindestens vier Stationen, vom Vorstand bestätigt), je Station: Jahr, Titel (höchstens 6 Wörter), ein bis zwei Sätze, wenn vorhanden ein Foto mit den Foto-Angaben wie in A.
+
 ## D. Partner (je Partner)
 
 | Feld                 | Hinweis                                     | Eintrag |

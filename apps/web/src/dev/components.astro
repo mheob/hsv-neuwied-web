@@ -11,6 +11,7 @@ import FilterChip from '#/components/base/filter-chip.astro';
 import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
 import TextLink from '#/components/base/text-link.astro';
+import ClubHistory from '#/components/club/club-history.astro';
 import ContactCards from '#/components/club/contact-cards.astro';
 import PersonCard from '#/components/club/person-card.astro';
 import { Button } from '#/components/forms/button.tsx';
@@ -218,6 +219,19 @@ const trainingPlan = {
 				hotspot: null,
 			})),
 			title: label('Fotos, die sich groß öffnen'),
+		}}
+		locale="de"
+	/>
+	<ClubHistory
+		content={{
+			stations: [2007, 2014, 2018, 2024].map((year) => ({
+				_key: String(year),
+				photo: null,
+				text: { _type: 'localeText', de: 'Ein bis zwei Sätze zu dieser Station.' },
+				title: label('Titel der Station'),
+				year,
+			})),
+			title: label('Zeitstrahl'),
 		}}
 		locale="de"
 	/>
