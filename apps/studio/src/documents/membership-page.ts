@@ -16,6 +16,42 @@ import {
 import { validateReview } from '../lib/review.ts';
 import { requireGerman } from '../lib/validation.ts';
 
+const priceFormat = new Intl.NumberFormat('de', { currency: 'EUR', style: 'currency' });
+
+const intervals = [
+	{ title: 'im Jahr', value: 'year' },
+	{ title: 'einmalig', value: 'once' },
+];
+
+/** What the calculator has to know to add up the fees of a family. */
+const feeKinds = [
+	{ title: 'Aktiv ab 19', value: 'activeAdult' },
+	{ title: 'Aktiv unter 19', value: 'activeYouth' },
+	{ title: 'Passiv', value: 'passive' },
+	{ title: 'Familienmitglied aktiv', value: 'familyActive' },
+	{ title: 'Familienmitglied passiv ab 16', value: 'familyPassive' },
+	{ title: 'Familienmitglied passiv unter 16', value: 'familyChild' },
+	{ title: 'Aufnahmegebühr Fußball', value: 'footballAdmission' },
+];
+
+/**
+ * Checks that the calculator finds only one amount for each kind of fee.
+ *
+ * @param fees - The list of fees.
+ * @returns `true` or the message for the editor.
+ */
+export function validateFeeKinds(fees: readonly unknown[] | undefined): string | true {
+	const kinds = (fees ?? []).flatMap((fee) =>
+		typeof fee === 'object' && fee !== null && 'kind' in fee && typeof fee.kind === 'string'
+			? [fee.kind]
+			: [],
+	);
+
+	return new Set(kinds).size === kinds.length
+		? true
+		: 'Im Beitragsrechner darf jede Art nur einmal vorkommen.';
+}
+
 const fee = defineArrayMember({
 	fields: [
 		defineField({
@@ -25,15 +61,46 @@ const fee = defineArrayMember({
 			validation: (rule) => rule.custom(requireGerman('Die Bezeichnung ist erforderlich.')),
 		}),
 		defineField({
-			description: 'So, wie es auf der Website stehen soll, mit Einheit und Zeitraum.',
-			name: 'amount',
-			title: 'Betrag',
-			type: 'localeString',
-			validation: (rule) => rule.custom(requireGerman('Der Betrag ist erforderlich.')),
+			description: 'Nur die Zahl. Bei 0 steht auf der Website „frei“.',
+			name: 'price',
+			title: 'Betrag in Euro',
+			type: 'number',
+			validation: (rule) => [
+				rule.required().error('Der Betrag ist erforderlich.'),
+				rule
+					.min(0)
+					.precision(2)
+					.error('Bitte einen Betrag ab 0 mit höchstens zwei Nachkommastellen.'),
+			],
+		}),
+		defineField({
+			initialValue: 'year',
+			name: 'interval',
+			options: { layout: 'radio', list: intervals },
+			title: 'Zeitraum',
+			type: 'string',
+			validation: (rule) => rule.required().error('Der Zeitraum ist erforderlich.'),
+		}),
+		defineField({
+			description:
+				'Wofür der Beitragsrechner diesen Betrag nimmt. Er erscheint erst, wenn alle Arten in der Liste vorkommen. Leer lassen, wenn der Beitrag nur in der Liste steht.',
+			name: 'kind',
+			options: { list: feeKinds },
+			title: 'Art im Beitragsrechner',
+			type: 'string',
 		}),
 	],
 	name: 'fee',
-	preview: { select: { subtitle: 'amount.de', title: 'label.de' } },
+	preview: {
+		prepare: ({ interval, price, title }) => ({
+			subtitle:
+				typeof price === 'number'
+					? `${priceFormat.format(price)} ${intervals.find(({ value }) => value === interval)?.title ?? ''}`
+					: 'Betrag fehlt',
+			title,
+		}),
+		select: { interval: 'interval', price: 'price', title: 'label.de' },
+	},
 	title: 'Beitrag',
 	type: 'object',
 });
@@ -84,6 +151,7 @@ export const membershipPage = defineType({
 			of: [fee],
 			title: 'Beiträge',
 			type: 'array',
+			validation: (rule) => rule.custom(validateFeeKinds),
 		}),
 		defineField({
 			description: 'Zum Beispiel, seit wann die Beiträge gelten.',
@@ -91,6 +159,30 @@ export const membershipPage = defineType({
 			name: 'feesNote',
 			title: 'Hinweis zu den Beiträgen',
 			type: 'localeText',
+		}),
+		defineField({
+			description:
+				'Rechnet mit den Beträgen aus der Liste oben. Ohne Überschrift erscheint er nicht.',
+			fields: [
+				defineField({ name: 'title', title: 'Überschrift', type: 'localeString' }),
+				defineField({
+					description: 'Zum Beispiel, wer als Familie zählt.',
+					name: 'text',
+					title: 'Text',
+					type: 'localeText',
+				}),
+				defineField({
+					description: 'Steht unter dem Ergebnis: dass die Beitragsordnung maßgeblich ist.',
+					name: 'note',
+					title: 'Hinweis',
+					type: 'localeText',
+				}),
+			],
+			group: 'fees',
+			name: 'calculator',
+			options: { collapsed: false, collapsible: true },
+			title: 'Beitragsrechner',
+			type: 'object',
 		}),
 		defineField({
 			description: 'Wie und wo der unterschriebene Antrag abgegeben wird.',

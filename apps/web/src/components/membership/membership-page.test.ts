@@ -19,6 +19,7 @@ function richText(value: string): NonNullable<MembershipContent['trial']> {
 }
 
 const emptyPage: MembershipContent = {
+	calculator: null,
 	downloads: null,
 	fees: null,
 	feesNote: null,
@@ -42,6 +43,22 @@ const emptyPage: MembershipContent = {
 	title: null,
 	trial: null,
 };
+
+type Fee = NonNullable<MembershipContent['fees']>[number];
+
+function fee(kind: Fee['kind'], price: number, interval: Fee['interval'] = 'year'): Fee {
+	return { _key: kind ?? 'other', interval, kind, label: text(`Beitrag ${kind}`), price };
+}
+
+const allFees = [
+	fee('activeAdult', 108),
+	fee('activeYouth', 120),
+	fee('passive', 54),
+	fee('familyActive', 102),
+	fee('familyPassive', 42),
+	fee('familyChild', 0),
+	fee('footballAdmission', 20, 'once'),
+];
 
 async function render(page: Partial<MembershipContent>): Promise<string> {
 	return renderAstro(MembershipPage, { locale: 'de', page: { ...emptyPage, ...page } });
@@ -93,7 +110,7 @@ describe('the membership page', () => {
 			downloads: [
 				{ description: null, id: 'd', title: text('Antrag Fußball'), url: '/antrag.pdf' },
 			],
-			fees: [{ _key: 'f', amount: text('20,00 € einmalig'), label: text('Aufnahmegebühr') }],
+			fees: [fee('footballAdmission', 20, 'once')],
 			feesNote: { _type: 'localeText', de: 'Ab 2027.' },
 			handIn: richText('Per Post.'),
 			questions: [{ _key: 'q', answer: richText('Ja.'), question: text('Geht das?') }],
@@ -107,9 +124,30 @@ describe('the membership page', () => {
 
 		expect(html).toContain('href="/antrag.pdf"');
 		expect(html).toContain('href="/satzung.pdf"');
-		expect(html).toContain('20,00 € einmalig');
+		expect(html).toContain('20,00\u00A0€ einmalig');
 		expect(html).toContain('Ab 2027.');
 		expect(html).toContain('Komm vorbei.');
 		expect(html).toContain('Geht das?');
+	});
+
+	it('writes the amounts of the list', async () => {
+		const html = await render({ fees: allFees });
+
+		expect(html).toContain('108,00\u00A0€ im Jahr');
+		expect(html).toContain('20,00\u00A0€ einmalig');
+		expect(html).toContain('>frei<');
+	});
+
+	it('shows the calculator once it has a heading and every amount', async () => {
+		const calculator = { note: null, text: null, title: text('Was kostet es?') };
+
+		const complete = await render({ calculator, fees: allFees });
+		const incomplete = await render({ calculator, fees: allFees.slice(1) });
+		const unnamed = await render({ fees: allFees });
+
+		expect(complete).toContain('id="beitragsrechner"');
+		expect(complete).toContain('href="#beitragsrechner"');
+		expect(incomplete).not.toContain('beitragsrechner');
+		expect(unnamed).not.toContain('beitragsrechner');
 	});
 });
