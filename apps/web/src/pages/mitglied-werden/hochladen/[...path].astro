@@ -1,0 +1,63 @@
+---
+/* Takes the signed application. It does not exist until „Antrag hochladen“ is published in Sanity, just like
+   the links to it. */
+import type { GetStaticPaths } from 'astro';
+
+import RichText from '#/components/base/rich-text.astro';
+import { UploadForm } from '#/components/forms/upload/upload-form.tsx';
+import PageHero from '#/components/layout/page-hero.astro';
+import FormWithHelp from '#/components/membership/form-with-help.astro';
+import { getLocaleFromPathname, useTranslations } from '#/i18n/utils.ts';
+import PageLayout from '#/layouts/page-layout.astro';
+import { client } from '#/sanity/client.ts';
+import { localize } from '#/sanity/localize.ts';
+import { uploadPageQuery } from '#/sanity/queries.ts';
+import { requireContent } from '#/sanity/require-content.ts';
+import type { UploadPageQueryResult } from '#/sanity/types.generated.ts';
+
+interface Props {
+	page: NonNullable<UploadPageQueryResult>;
+}
+
+export const getStaticPaths = (async () => {
+	const page = await client.fetch(uploadPageQuery);
+
+	return page === null ? [] : [{ params: { path: undefined }, props: { page } }];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const locale = getLocaleFromPathname(Astro.url.pathname);
+const t = useTranslations(locale);
+const place = '„Startseite und Hauptseiten“ → „Antrag hochladen“';
+const { search, teaser } = page;
+const title = requireContent(localize(page.title, locale), `${place} → „Titel“`);
+const form = requireContent(page.form, `${place} → „Formular“`);
+const texts = {
+	button: requireContent(localize(form.button, locale), `${place} → „Button“`),
+	successTitle: requireContent(
+		localize(form.successTitle, locale),
+		`${place} → „Überschrift nach dem Hochladen“`,
+	),
+	title: requireContent(localize(form.title, locale), `${place} → „Überschrift“`),
+};
+---
+
+<PageLayout
+	breadcrumbs={[{ name: title, path: Astro.url.pathname }]}
+	description={localize(teaser, locale)}
+	photo={page.hero?.photo}
+	search={search}
+	title={title}
+>
+	<PageHero content={page.hero} locale={locale} place={place} />
+	<FormWithHelp locale={locale} page={page}>
+		{/* Only in the browser: its script makes the photos small enough to send. */}
+		<UploadForm client:only="react" locale={locale} texts={texts}>
+			<noscript slot="fallback">
+				<p class="text-lead">{t('upload.noScript')}</p>
+			</noscript>
+			<RichText content={form.privacyNote} locale={locale} />
+			<RichText content={form.success} locale={locale} slot="success" />
+		</UploadForm>
+	</FormWithHelp>
+</PageLayout>

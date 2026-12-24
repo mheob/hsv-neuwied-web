@@ -22,10 +22,8 @@ import { GuardianSection } from './guardian-section.tsx';
 import { MemberSection } from './member-section.tsx';
 import { MembershipSection } from './membership-section.tsx';
 import { PassSection, TransferSection } from './pass-section.tsx';
-import { sendApplication } from './send-application.ts';
 import { StepProgress } from './step-progress.tsx';
 import { getSkippedSteps, getSteps, type Step } from './steps.ts';
-import { type Transfer, TransferStatus } from './transfer-status.tsx';
 import { useBank } from './use-bank.ts';
 
 /** The texts of the form from Sanity. */
@@ -43,6 +41,8 @@ export interface ApplicationFormProps {
 	/** What to do with the PDF. */
 	result?: ReactNode;
 	texts: ApplicationFormTexts;
+	/** Where the signed application can be handed in. Missing while that page is not published. */
+	upload?: { href: string; label: string } | undefined;
 }
 
 type Status = 'failed' | 'idle' | 'working';
@@ -83,6 +83,7 @@ async function preloadPdfCode(): Promise<void> {
  * @param props.locale - The locale of the current page.
  * @param props.result - What to do with the PDF.
  * @param props.texts - The texts from Sanity.
+ * @param props.upload - Where the signed application can be handed in.
  * @returns The rendered form, or the finished PDF.
  */
 export function ApplicationForm({
@@ -90,6 +91,7 @@ export function ApplicationForm({
 	locale,
 	result,
 	texts,
+	upload,
 }: Readonly<ApplicationFormProps>) {
 	const t = useTranslations(locale);
 	const [today] = useState(() => getToday());
@@ -98,8 +100,6 @@ export function ApplicationForm({
 	const [status, setStatus] = useState<Status>('idle');
 	const [pdfUrl, setPdfUrl] = useState<string>();
 	const [step, setStep] = useState<Step>('member');
-	const [transfer, setTransfer] = useState<Transfer>('sending');
-	const finished = useRef<{ entries: Entries; pdf: Blob }>(null);
 	const form = useRef<HTMLFormElement>(null);
 	const resultTitle = useRef<HTMLHeadingElement>(null);
 	const iban = entries.iban ?? '';
@@ -200,19 +200,6 @@ export function ApplicationForm({
 		}
 	}
 
-	async function transferFinished(): Promise<void> {
-		const application = finished.current;
-		if (application === null) {
-			return;
-		}
-		setTransfer('sending');
-		const isStored = await sendApplication(application.pdf, application.entries);
-		// Somebody may have corrected an entry meanwhile. Then the newer application counts.
-		if (finished.current === application) {
-			setTransfer(isStored ? 'stored' : 'failed');
-		}
-	}
-
 	async function handleSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
 		event.preventDefault();
 		if (status === 'working') {
@@ -238,10 +225,8 @@ export function ApplicationForm({
 		try {
 			const createPdf = await loadPdfCode();
 			const pdf = await createPdf(next, today);
-			finished.current = { entries: next, pdf };
 			setPdfUrl(URL.createObjectURL(pdf));
 			setStatus('idle');
-			void transferFinished();
 		} catch {
 			// No details in the console: an error could contain an entry.
 			setStatus('failed');
@@ -277,13 +262,6 @@ export function ApplicationForm({
 					>
 						{texts.resultTitle}
 					</h2>
-					<TransferStatus
-						onRetry={() => {
-							void transferFinished();
-						}}
-						t={t}
-						transfer={transfer}
-					/>
 					{result}
 					<div className="flex flex-wrap gap-4">
 						<a
@@ -293,6 +271,17 @@ export function ApplicationForm({
 						>
 							{t('application.result.download')}
 						</a>
+						{/* A tab of its own, so the finished PDF and the entries stay. */}
+						{upload === undefined ? null : (
+							<a
+								className={getButtonClasses('filled')}
+								href={upload.href}
+								rel="noopener"
+								target="_blank"
+							>
+								{upload.label}
+							</a>
+						)}
 						<a
 							className={getButtonClasses('outline')}
 							href={pdfUrl}

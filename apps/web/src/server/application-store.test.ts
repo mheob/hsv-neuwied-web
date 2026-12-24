@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import {
 	checkStore,
 	deleteExpiredApplications,
-	getFolderName,
+	getNames,
 	storeApplication,
 } from './application-store.ts';
 
@@ -15,11 +15,9 @@ const environment = {
 };
 const drive = 'https://graph.microsoft.com/v1.0/drives/b!drive';
 const now = new Date('2027-04-15T02:17:00Z');
-const application = {
-	firstName: 'Zoë',
-	lastName: "O'Neil / Şahin",
-	pdf: new Blob(['%PDF-1.7'], { type: 'application/pdf' }),
-};
+const pdf = { content: new Blob(['%PDF-1.7']), type: 'application/pdf' as const };
+const jpeg = { content: new Blob(['JPEG']), type: 'image/jpeg' as const };
+const application = { files: [pdf], firstName: 'Zoë', lastName: "O'Neil / Şahin" };
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -45,31 +43,76 @@ afterEach(() => {
 	fetchMock.mockReset();
 });
 
-describe(getFolderName, () => {
-	it('sorts by the time in Neuwied and drops signs SharePoint refuses', () => {
-		expect(getFolderName(application, now)).toMatch(
-			/^2027-04-15 04-17 O’Neil Şahin, Zoë \([\da-f]{8}\)$/u,
-		);
+describe(getNames, () => {
+	it('follows the filing policy and the time in Neuwied', () => {
+		expect(
+			getNames({ files: [pdf], firstName: 'Jörg René', lastName: 'Groß-Müller' }, now),
+		).toStrictEqual({
+			files: ['2027-04-15_Antrag_Mitgliedschaft-Gross-Mueller-Joerg-Rene.pdf'],
+			folder: '2027-04-15_Gross-Mueller-Joerg-Rene_04-17-00',
+			photo: '2027-04-15_Foto_Passbild-Gross-Mueller-Joerg-Rene_01.jpg',
+		});
 	});
 
 	it('never leaves the area', () => {
-		expect(getFolderName({ firstName: '..', lastName: '../../x:y' }, now)).not.toMatch(/[./:]/u);
+		const names = getNames({ files: [pdf], firstName: '..', lastName: '../../x:y' }, now);
+
+		expect(names.folder).toBe('2027-04-15_x-y_04-17-00');
+		expect(names.files).toStrictEqual(['2027-04-15_Antrag_Mitgliedschaft-x-y.pdf']);
 	});
 });
 
 describe(storeApplication, () => {
 	it('puts the PDF into a folder of its own', async () => {
-		answer(Response.json({ parentReference: { id: 'folder' } }, { status: 201 }));
+		const webUrl = 'https://example.sharepoint.com/sites/x/Dokumente/Ordner/Mitgliedsantrag.pdf';
+		answer(Response.json({ parentReference: { id: 'folder' }, webUrl }, { status: 201 }));
 
-		await expect(storeApplication(environment, application, now)).resolves.toBe('folder');
+		await expect(storeApplication(environment, application, now)).resolves.toStrictEqual({
+			folderId: 'folder',
+			libraryUrl: 'https://example.sharepoint.com/sites/x/Dokumente',
+		});
 
 		const [url, init] = fetchMock.mock.calls[1] ?? [];
 
-		expect(decodeURIComponent(typeof url === 'string' ? url : '')).toMatch(
-			/\/drives\/b!drive\/root:\/2027-04-15 04-17 O’Neil Şahin, Zoë \(.{8}\)\/Mitgliedsantrag\.pdf:\/content$/u,
+		expect(decodeURIComponent(typeof url === 'string' ? url : '')).toBe(
+			`${drive}/root:/2027-04-15_ONeil-Sahin-Zoe_04-17-00/2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe.pdf:/content?@microsoft.graph.conflictBehavior=fail`,
 		);
-		expect(init).toMatchObject({ body: application.pdf, method: 'PUT' });
+		expect(init).toMatchObject({ body: pdf.content, method: 'PUT' });
 		expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token');
+	});
+
+	it('numbers the pages and adds the photo to the same folder', async () => {
+		const item = { parentReference: { id: 'folder' } };
+		answer(Response.json(item), Response.json(item), Response.json(item));
+
+		await storeApplication(environment, { ...application, files: [jpeg, jpeg], photo: jpeg }, now);
+
+		const paths = getCalls()
+			.slice(1)
+			.map((call) => decodeURIComponent(call).split('/').at(-2));
+		const folders = getCalls()
+			.slice(1)
+			.map((call) => call.split('/').at(-3));
+
+		expect(paths).toStrictEqual([
+			'2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe_01.jpg:',
+			'2027-04-15_Antrag_Mitgliedschaft-ONeil-Sahin-Zoe_02.jpg:',
+			'2027-04-15_Foto_Passbild-ONeil-Sahin-Zoe_01.jpg:',
+		]);
+		expect(new Set(folders).size).toBe(1);
+	});
+
+	it('removes a folder that is not complete', async () => {
+		answer(
+			Response.json({ parentReference: { id: 'folder' } }),
+			Response.json({ error: { code: 'serviceNotAvailable' } }, { status: 503 }),
+			new Response(null, { status: 204 }),
+		);
+
+		await expect(
+			storeApplication(environment, { ...application, photo: jpeg }, now),
+		).rejects.toThrow('storing failed: 503');
+		expect(getCalls().at(-1)).toBe(`POST ${drive}/items/folder/permanentDelete`);
 	});
 
 	it('names missing settings', async () => {
@@ -165,7 +208,8 @@ describe(deleteExpiredApplications, () => {
 
 describe(checkStore, () => {
 	it('deletes only its own folder', async () => {
-		answer(Response.json({ parentReference: { id: 'test-folder' } }));
+		const item = { parentReference: { id: 'test-folder' } };
+		answer(Response.json(item), Response.json(item));
 		answer(
 			Response.json({ value: [{ createdDateTime: '2026-12-01T00:00:00Z', id: 'real' }] }),
 			new Response(null, { status: 204 }),
@@ -179,7 +223,7 @@ describe(checkStore, () => {
 	});
 
 	it('fails when Microsoft does not name the folder', async () => {
-		answer(Response.json({}));
+		answer(Response.json({}), Response.json({}));
 
 		await expect(checkStore(environment, now)).rejects.toThrow('names no folder');
 	});

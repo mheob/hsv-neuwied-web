@@ -16,6 +16,7 @@ const listedTypes: Record<SitePageId, readonly string[]> = {
 	offersPage: ['department', 'group'],
 	partnersPage: ['partner'],
 	trainingPlanPage: ['department', 'group'],
+	uploadPage: [],
 };
 
 function getLatest(entries: readonly Entry[]): string | undefined {

@@ -99,6 +99,14 @@ export const membershipPage = defineType({
 			title: 'Abgabe',
 			type: 'localeRichText',
 		}),
+		defineField({
+			description:
+				'Führt zum Hochladen des Antrags. Er fehlt, solange sein Ziel nicht veröffentlicht ist.',
+			group: 'forms',
+			name: 'handInButton',
+			title: 'Button unter der Abgabe',
+			type: 'siteLink',
+		}),
 		{
 			...downloadsField,
 			description: 'Die Anträge zum Ausdrucken.',

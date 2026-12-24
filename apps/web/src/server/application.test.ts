@@ -2,14 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { storeApplication } from './application-store.ts';
 import { type ApplicationEnvironment, handleApplication } from './application.ts';
+import { sendMail } from './mail.ts';
 
 vi.mock(import('./application-store.ts'), async (importOriginal) => ({
 	...(await importOriginal()),
 	storeApplication: vi.fn<typeof storeApplication>(),
 }));
 
+vi.mock(import('./mail.ts'), () => ({ sendMail: vi.fn<typeof sendMail>() }));
+
 const limit = vi.fn<NonNullable<ApplicationEnvironment['APPLICATION_LIMITER']>['limit']>();
-const environment: ApplicationEnvironment = { APPLICATION_LIMITER: { limit } };
+const environment: ApplicationEnvironment = {
+	APPLICATION_LIMITER: { limit },
+	APPLICATION_RECIPIENT: 'verwaltung@hsv-neuwied.de',
+};
+const libraryUrl = 'https://example.sharepoint.com/sites/x/Dokumente';
+const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])]);
 
 function getForm(changes: Record<string, Blob | string> = {}): FormData {
 	const form = new FormData();
@@ -42,6 +50,7 @@ async function post(
 describe(handleApplication, () => {
 	beforeEach(() => {
 		limit.mockResolvedValue({ success: true });
+		vi.mocked(storeApplication).mockResolvedValue({ folderId: 'folder', libraryUrl });
 	});
 
 	afterEach(() => {
@@ -49,7 +58,7 @@ describe(handleApplication, () => {
 		vi.restoreAllMocks();
 	});
 
-	it('stores the PDF under the name of the member', async () => {
+	it('stores the application under the name of the member', async () => {
 		const response = await post();
 
 		expect(response.status).toBe(200);
@@ -57,12 +66,52 @@ describe(handleApplication, () => {
 		await expect(response.json()).resolves.toStrictEqual({ result: 'stored' });
 		expect(storeApplication).toHaveBeenCalledExactlyOnceWith(
 			environment,
-			{ firstName: 'Erika', lastName: 'Mustermann', pdf: expect.any(Blob) },
+			{
+				files: [{ content: expect.any(Blob), type: 'application/pdf' }],
+				firstName: 'Erika',
+				lastName: 'Mustermann',
+				photo: undefined,
+			},
 			expect.any(Date),
 		);
 	});
 
+	it('stores photos of the pages and the passport photo', async () => {
+		const form = getForm({ application: jpeg, photo: jpeg });
+		form.append('application', jpeg);
+
+		const response = await post(form);
+		const { files, photo } = vi.mocked(storeApplication).mock.calls[0]?.[1] ?? {};
+
+		expect(response.status).toBe(200);
+		expect(files?.map(({ type }) => type)).toStrictEqual(['image/jpeg', 'image/jpeg']);
+		expect(photo?.type).toBe('image/jpeg');
+	});
+
+	it('tells the administration without the name of the member', async () => {
+		await post(getForm({ photo: jpeg }));
+
+		const mail = vi.mocked(sendMail).mock.calls[0]?.[1];
+
+		expect(mail?.to).toBe('verwaltung@hsv-neuwied.de');
+		expect(mail?.text).toContain(`Ablage: ${libraryUrl}`);
+		expect(mail?.text).toContain('Passbild: ja');
+		expect(JSON.stringify(mail)).not.toMatch(/Erika|Mustermann/u);
+	});
+
+	it('counts as stored when only the mail fails', async () => {
+		const log = vi.spyOn(console, 'error').mockReturnValue();
+		vi.mocked(sendMail).mockRejectedValue(new Error('Microsoft 365 sending failed: 503'));
+
+		const response = await post();
+
+		expect(response.status).toBe(200);
+		expect(log).toHaveBeenCalledExactlyOnceWith('Microsoft 365 sending failed: 503');
+	});
+
 	it.each([
+		{ photo: new Blob(['%PDF-1.7']) },
+		{ photo: 'kein Bild' },
 		{ application: 'kein PDF' },
 		{ application: new Blob(['<html>']) },
 		{ firstName: ' ' },
@@ -75,7 +124,18 @@ describe(handleApplication, () => {
 	});
 
 	it('refuses a file that is too large', async () => {
-		const response = await post(getForm(), { 'content-length': '2000001' });
+		const response = await post(getForm(), { 'content-length': '15000001' });
+
+		expect(response.status).toBe(400);
+	});
+
+	it('refuses very many files', async () => {
+		const form = getForm();
+		for (let count = 0; count < 10; count += 1) {
+			form.append('application', jpeg);
+		}
+
+		const response = await post(form);
 
 		expect(response.status).toBe(400);
 	});

@@ -18,6 +18,7 @@ import { partner } from './documents/partner.ts';
 import { person } from './documents/person.ts';
 import { role } from './documents/role.ts';
 import { sectionPage } from './documents/section-page.ts';
+import { uploadPage } from './documents/upload-page.ts';
 import { venue } from './documents/venue.ts';
 import { objectTypes } from './object-types.ts';
 
@@ -37,6 +38,7 @@ export const documentTypes = [
 	clubPage,
 	membershipPage,
 	applicationPage,
+	uploadPage,
 	contactPage,
 	notFoundPage,
 	navigation,

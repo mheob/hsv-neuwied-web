@@ -15,10 +15,27 @@ export interface StoreEnvironment extends GraphEnvironment {
 	M365_APPLICATIONS_DRIVE?: string | undefined;
 }
 
+export type StoredFileType = 'image/jpeg' | 'application/pdf';
+
+export interface StoredFile {
+	content: Blob;
+	type: StoredFileType;
+}
+
 export interface StoredApplication {
+	/** The signed application: one file, or a photo of each page. */
+	files: readonly StoredFile[];
 	firstName: string;
 	lastName: string;
-	pdf: Blob;
+	/** The passport photo for the player pass. */
+	photo?: StoredFile | undefined;
+}
+
+/** Where an application ended up, as far as Microsoft names it. */
+export interface StoredPlace {
+	folderId: string | undefined;
+	/** The address of the library. The one of the folder would contain the name of the member. */
+	libraryUrl: string | undefined;
 }
 
 type Settings = GraphSettings & { M365_APPLICATIONS_DRIVE: string };
@@ -31,7 +48,20 @@ export const retentionInDays = 90;
 /** A run of the Worker may only send 50 requests. The next run deletes the rest. */
 const maxDeletions = 40;
 
-const pdfName = 'Mitgliedsantrag.pdf';
+const extensions: Record<StoredFileType, string> = {
+	'application/pdf': 'pdf',
+	'image/jpeg': 'jpg',
+};
+const umlauts: Record<string, string> = {
+	Ä: 'Ae',
+	Ö: 'Oe',
+	Ü: 'Ue',
+	ß: 'ss',
+	ä: 'ae',
+	ö: 'oe',
+	ü: 'ue',
+	ẞ: 'SS',
+};
 const maxNameLength = 80;
 const millisecondsPerDay = 86_400_000;
 
@@ -56,72 +86,58 @@ function getDriveUrl({ M365_APPLICATIONS_DRIVE: drive }: Settings): string {
 	return `${graphUrl}/drives/${encodeURIComponent(drive)}`;
 }
 
-// Keeps what SharePoint accepts in the name of a folder: letters, digits and a few signs.
+// Writes a name as the filing policy of the club wants it: `ae` for `ä`, no accents, no special
+// characters, hyphens instead of spaces.
 function cleanName(name: string): string {
 	return name
 		.normalize('NFC')
-		.replaceAll("'", '’')
-		.replaceAll(/[^\p{L}\p{M}\p{N} ’-]+/gu, ' ')
-		.replaceAll(/\s+/gu, ' ')
+		.replaceAll(/[äöüßÄÖÜẞ]/gu, (letter) => umlauts[letter] ?? letter)
+		.normalize('NFD')
+		.replaceAll(/[\p{M}'’]/gu, '')
+		.replaceAll(/[^\p{L}\p{N}]+/gu, '-')
 		.slice(0, maxNameLength)
-		.trim();
+		.replaceAll(/^-|-$/gu, '');
+}
+
+interface Names {
+	files: string[];
+	folder: string;
+	photo: string;
 }
 
 /**
- * Names the folder of an application: day and time in Neuwied, the name of the member and a few
- * random characters, so two applications never share a folder.
+ * Names the folder and the files of an application after the filing policy of the club
+ * (`Richtlinie_Ablage`): date, kind of document, subject and number, separated by underscores. The
+ * time at the end of the folder keeps two applications of the same member apart.
  *
- * @param application - Whose application it is
+ * @param application - Whose application it is, and its files
  * @param now - When it was received
- * @returns The name, e.g. `2027-01-31 18-05 Mustermann, Erika (1a2b3c4d)`
+ * @returns The names, e.g. the folder `2027-01-31_Mustermann-Erika_18-05-09`
  */
-export function getFolderName(
-	{ firstName, lastName }: Pick<StoredApplication, 'firstName' | 'lastName'>,
+export function getNames(
+	{ files, firstName, lastName }: Omit<StoredApplication, 'photo'>,
 	now: Date,
-): string {
-	// Swedish dates look like `2027-01-31 18:05`, so the folders sort by time.
-	const received = new Intl.DateTimeFormat('sv-SE', {
+): Names {
+	// Swedish dates look like `2027-01-31 18:05:09`, so the folders sort by day.
+	const [day = '', time = ''] = new Intl.DateTimeFormat('sv-SE', {
 		dateStyle: 'short',
-		timeStyle: 'short',
+		timeStyle: 'medium',
 		timeZone: 'Europe/Berlin',
 	})
 		.format(now)
-		.replace(':', '-');
+		.split(' ');
+	const member = [cleanName(lastName), cleanName(firstName)]
+		.filter((name) => name !== '')
+		.join('-');
 
-	return `${received} ${cleanName(lastName)}, ${cleanName(firstName)} (${crypto.randomUUID().slice(0, 8)})`;
-}
-
-/**
- * Stores an application in the protected SharePoint area. Throws when Microsoft does not accept it;
- * the message carries nothing an applicant entered.
- *
- * @param environment - The settings of the Worker
- * @param application - The application
- * @param now - When it was received
- * @returns The id of the folder, if Microsoft names it
- */
-export async function storeApplication(
-	environment: StoreEnvironment,
-	application: StoredApplication,
-	now: Date,
-): Promise<string | undefined> {
-	const settings = requireSettings(environment);
-	const accessToken = await getAccessToken(settings);
-	const folder = encodeURIComponent(getFolderName(application, now));
-	// SharePoint creates the folder together with its first file.
-	const response = await callGraph(
-		accessToken,
-		`${getDriveUrl(settings)}/root:/${folder}/${pdfName}:/content`,
-		{
-			action: 'storing',
-			body: application.pdf,
-			contentType: 'application/pdf',
-			method: 'PUT',
-		},
-	);
-	const id = getProperty(getProperty(await response.json(), 'parentReference'), 'id');
-
-	return typeof id === 'string' ? id : undefined;
+	return {
+		files: files.map(({ type }, index) => {
+			const page = files.length > 1 ? `_${String(index + 1).padStart(2, '0')}` : '';
+			return `${day}_Antrag_Mitgliedschaft-${member}${page}.${extensions[type]}`;
+		}),
+		folder: `${day}_${member}_${time.replaceAll(':', '-')}`,
+		photo: `${day}_Foto_Passbild-${member}_01.jpg`,
+	};
 }
 
 async function deleteForGood(accessToken: string, driveUrl: string, id: string): Promise<void> {
@@ -129,6 +145,72 @@ async function deleteForGood(accessToken: string, driveUrl: string, id: string):
 		action: 'deleting',
 		method: 'POST',
 	});
+}
+
+function readPlace(item: unknown): StoredPlace {
+	const id = getProperty(getProperty(item, 'parentReference'), 'id');
+	const url = getProperty(item, 'webUrl');
+
+	return {
+		folderId: typeof id === 'string' ? id : undefined,
+		// The file is two levels below the library.
+		libraryUrl: typeof url === 'string' ? url.split('/').slice(0, -2).join('/') : undefined,
+	};
+}
+
+/**
+ * Stores a signed application in the protected SharePoint area. Throws when Microsoft does not
+ * accept one of the files, and then removes the others; the message carries nothing an applicant
+ * entered.
+ *
+ * @param environment - The settings of the Worker
+ * @param application - The application
+ * @param now - When it was received
+ * @returns Where it is
+ */
+export async function storeApplication(
+	environment: StoreEnvironment,
+	application: StoredApplication,
+	now: Date,
+): Promise<StoredPlace> {
+	const settings = requireSettings(environment);
+	const accessToken = await getAccessToken(settings);
+	const driveUrl = getDriveUrl(settings);
+	const names = getNames(application, now);
+	const files = application.files.map((file, index) => ({
+		...file,
+		name: names.files[index] ?? '',
+	}));
+	if (application.photo !== undefined) {
+		files.push({ ...application.photo, name: names.photo });
+	}
+	let place: StoredPlace = { folderId: undefined, libraryUrl: undefined };
+
+	try {
+		for (const { content, name, type } of files) {
+			// SharePoint creates the folder together with its first file.
+			// oxlint-disable-next-line no-await-in-loop -- the first file creates the folder
+			const response = await callGraph(
+				accessToken,
+				// Never replaces the file of somebody else.
+				`${driveUrl}/root:/${encodeURIComponent(names.folder)}/${encodeURIComponent(name)}:/content?@microsoft.graph.conflictBehavior=fail`,
+				{ action: 'storing', body: content, contentType: type, method: 'PUT' },
+			);
+			// oxlint-disable-next-line no-await-in-loop -- the first file creates the folder
+			place = readPlace(await response.json());
+		}
+	} catch (error) {
+		if (place.folderId !== undefined) {
+			try {
+				await deleteForGood(accessToken, driveUrl, place.folderId);
+			} catch {
+				// The nightly run deletes it. What matters is why the application was not stored.
+			}
+		}
+		throw error;
+	}
+
+	return place;
 }
 
 interface StoredFolder {
@@ -209,9 +291,17 @@ export async function deleteExpiredApplications(
  * @param now - The current time
  */
 export async function checkStore(environment: StoreEnvironment, now: Date): Promise<void> {
-	const pdf = new Blob(['%PDF-1.4\n%%EOF\n'], { type: 'application/pdf' });
-	const id = await storeApplication(environment, { firstName: 'Test', lastName: 'Test', pdf }, now);
-	if (id === undefined) {
+	const { folderId } = await storeApplication(
+		environment,
+		{
+			files: [{ content: new Blob(['%PDF-1.4\n%%EOF\n']), type: 'application/pdf' }],
+			firstName: 'Test',
+			lastName: 'Test',
+			photo: { content: new Blob(['Test']), type: 'image/jpeg' },
+		},
+		now,
+	);
+	if (folderId === undefined) {
 		throw new Error('Microsoft 365 storing failed: the answer names no folder');
 	}
 
@@ -221,6 +311,6 @@ export async function checkStore(environment: StoreEnvironment, now: Date): Prom
 	try {
 		await listFolders(accessToken, driveUrl);
 	} finally {
-		await deleteForGood(accessToken, driveUrl, id);
+		await deleteForGood(accessToken, driveUrl, folderId);
 	}
 }

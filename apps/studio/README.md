@@ -27,6 +27,7 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 | Departments, teams and groups, venues | „Abteilungen“, „Mannschaften und Gruppen“, „Sportstätten“ |
 | Contact: hero, text, questions; the topics with their addresses and the texts of all contact forms | „Startseite und Hauptseiten“ → „Kontakt“ |
 | News, club, partners: hero, text, questions | „Startseite und Hauptseiten“ |
+| Help, questions and texts of the online application and of the upload | „Startseite und Hauptseiten“ → „Online-Antrag“, „Antrag hochladen“ |
 | Steps, way to the online application, trial training, fees, forms | „Startseite und Hauptseiten“ → „Mitglied werden“ |
 | The page for an unknown address: texts and up to four links | „Startseite und Hauptseiten“ → „Fehlerseite (404)“ |
 | Imprint, privacy and all other text pages | „Weitere Seiten“ |

@@ -16,6 +16,7 @@ import PersonCard from '#/components/club/person-card.astro';
 import { Button } from '#/components/forms/button.tsx';
 import { CheckboxField } from '#/components/forms/checkbox-field.tsx';
 import { ComboboxField } from '#/components/forms/combobox-field.tsx';
+import { FileField } from '#/components/forms/file-field.tsx';
 import { SelectField, TextareaField, TextField } from '#/components/forms/form-field.tsx';
 import { RadioCardGroup } from '#/components/forms/radio-card-group.tsx';
 import Hero from '#/components/layout/hero.astro';
@@ -311,6 +312,15 @@ const trainingPlan = {
 					value="DE"
 				/>
 				<TextField label="Kreditinstitut" readOnly value="Commerzbank" />
+				<FileField
+					accept="application/pdf"
+					chooseLabel="Dateien auswählen"
+					files={[]}
+					hint="Als PDF oder als Fotos, bei mehreren Seiten ein Foto je Seite."
+					label="Unterschriebener Antrag"
+					onChange={() => undefined}
+					removeLabel="Entfernen"
+				/>
 				<CheckboxField label="Aufnahmen für Werbemittel, Sponsoring und Plakate" />
 				<CheckboxField
 					error="Bitte bestätige, dass du erziehungsberechtigt bist."

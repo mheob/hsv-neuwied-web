@@ -23,6 +23,7 @@ const emptyPage: MembershipContent = {
 	fees: null,
 	feesNote: null,
 	handIn: null,
+	handInButton: null,
 	hero: null,
 	labels: {
 		fees: text('Beiträge'),
@@ -70,13 +71,19 @@ describe('the membership page', () => {
 			url: null,
 		};
 		const online = { button, text: null, title: text('Online ausfüllen') };
+		const downloads = [{ description: null, id: 'd', title: text('Antrag'), url: '/antrag.pdf' }];
 
-		const published = await render({ online });
-		const unpublished = await render({ online: { ...online, button: { ...button, page: null } } });
+		const published = await render({ downloads, online });
+		const unpublished = await render({
+			downloads,
+			online: { ...online, button: { ...button, page: null } },
+		});
 
 		expect(published).toContain('href="/mitglied-werden/antrag"');
 		expect(published).toContain('Online ausfüllen');
+		expect(published).toContain('id="antrag-auf-papier"');
 		expect(unpublished).not.toContain('Online ausfüllen');
+		expect(unpublished).toContain('id="antrag"');
 	});
 
 	it('gives every part a name a link can jump to', async () => {
