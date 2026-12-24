@@ -98,6 +98,12 @@ const footer = requireContent(frame.footer, '„Kopf- und Fußzeile“ → „Fu
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		{isIndexed && <StructuredData nodes={nodes} />}
 		<ThemeHead />
+		{/* Marks a page that fades in, before it is drawn for the first time: the hero then moves less. */}
+		<script is:inline>
+			addEventListener('pagereveal', (event) => {
+				document.documentElement.classList.toggle('is-page-change', event.viewTransition !== null);
+			});
+		</script>
 		<FontPreloads />
 	</head>
 	<body class="flex min-h-dvh flex-col">
