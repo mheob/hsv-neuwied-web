@@ -68,7 +68,7 @@ Done once by a Global Administrator, or by somebody who may register apps and is
 Done once by a Global Administrator, after the setup of the mail.
 
 1. Entra admin center → Groups → New group: type Security, `HSV Mitgliedsanträge`. Add the people of the administration by name, nobody else.
-2. Entra admin center → Overview → Properties: security defaults are on, or a Conditional Access policy asks this group for a second factor.
+2. Every member of the group needs a second factor. The Conditional Access policies of the club only cover administrators, so switch it on for each person: Entra admin center → Users → All users → Per-user MFA → Enable MFA. Do the same for everybody who joins the group later.
 3. SharePoint admin center → Sites → Active sites → Create → Communication site: `Mitgliedsanträge`, address `/sites/mitgliedsantraege`. This kind of site has no Microsoft 365 group that others could join.
 4. Active sites → the site → Settings → External file sharing: „Only people in your organization“.
 5. On the site: Settings (gear) → Site permissions. Add the group `HSV Mitgliedsanträge` as site members and nobody as visitors. Under „Change how members can share“ allow only site owners to share and switch off access requests.

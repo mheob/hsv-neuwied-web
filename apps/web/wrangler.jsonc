@@ -19,7 +19,7 @@
 	"vars": {
 		// The document library for the applications. Its id is no secret: only the app and the
 		// administration have access.
-		"M365_APPLICATIONS_DRIVE": "",
+		"M365_APPLICATIONS_DRIVE": "b!BH_G8w_MN0CdhTlXAFHgKLgWhPRkseBLu55VmLVKKtcFTGaYReeoSZ0dAG72xsr7",
 		"M365_SENDER": "website@hsv-neuwied.de",
 		"M365_TENANT": "hsv-neuwied.de",
 	},
