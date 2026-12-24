@@ -21,6 +21,7 @@
 		"preview:worker": "pnpm run build && wrangler dev",
 		"test": "vp test run --passWithNoTests",
 		"test:coverage": "vp test run --coverage --passWithNoTests",
+		"test:lighthouse": "lhci autorun",
 		"typecheck": "astro check"
 	},
 	"dependencies": {
@@ -43,6 +44,7 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "catalog:",
+		"@lhci/cli": "catalog:",
 		"@mheob/tsconfig": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
