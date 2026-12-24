@@ -25,7 +25,6 @@ import { PassSection, TransferSection } from './pass-section.tsx';
 import { sendApplication } from './send-application.ts';
 import { StepProgress } from './step-progress.tsx';
 import { getSkippedSteps, getSteps, type Step } from './steps.ts';
-import { type Transfer, TransferStatus } from './transfer-status.tsx';
 import { useBank } from './use-bank.ts';
 
 /** The texts of the form from Sanity. */
@@ -98,8 +97,7 @@ export function ApplicationForm({
 	const [status, setStatus] = useState<Status>('idle');
 	const [pdfUrl, setPdfUrl] = useState<string>();
 	const [step, setStep] = useState<Step>('member');
-	const [transfer, setTransfer] = useState<Transfer>('sending');
-	const finished = useRef<{ entries: Entries; pdf: Blob }>(null);
+	const transfer = useRef<AbortController>(null);
 	const form = useRef<HTMLFormElement>(null);
 	const resultTitle = useRef<HTMLHeadingElement>(null);
 	const iban = entries.iban ?? '';
@@ -200,19 +198,6 @@ export function ApplicationForm({
 		}
 	}
 
-	async function transferFinished(): Promise<void> {
-		const application = finished.current;
-		if (application === null) {
-			return;
-		}
-		setTransfer('sending');
-		const isStored = await sendApplication(application.pdf, application.entries);
-		// Somebody may have corrected an entry meanwhile. Then the newer application counts.
-		if (finished.current === application) {
-			setTransfer(isStored ? 'stored' : 'failed');
-		}
-	}
-
 	async function handleSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
 		event.preventDefault();
 		if (status === 'working') {
@@ -238,10 +223,13 @@ export function ApplicationForm({
 		try {
 			const createPdf = await loadPdfCode();
 			const pdf = await createPdf(next, today);
-			finished.current = { entries: next, pdf };
 			setPdfUrl(URL.createObjectURL(pdf));
 			setStatus('idle');
-			void transferFinished();
+			// The transfer stays in the background: a message about it could sound as if everything was
+			// done, but the signed application counts. After a correction only the newer one is sent.
+			transfer.current?.abort();
+			transfer.current = new AbortController();
+			void sendApplication(pdf, next, transfer.current.signal);
 		} catch {
 			// No details in the console: an error could contain an entry.
 			setStatus('failed');
@@ -277,13 +265,6 @@ export function ApplicationForm({
 					>
 						{texts.resultTitle}
 					</h2>
-					<TransferStatus
-						onRetry={() => {
-							void transferFinished();
-						}}
-						t={t}
-						transfer={transfer}
-					/>
 					{result}
 					<div className="flex flex-wrap gap-4">
 						<a

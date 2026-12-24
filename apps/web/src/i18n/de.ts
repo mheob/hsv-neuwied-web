@@ -191,14 +191,6 @@ export const de = {
 			position: 'Schritt {number} von {count}',
 			skipped: '(entfällt)',
 		},
-		transferStatus: {
-			failed:
-				'Die Verwaltung hat deinen Antrag noch nicht erhalten. Bitte prüfe deine Internetverbindung und übertrag ihn noch einmal. Das fertige PDF kannst du auch so ausdrucken und abgeben.',
-			retry: 'Noch einmal übertragen',
-			sending: 'Dein Antrag wird an die Verwaltung übertragen …',
-			stored:
-				'Die Verwaltung hat deinen Antrag erhalten. Gültig wird er erst mit der Unterschrift auf Papier.',
-		},
 		working: 'PDF wird erstellt …',
 	},
 	contact: {

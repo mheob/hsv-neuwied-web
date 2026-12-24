@@ -11,7 +11,7 @@ import { ApplicationForm } from './application-form.tsx';
 const createApplicationPdf = vi.hoisted(() => vi.fn<() => Promise<Blob>>());
 
 const sendApplication = vi.hoisted(() =>
-	vi.fn<(pdf: Blob, entries: Entries) => Promise<boolean>>(),
+	vi.fn<(pdf: Blob, entries: Entries, signal: AbortSignal) => Promise<boolean>>(),
 );
 
 vi.mock(import('#/application/create-application-pdf.ts'), () => ({ createApplicationPdf }));
@@ -353,23 +353,26 @@ describe('the application form in the browser', () => {
 			firstName: 'Erika',
 			lastName: 'Mustermann',
 		});
-		expect(container.querySelector('output')?.textContent).toContain('erhalten');
 	});
 
-	it('keeps the PDF and offers another try when the transfer fails', async () => {
-		sendApplication.mockResolvedValueOnce(false);
+	it('says nothing about a transfer that failed', async () => {
+		sendApplication.mockResolvedValue(false);
 		await fillIn(adultEntries);
 		await submitAll();
 
-		expect(container.querySelector('[role="alert"]')?.textContent).toContain('noch nicht');
 		expect(container.querySelector('a[download]')).not.toBeNull();
+		expect(container.querySelector('[role="alert"], output')).toBeNull();
+	});
 
-		await clickButton('Noch einmal übertragen');
+	it('sends only the newer application after a correction', async () => {
+		await fillIn(adultEntries);
+		await submitAll();
+		await clickButton('Angaben ändern');
+		await submitAll();
 
-		expect(sendApplication).toHaveBeenCalledTimes(2);
-		expect(createApplicationPdf).toHaveBeenCalledOnce();
-		expect(container.querySelector('[role="alert"]')).toBeNull();
-		expect(container.querySelector('output')?.textContent).toContain('erhalten');
+		const signals = sendApplication.mock.calls.map(([, , signal]) => signal.aborted);
+
+		expect(signals).toStrictEqual([true, false]);
 	});
 
 	it('says when the PDF could not be created', async () => {

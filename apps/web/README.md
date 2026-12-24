@@ -56,7 +56,7 @@ Done once by a Global Administrator, or by somebody who may register apps and is
 
 ## Applications
 
-`/mitglied-werden/antrag` creates the filled-in PDF in the browser and sends it to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications. If that fails, the applicant still has the PDF and can try again.
+`/mitglied-werden/antrag` creates the filled-in PDF in the browser and sends it to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications. The page tries up to three times and says nothing about it, because the application signed on paper counts.
 
 - Each application is a folder at the top of the library, named after the time and the member. The administration opens or downloads the files there; there is no export.
 - Once a night (`triggers` in `wrangler.jsonc`) the Worker deletes every folder that was created 90 days ago or earlier, past the recycle bin. This applies to everything at the top of the library, so nothing else may be kept there. A failed run is listed in Cloudflare: Workers & Pages → `hsv-neuwied-web` → Observability; the next night tries again.
