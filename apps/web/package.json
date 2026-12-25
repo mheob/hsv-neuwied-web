@@ -45,7 +45,6 @@
 	"devDependencies": {
 		"@astrojs/check": "catalog:",
 		"@lhci/cli": "catalog:",
-		"@mheob/tsconfig": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
 		"@vitest/coverage-v8": "catalog:",

@@ -1,5 +1,5 @@
 {
-	"extends": "@mheob/tsconfig/base",
+	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"allowImportingTsExtensions": true,
 		"lib": ["DOM", "DOM.Iterable", "ESNext"],
