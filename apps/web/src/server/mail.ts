@@ -13,7 +13,16 @@ export interface MailEnvironment extends GraphEnvironment {
 	M365_SENDER?: string | undefined;
 }
 
+export interface Attachment {
+	content: Blob;
+	name: string;
+	/** The media type. */
+	type: string;
+}
+
 export interface Mail {
+	/** Microsoft Graph takes 4 MB per mail, and base64 makes a file a third larger. */
+	attachment?: Attachment;
 	/** Address an answer goes to, usually the one the visitor entered. */
 	replyTo?: string;
 	subject: string;
@@ -37,6 +46,15 @@ function hasSettings(environment: MailEnvironment): environment is Settings {
 	return getMissingSettings(environment).length === 0;
 }
 
+async function encodeAttachment({ content, name, type }: Attachment): Promise<object> {
+	return {
+		'@odata.type': '#microsoft.graph.fileAttachment',
+		contentBytes: new Uint8Array(await content.arrayBuffer()).toBase64(),
+		contentType: type,
+		name,
+	};
+}
+
 /**
  * Sends a mail from the mailbox of the website through Microsoft Graph. Throws when Microsoft does
  * not accept it. No copy stays in the mailbox: the entries of a visitor only reach the recipient.
@@ -58,6 +76,9 @@ export async function sendMail(environment: MailEnvironment, mail: Mail): Promis
 		action: 'sending',
 		body: JSON.stringify({
 			message: {
+				...(mail.attachment !== undefined && {
+					attachments: [await encodeAttachment(mail.attachment)],
+				}),
 				body: { content: mail.text, contentType: 'Text' },
 				...(mail.replyTo !== undefined && {
 					replyTo: [{ emailAddress: { address: mail.replyTo } }],

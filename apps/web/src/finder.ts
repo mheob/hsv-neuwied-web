@@ -67,7 +67,10 @@ function overlaps(first: AgeRange, second: AgeRange): boolean {
  * @param date - The day the page is built.
  * @returns The birth years.
  */
-export function getOfferYears(group: Group, date: Date): OfferYears {
+export function getOfferYears(
+	group: Pick<Group, 'ageClass' | 'kind' | 'maxAge' | 'minAge'>,
+	date: Date,
+): OfferYears {
 	if (group.kind === 'youthTeam' && group.ageClass !== null) {
 		const years = getBirthYears(group.ageClass, getSeason(date).startYear);
 

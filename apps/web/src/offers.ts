@@ -133,7 +133,12 @@ const minSeniorAge = 18;
  * @param group - The team or group.
  * @returns The lowest and the highest age.
  */
-export function getAgeRange({ ageClass, kind, maxAge, minAge }: Group): AgeRange {
+export function getAgeRange({
+	ageClass,
+	kind,
+	maxAge,
+	minAge,
+}: Pick<Group, 'ageClass' | 'kind' | 'maxAge' | 'minAge'>): AgeRange {
 	if (kind === 'youthTeam' && ageClass !== null) {
 		return getAges(ageClass);
 	}

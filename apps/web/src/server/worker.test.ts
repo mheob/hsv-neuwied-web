@@ -38,6 +38,15 @@ describe('server code', () => {
 		expect(response.status).toBe(405);
 	});
 
+	it('hands applications for a coach over', async () => {
+		const response = await worker.fetch(
+			new Request('https://example.com/api/application/coach'),
+			environment,
+		);
+
+		expect(response.status).toBe(405);
+	});
+
 	it('deletes expired applications on schedule', async () => {
 		const log = vi.spyOn(console, 'info').mockReturnValue();
 		vi.mocked(deleteExpiredApplications).mockResolvedValue(3);

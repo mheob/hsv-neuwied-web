@@ -81,6 +81,29 @@ describe(sendMail, () => {
 		await expect(getRequests()[1]?.text()).resolves.not.toContain('replyTo');
 	});
 
+	it('attaches a file', async () => {
+		answerWithToken();
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+
+		await sendMail(environment, {
+			...mail,
+			attachment: { content: new Blob(['%PDF-']), name: 'Antrag.pdf', type: 'application/pdf' },
+		});
+
+		await expect(getRequests()[1]?.json()).resolves.toMatchObject({
+			message: {
+				attachments: [
+					{
+						'@odata.type': '#microsoft.graph.fileAttachment',
+						contentBytes: 'JVBERi0=',
+						contentType: 'application/pdf',
+						name: 'Antrag.pdf',
+					},
+				],
+			},
+		});
+	});
+
 	it.each([
 		'someone@example.com',
 		'someone@hsv-neuwied.de.example.com',

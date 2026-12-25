@@ -1,9 +1,10 @@
 import { deleteExpiredApplications } from './application-store.ts';
 import { type ApplicationEnvironment, handleApplication } from './application.ts';
+import { type CoachMailEnvironment, handleCoachMail } from './coach-mail.ts';
 import { type ContactEnvironment, handleContact } from './contact.ts';
 
 /** What the Worker gets from `wrangler.jsonc` and its secrets. */
-export type WorkerEnvironment = ApplicationEnvironment & ContactEnvironment;
+export type WorkerEnvironment = ApplicationEnvironment & CoachMailEnvironment & ContactEnvironment;
 
 /**
  * Server code of the website. Cloudflare calls it for `/api/*` (`run_worker_first` in
@@ -18,6 +19,9 @@ const worker = {
 		}
 		if (pathname === '/api/contact') {
 			return handleContact(request, environment);
+		}
+		if (pathname === '/api/application/coach') {
+			return handleCoachMail(request, environment);
 		}
 		if (pathname === '/api/application') {
 			return handleApplication(request, environment);

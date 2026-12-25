@@ -3,6 +3,7 @@
    the links to it. */
 import type { GetStaticPaths } from 'astro';
 
+import { getCoachOptions } from '#/coach-recipients.ts';
 import RichText from '#/components/base/rich-text.astro';
 import { ApplicationForm } from '#/components/forms/application/application-form.tsx';
 import PageHero from '#/components/layout/page-hero.astro';
@@ -12,7 +13,7 @@ import PageLayout from '#/layouts/page-layout.astro';
 import { client } from '#/sanity/client.ts';
 import { resolveLink } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
-import { applicationPageQuery } from '#/sanity/queries.ts';
+import { applicationCoachesQuery, applicationPageQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 import type { ApplicationPageQueryResult } from '#/sanity/types.generated.ts';
 
@@ -41,6 +42,27 @@ const texts = {
 	),
 	title: requireContent(localize(form.title, locale), `${place} → „Überschrift“`),
 };
+// Without its texts the way to the coach stays closed.
+const coach =
+	form.coach === null
+		? undefined
+		: {
+				options: getCoachOptions(await client.fetch(applicationCoachesQuery), locale, new Date()),
+				texts: {
+					button: requireContent(
+						localize(form.coach.button, locale),
+						`${place} → „Antrag an den Trainer senden“ → „Button“`,
+					),
+					success: requireContent(
+						localize(form.coach.success, locale),
+						`${place} → „Antrag an den Trainer senden“ → „Bestätigung“`,
+					),
+					title: requireContent(
+						localize(form.coach.title, locale),
+						`${place} → „Antrag an den Trainer senden“ → „Überschrift“`,
+					),
+				},
+			};
 const uploadLink = resolveLink(form.uploadButton, locale);
 const upload =
 	uploadLink === undefined ? undefined : { href: uploadLink.href, label: uploadLink.label };
@@ -57,12 +79,19 @@ const upload =
 	<FormWithHelp locale={locale} page={page}>
 		{/* Only in the browser: without its script the form could not create the PDF, and the current
 		    day decides which questions it asks. */}
-		<ApplicationForm client:only="react" locale={locale} texts={texts} upload={upload}>
+		<ApplicationForm
+			client:only="react"
+			coach={coach}
+			locale={locale}
+			texts={texts}
+			upload={upload}
+		>
 			<noscript slot="fallback">
 				<p class="text-lead">{t('application.noScript')}</p>
 			</noscript>
 			<RichText content={form.privacyNote} locale={locale} opensNewTab />
 			<RichText content={form.result} locale={locale} slot="result" />
+			<RichText content={form.coach?.note} locale={locale} opensNewTab slot="coachNote" />
 		</ApplicationForm>
 	</FormWithHelp>
 </PageLayout>

@@ -4,7 +4,7 @@ import { getOfferPath, getPagePath } from '#/sanity/links.ts';
 import { localize } from '#/sanity/localize.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 import type { ContactGroupsQueryResult, ContactPageQueryResult } from '#/sanity/types.generated.ts';
-import type { Recipient } from '#/server/contact.ts';
+import type { Recipient } from '#/server/recipients.ts';
 
 import type { Group } from './offers.ts';
 

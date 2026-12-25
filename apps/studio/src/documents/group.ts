@@ -14,6 +14,7 @@ import {
 	searchField,
 } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
+import { validateClubEmail } from '../lib/validation.ts';
 
 const maxAge = 99;
 
@@ -180,9 +181,13 @@ export const group = defineType({
 		}),
 		{
 			...defineEmailField(
-				'An diese Adresse gehen Anfragen über das Kontaktformular der Gruppe. Sie steht auch bei Ansprechpersonen ohne eigene Vereinsadresse.',
+				'An diese Adresse gehen Anfragen über das Kontaktformular der Gruppe und Mitgliedsanträge zum Ausdrucken, auch mit Bankverbindung. Sie steht auch bei Ansprechpersonen ohne eigene Vereinsadresse.',
 			),
 			group: 'contact',
+			validation: (rule) => [
+				rule.required().error('Die E-Mail-Adresse ist erforderlich.'),
+				rule.custom(validateClubEmail),
+			],
 		},
 		reviewField,
 	],

@@ -9,6 +9,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { checkEntries, type EntryErrors } from '#/application/check-entries.ts';
+import type { CoachOption } from '#/application/coaches.ts';
 import { getToday } from '#/application/dates.ts';
 import { type Entries, getQuestions, readEntries } from '#/application/entries.ts';
 import { getButtonClasses } from '#/components/base/button-classes.ts';
@@ -17,6 +18,7 @@ import type { Locale } from '#/i18n/config.ts';
 import { useTranslations } from '#/i18n/utils.ts';
 
 import { AccountSection } from './account-section.tsx';
+import { CoachSection, type CoachTexts } from './coach-section.tsx';
 import { ConsentSection } from './consent-section.tsx';
 import { GuardianSection } from './guardian-section.tsx';
 import { MemberSection } from './member-section.tsx';
@@ -37,6 +39,10 @@ export interface ApplicationFormTexts {
 export interface ApplicationFormProps {
 	/** The note about privacy. */
 	children: ReactNode;
+	/** Sends the PDF to a coach. Missing while its texts are not published. */
+	coach?: { options: readonly CoachOption[]; texts: CoachTexts } | undefined;
+	/** What the coach receives. */
+	coachNote?: ReactNode;
 	locale: Locale;
 	/** What to do with the PDF. */
 	result?: ReactNode;
@@ -75,11 +81,13 @@ async function preloadPdfCode(): Promise<void> {
 }
 
 /**
- * The application for a membership. It creates the filled-in PDF in the browser and sends it to the
- * administration of the club. The signature stays on paper.
+ * The application for a membership. It creates the filled-in PDF in the browser. The signature stays on
+ * paper, so who has no printer can send the PDF to a coach.
  *
  * @param props - The component props.
  * @param props.children - The note about privacy.
+ * @param props.coach - The teams and groups the PDF can be sent to, and the texts for it.
+ * @param props.coachNote - What the coach receives.
  * @param props.locale - The locale of the current page.
  * @param props.result - What to do with the PDF.
  * @param props.texts - The texts from Sanity.
@@ -88,6 +96,8 @@ async function preloadPdfCode(): Promise<void> {
  */
 export function ApplicationForm({
 	children,
+	coach,
+	coachNote,
 	locale,
 	result,
 	texts,
@@ -98,7 +108,8 @@ export function ApplicationForm({
 	const [entries, setEntries] = useState<Entries>(sameAddress);
 	const [errors, setErrors] = useState<EntryErrors>({});
 	const [status, setStatus] = useState<Status>('idle');
-	const [pdfUrl, setPdfUrl] = useState<string>();
+	const [pdf, setPdf] = useState<{ content: Blob; url: string }>();
+	const pdfUrl = pdf?.url;
 	const [step, setStep] = useState<Step>('member');
 	const form = useRef<HTMLFormElement>(null);
 	const resultTitle = useRef<HTMLHeadingElement>(null);
@@ -134,7 +145,7 @@ export function ApplicationForm({
 			setErrors(wrong);
 			setStatus('idle');
 			setStep(next);
-			setPdfUrl(undefined);
+			setPdf(undefined);
 		});
 		const element = getStepElement(next);
 		const field = [...(element?.querySelectorAll<HTMLElement>('[name]') ?? [])].find((candidate) =>
@@ -224,8 +235,8 @@ export function ApplicationForm({
 		setStatus('working');
 		try {
 			const createPdf = await loadPdfCode();
-			const pdf = await createPdf(next, today);
-			setPdfUrl(URL.createObjectURL(pdf));
+			const content = await createPdf(next, today);
+			setPdf({ content, url: URL.createObjectURL(content) });
 			setStatus('idle');
 		} catch {
 			// No details in the console: an error could contain an entry.
@@ -253,7 +264,7 @@ export function ApplicationForm({
 
 	return (
 		<>
-			{pdfUrl === undefined ? null : (
+			{pdf === undefined ? null : (
 				<div className={boxClassName}>
 					<h2
 						className="headline-block text-heading focus:outline-none"
@@ -267,7 +278,7 @@ export function ApplicationForm({
 						<a
 							className={getButtonClasses('filled')}
 							download={t('application.pdf.fileName')}
-							href={pdfUrl}
+							href={pdf.url}
 						>
 							{t('application.result.download')}
 						</a>
@@ -284,7 +295,7 @@ export function ApplicationForm({
 						)}
 						<a
 							className={getButtonClasses('outline')}
-							href={pdfUrl}
+							href={pdf.url}
 							rel="noreferrer"
 							target="_blank"
 						>
@@ -292,13 +303,24 @@ export function ApplicationForm({
 						</a>
 						<Button
 							onClick={() => {
-								setPdfUrl(undefined);
+								setPdf(undefined);
 							}}
 							variant="outline"
 						>
 							{t('application.result.change')}
 						</Button>
 					</div>
+					{coach === undefined || coach.options.length === 0 ? null : (
+						<CoachSection
+							entries={entries}
+							options={coach.options}
+							pdf={pdf.content}
+							t={t}
+							texts={coach.texts}
+						>
+							{coachNote}
+						</CoachSection>
+					)}
 				</div>
 			)}
 			{/* Stays in the page behind the result, so the entries are still there for a correction. */}

@@ -56,13 +56,23 @@ Done once by a Global Administrator, or by somebody who may register apps and is
 
 ## Applications
 
-`/mitglied-werden/antrag` creates the filled-in PDF in the browser and transmits nothing. After signing it on paper, applicants hand it in at `/mitglied-werden/hochladen`, together with the passport photo if they play football. The page makes photos smaller and sends everything to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications.
+`/mitglied-werden/antrag` creates the filled-in PDF in the browser and transmits nothing, unless the applicant asks for the mail to a coach (below). After signing it on paper, applicants hand it in at `/mitglied-werden/hochladen`, together with the passport photo if they play football. The page makes photos smaller and sends everything to `/api/application` (`src/server/application.ts`). The Worker stores it in a SharePoint site that holds nothing but applications.
 
 - Each upload is a folder at the top of the library, and the names follow the filing policy of the club (`Richtlinie_Ablage`): the folder `2027-01-31_Mustermann-Erika_18-05-09` contains `2027-01-31_Antrag_Mitgliedschaft-Mustermann-Erika.pdf` (or `…_01.jpg` and so on for photos of several pages) and `2027-01-31_Foto_Passbild-Mustermann-Erika_01.jpg`. The date is the day of receipt. The administration opens or downloads the files there; there is no export.
 - `APPLICATION_RECIPIENT` gets a mail with the time and a link to the library, without the name of the member. If only the mail fails, the application is stored all the same and the failure is logged.
 - Once a night (`triggers` in `wrangler.jsonc`) the Worker deletes every folder that was created 90 days ago or earlier, past the recycle bin. This applies to everything at the top of the library, so nothing else may be kept there. A failed run is listed in Cloudflare: Workers & Pages → `hsv-neuwied-web` → Observability; the next night tries again.
 - What an applicant entered never appears in a log, and nothing of it goes to Sanity.
 - Against misuse: only PDF and JPEG files, at most ten and 15 MB together, and five uploads per minute and visitor (`APPLICATION_LIMITER`).
+
+### Mail to a coach
+
+Who cannot print sends the filled-in PDF to the coach of the team or group, who prints it for the signature. The form sends it to `/api/application/coach` (`src/server/coach-mail.ts`), and only when the applicant presses the button.
+
+- The mail goes to the address of the team or group in its profile. The Studio requires one; a team or group without is not offered. The form suggests the team that fits the department and the birth year.
+- The PDF contains the bank data, never the passport photo. The mail asks the coach to delete it after printing, and the subject does not name the member.
+- Nothing is stored: no copy in the mailbox of the website, nothing in SharePoint.
+- The texts are maintained in the Studio under „Online-Antrag“ → „Formular“ → „Antrag an den Trainer senden“. Without them the form does not offer the mail.
+- Against misuse: only PDF files of up to 2 MB, only to the addresses from the build, and `APPLICATION_LIMITER` as above.
 
 ### Setup in SharePoint
 
