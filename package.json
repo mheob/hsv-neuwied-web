@@ -25,7 +25,6 @@
 		"@mheob/commitlint-config": "catalog:",
 		"@mheob/oxfmt-config": "catalog:",
 		"@mheob/oxlint-config": "catalog:",
-		"@mheob/tsconfig": "catalog:",
 		"@types/node": "catalog:",
 		"cve-lite-cli": "catalog:",
 		"turbo": "catalog:",

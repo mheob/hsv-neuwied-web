@@ -27,7 +27,6 @@
 		"styled-components": "catalog:"
 	},
 	"devDependencies": {
-		"@mheob/tsconfig": "catalog:",
 		"@sanity/vision": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
