@@ -238,17 +238,31 @@ export const newsQuery = defineQuery(`{
 	}
 }`);
 
-/** „Mitglied werden“; empty as long as it is not published. */
 /** The application as a form. */
 export const applicationPageQuery = defineQuery(`
 	*[_type == "applicationPage" && _id == "applicationPage"][0]{
-		form{ button, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title, uploadButton{ ${linkFields} } },
+		form{ button, coach{ button, note${localeRichText}, success, title }, privacyNote${localeRichText}, result${localeRichText}, resultTitle, title, uploadButton{ ${linkFields} } },
 		help${localeRichText},
 		hero{ ${heroFields} },
 		labels,
 		questions[]{ _key, answer${localeRichText}, question },
 		search,
 		teaser,
+		title
+	}
+`);
+
+/** The teams and groups whose coach can print an application. */
+export const applicationCoachesQuery = defineQuery(`
+	*[_type == "group" && defined(slug.current) && defined(department->slug.current)] | ${sortOrder} {
+		ageClass,
+		"department": department->slug.current,
+		email,
+		"id": _id,
+		kind,
+		maxAge,
+		minAge,
+		"slug": slug.current,
 		title
 	}
 `);

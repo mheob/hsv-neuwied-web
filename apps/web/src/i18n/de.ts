@@ -20,6 +20,13 @@ export const de = {
 			yes: 'Ja',
 		},
 		choose: 'Bitte wählen',
+		coach: {
+			failed:
+				'Das Senden hat leider nicht geklappt. Versuch es in ein paar Minuten noch einmal oder schreib an verwaltung@hsv-neuwied.de.',
+			group: 'Mannschaft oder Gruppe',
+			groupError: 'Bitte wähl aus, wohin der Antrag gehen soll.',
+			sending: 'Antrag wird gesendet …',
+		},
 		consents: {
 			advertising: 'Aufnahmen für Werbemittel, Sponsoring und Plakate',
 			childInFocus:

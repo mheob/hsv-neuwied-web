@@ -79,6 +79,14 @@ async function submitAll(): Promise<void> {
 	}
 }
 
+async function sendToCoach(): Promise<void> {
+	await step(() => {
+		container
+			.querySelector('section form')
+			?.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+	});
+}
+
 async function clickButton(label: string): Promise<void> {
 	const button = [...container.querySelectorAll('button')].find(
 		({ textContent }) => textContent === label,
@@ -104,6 +112,24 @@ beforeEach(async () => {
 				ApplicationForm,
 				{
 					children: 'Hinweis',
+					coach: {
+						options: [
+							{
+								department: 'dance',
+								id: 'coach-tanz',
+								label: 'Danceaerobic',
+								years: { oldest: null, youngest: 2011 },
+							},
+							{
+								department: 'football',
+								id: 'coach-erste',
+								label: 'Erste Mannschaft',
+								years: { oldest: null, youngest: 2009 },
+							},
+						],
+						texts: { button: 'An den Trainer', success: 'Unterwegs', title: 'Kein Drucker?' },
+					},
+					coachNote: 'Mit Bankverbindung',
 					locale: 'de',
 					result: 'Bitte unterschreiben',
 					texts: { button: 'Erstellen', resultTitle: 'Fertig', title: 'Dein Antrag' },
@@ -177,13 +203,60 @@ describe('the application form in the browser', () => {
 		);
 		expect(container.querySelector('a[download]')?.getAttribute('href')).toBe('blob:antrag');
 		expect(document.activeElement?.textContent).toBe('Fertig');
-		expect(container.querySelector('form')?.hidden).toBe(true);
+		expect(container.querySelector<HTMLElement>('form[aria-labelledby]')?.hidden).toBe(true);
 		expect(fetchMock).not.toHaveBeenCalled();
 
 		await clickButton('Angaben ändern');
 
-		expect(container.querySelector('form')?.hidden).toBe(false);
+		expect(container.querySelector<HTMLElement>('form[aria-labelledby]')?.hidden).toBe(false);
 		expect(getFields('firstName')[0]?.value).toBe('Erika');
+	});
+
+	it('sends the PDF to the coach only when asked', async () => {
+		const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ result: 'sent' }));
+		vi.stubGlobal('fetch', fetchMock);
+		await fillIn(adultEntries);
+		await submitAll();
+
+		expect(container.textContent).toContain('Mit Bankverbindung');
+		expect(container.querySelector<HTMLSelectElement>('[name="recipient"]')?.value).toBe(
+			'coach-tanz',
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
+
+		await sendToCoach();
+		const [url, init] = fetchMock.mock.calls[0] ?? [];
+		const body = init?.body;
+
+		expect(url).toBe('/api/application/coach');
+		expect(body instanceof FormData ? body.get('recipient') : undefined).toBe('coach-tanz');
+		expect(body instanceof FormData ? body.get('application') : undefined).toBeInstanceOf(Blob);
+		expect(container.querySelector('output')?.textContent).toBe('Unterwegs');
+		expect(container.querySelector('[name="recipient"]')).toBeNull();
+	});
+
+	it('asks for the team when none is clear', async () => {
+		const fetchMock = vi.fn<typeof fetch>();
+		vi.stubGlobal('fetch', fetchMock);
+		await fillIn({ ...adultEntries, status: 'passive' });
+		await submitAll();
+		await sendToCoach();
+
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(document.activeElement?.getAttribute('name')).toBe('recipient');
+		expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true');
+	});
+
+	it('tells when the mail to the coach fails', async () => {
+		vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new Error('offline')));
+		await fillIn(adultEntries);
+		await submitAll();
+		await sendToCoach();
+
+		expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+			'Das Senden hat leider nicht geklappt',
+		);
+		expect(container.querySelector('[name="recipient"]')).not.toBeNull();
 	});
 
 	it('goes through the steps and back without losing an entry', async () => {

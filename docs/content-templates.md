@@ -30,7 +30,7 @@ Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Na
 | Spielgemeinschaft | nur bei JSG: Verein und Website |  |
 | Link fussball.de | nur Fußballmannschaften |  |
 | Ansprechpersonen * | mindestens eine: Vor- und Nachname, Aufgabe (z. B. „Trainer“), Vereinsadresse. Mit ihrem Einverständnis zur Veröffentlichung |  |
-| Adresse für Anfragen | Vereinsadresse, an die das Kontaktformular der Gruppe geht |  |
+| Adresse für Anfragen * | eigene Vereinsadresse der Mannschaft oder Gruppe. Dorthin gehen das Kontaktformular und Mitgliedsanträge zum Ausdrucken, auch mit Bankverbindung |  |
 | Gruppenfoto | Dateiname |  |
 | Bildbeschreibung * (mit Foto) | ein Satz: Was ist zu sehen? |  |
 | Wer ist zu sehen? * (mit Foto) | niemand erkennbar / nur Erwachsene / auch Kinder oder Jugendliche |  |
