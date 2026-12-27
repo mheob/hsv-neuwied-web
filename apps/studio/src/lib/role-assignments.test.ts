@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { planAssignments } from './plan.ts';
+import { planAssignments } from './role-assignments.ts';
 
 const holder = (id: string): { _ref: string } => ({ _ref: id });
 

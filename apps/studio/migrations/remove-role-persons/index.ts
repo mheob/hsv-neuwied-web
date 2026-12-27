@@ -1,6 +1,10 @@
 import { at, defineMigration, patch, unset } from 'sanity/migrate';
 
-import { type OldRole, type PersonDocument, planAssignments } from '../copy-role-persons/plan.ts';
+import {
+	type OldRole,
+	type PersonDocument,
+	planAssignments,
+} from '../../src/lib/role-assignments.ts';
 
 /** Run it only after the website reads the roles from the persons. */
 export default defineMigration({

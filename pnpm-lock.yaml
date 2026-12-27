@@ -382,6 +382,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0(@noble/hashes@2.5.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

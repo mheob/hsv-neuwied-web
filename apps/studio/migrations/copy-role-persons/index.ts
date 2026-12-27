@@ -1,6 +1,10 @@
 import { at, defineMigration, patch, set } from 'sanity/migrate';
 
-import { type OldRole, type PersonDocument, planAssignments } from './plan.ts';
+import {
+	type OldRole,
+	type PersonDocument,
+	planAssignments,
+} from '../../src/lib/role-assignments.ts';
 
 export default defineMigration({
 	async *migrate(_documents, context) {
