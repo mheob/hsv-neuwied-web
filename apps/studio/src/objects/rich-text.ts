@@ -1,16 +1,9 @@
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineArrayMember, defineType } from 'sanity';
+
+import { linkTargetFields } from './site-link.ts';
 
 const link = defineArrayMember({
-	fields: [
-		defineField({
-			description: 'Zum Beispiel https://…, mailto:… oder /mitglied-werden',
-			name: 'href',
-			title: 'Ziel',
-			type: 'url',
-			validation: (rule) =>
-				rule.required().uri({ allowRelative: true, scheme: ['https', 'http', 'mailto', 'tel'] }),
-		}),
-	],
+	fields: linkTargetFields(),
 	name: 'link',
 	title: 'Link',
 	type: 'object',

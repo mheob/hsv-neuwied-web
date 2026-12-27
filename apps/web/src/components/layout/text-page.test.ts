@@ -5,7 +5,13 @@ import { renderAstro } from '#/test/render-astro.ts';
 
 import TextPage from './text-page.astro';
 
-const link = { _key: 'l1', _type: 'link' as const, href: 'https://example.org' };
+const link = {
+	_key: 'l1',
+	_type: 'link' as const,
+	kind: 'external' as const,
+	page: null,
+	url: 'https://example.org',
+};
 
 const content: TextPageContent = {
 	body: {
@@ -14,6 +20,7 @@ const content: TextPageContent = {
 				_key: 'a',
 				_type: 'block',
 				children: [{ _key: 'a1', _type: 'span', marks: [], text: 'Anbieter' }],
+				markDefs: null,
 				style: 'h2',
 			},
 			{
@@ -64,7 +71,7 @@ describe('a text page', () => {
 	});
 
 	it('renders subheadings, lists and photos with their credit', async () => {
-		const item = { _type: 'block' as const, level: 1, style: 'normal' as const };
+		const item = { _type: 'block' as const, level: 1, markDefs: null, style: 'normal' as const };
 		const photo = {
 			alt: { _type: 'localeString' as const, de: 'Sportplatz' },
 			asset: { _ref: 'image-abc123-1200x800-jpg', _type: 'reference' as const },
@@ -80,6 +87,7 @@ describe('a text page', () => {
 						_key: 'c',
 						_type: 'block',
 						children: [{ _key: 'c1', _type: 'span', text: 'Unterpunkt' }],
+						markDefs: null,
 						style: 'h3',
 					},
 					{

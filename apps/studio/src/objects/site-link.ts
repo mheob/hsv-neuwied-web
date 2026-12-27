@@ -1,5 +1,5 @@
 import { LinkIcon } from '@sanity/icons/Link';
-import { defineField, defineType } from 'sanity';
+import { defineField, defineType, type FieldDefinition } from 'sanity';
 
 import { requireGerman } from '../lib/validation.ts';
 
@@ -54,15 +54,13 @@ export function validateAnchor(value: string | undefined): string | true {
 		: 'Nur Kleinbuchstaben, Ziffern und Bindestriche, ohne „#“, z. B. „probetraining“.';
 }
 
-/** A link with a label: an entry of a menu or a button. */
-export const siteLink = defineType({
-	fields: [
-		defineField({
-			name: 'label',
-			title: 'Beschriftung',
-			type: 'localeString',
-			validation: (rule) => rule.custom(requireGerman('Die Beschriftung ist erforderlich.')),
-		}),
+/**
+ * The fields that say where a link leads: to a page of the site or to another address.
+ *
+ * @returns The fields.
+ */
+export function linkTargetFields(): FieldDefinition[] {
+	return [
 		defineField({
 			initialValue: 'internal',
 			name: 'kind',
@@ -121,6 +119,19 @@ export const siteLink = defineType({
 				rule.custom(validateLinkUrl),
 			],
 		}),
+	];
+}
+
+/** A link with a label: an entry of a menu or a button. */
+export const siteLink = defineType({
+	fields: [
+		defineField({
+			name: 'label',
+			title: 'Beschriftung',
+			type: 'localeString',
+			validation: (rule) => rule.custom(requireGerman('Die Beschriftung ist erforderlich.')),
+		}),
+		...linkTargetFields(),
 	],
 	icon: LinkIcon,
 	name: 'siteLink',

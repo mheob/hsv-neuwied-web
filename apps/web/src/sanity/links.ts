@@ -73,18 +73,31 @@ export function getNewsPath(slug: string | undefined, locale: Locale): string {
 	return getLocalizedPath(slug === undefined ? newsPath : `${newsPath}/${slug}`, locale);
 }
 
-function getHref({ anchor, kind, page, url }: LinkContent, locale: Locale): string | undefined {
+/** Where a link leads, without its label. */
+export type LinkTarget = Partial<Pick<LinkContent, 'anchor' | 'kind' | 'page' | 'url'>>;
+
+/**
+ * Builds the address a link leads to.
+ *
+ * @param target - The link.
+ * @param locale - The locale of the current page.
+ * @returns The address, or `undefined` if the link is incomplete or its page is not published.
+ */
+export function getHref(
+	{ anchor, kind, page, url }: LinkTarget,
+	locale: Locale,
+): string | undefined {
 	if (kind === 'external') {
 		return url ?? undefined;
 	}
 
-	const path = page === null ? undefined : getPagePath(page);
+	const path = page === null || page === undefined ? undefined : getPagePath(page);
 	if (path === undefined) {
 		return undefined;
 	}
 
 	const href = getLocalizedPath(path, locale);
-	return anchor === null || path.includes('#') ? href : `${href}#${anchor}`;
+	return anchor === null || anchor === undefined || path.includes('#') ? href : `${href}#${anchor}`;
 }
 
 /**

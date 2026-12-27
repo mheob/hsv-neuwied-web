@@ -6,11 +6,18 @@ import { block, photo, type TextBlock } from '#/test/rich-text.ts';
 
 import RichText from './rich-text.astro';
 
-function linked(text: string, href: string): TextBlock {
+type LinkMark = NonNullable<TextBlock['markDefs']>[number];
+
+// `href` is how links stored their address before the page could be picked.
+function marked(text: string, fields: Partial<LinkMark> & { href?: string }): TextBlock {
 	return block(text, {
 		children: [{ _key: 'a', _type: 'span', marks: ['l'], text }],
-		markDefs: [{ _key: 'l', _type: 'link', href }],
+		markDefs: [{ _key: 'l', _type: 'link', page: null, ...fields }],
 	});
+}
+
+function linked(text: string, href: string): TextBlock {
+	return marked(text, { href });
 }
 
 async function renderText(...blocks: RichTextContent): Promise<string> {
@@ -57,6 +64,32 @@ describe('a rich text', () => {
 		expect(html).toMatch(/href="\/datenschutz"[^>]*target="_blank"/u);
 		expect(html).toContain('(öffnet einen neuen Tab)');
 		expect(html.match(/target="_blank"/gu)).toHaveLength(1);
+	});
+
+	it('leads to the picked page, and to the section if one is named', async () => {
+		const html = await renderText(
+			marked('Turnen', {
+				kind: 'internal',
+				page: { id: 'group-turnen', slug: 'turnen', type: 'group' },
+			}),
+			marked('Probetraining', {
+				anchor: 'probetraining',
+				kind: 'internal',
+				page: { id: 'membershipPage', slug: null, type: 'membershipPage' },
+			}),
+			marked('Verband', { kind: 'external', url: 'https://example.org' }),
+		);
+
+		expect(html).toMatch(/href="\/angebote\/turnen"[^>]*>Turnen<\/a>/u);
+		expect(html).toMatch(/href="\/mitglied-werden#probetraining"/u);
+		expect(html).toMatch(/href="https:\/\/example\.org"/u);
+	});
+
+	it('keeps only the text of a link to a page that is not published', async () => {
+		const html = await renderText(marked('Bald', { kind: 'internal', page: null }));
+
+		expect(html).toContain('Bald');
+		expect(html).not.toContain('<a');
 	});
 
 	it('keeps other marks', async () => {

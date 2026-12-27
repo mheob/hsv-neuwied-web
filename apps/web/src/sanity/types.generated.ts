@@ -246,7 +246,22 @@ export type RichText = Array<
       style?: "normal" | "h2" | "h3";
       listItem?: "bullet" | "number";
       markDefs?: Array<{
-        href?: string;
+        kind?: "internal" | "external";
+        page?:
+          | ClubPageReference
+          | HomePageReference
+          | MembershipPageReference
+          | ApplicationPageReference
+          | UploadPageReference
+          | OffersPageReference
+          | ContactPageReference
+          | SectionPageReference
+          | PageReference
+          | DepartmentReference
+          | GroupReference
+          | NewsArticleReference;
+        anchor?: string;
+        url?: string;
         _type: "link";
         _key: string;
       }>;
@@ -327,110 +342,144 @@ export type NotFoundPage = {
   >;
 };
 
-export type ContactPage = {
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type Download = {
   _id: string;
-  _type: "contactPage";
+  _type: "download";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title?: LocaleString;
-  teaser?: LocaleText;
-  hero?: Hero;
-  body?: LocaleRichText;
-  club?: {
-    postOfficeBox?: string;
-    postalCode?: string;
-    city?: string;
-    email?: string;
-    foundingYear?: number;
+  file?: {
+    asset: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
   };
-  addressesTitle?: LocaleString;
-  questions?: Array<
-    {
-      _key: string;
-    } & Question
-  >;
+  category?: "membership" | "rules" | "other";
+  description?: LocaleText;
+  validFrom?: string;
+  sortOrder?: number;
+};
+
+export type Partner = {
+  _id: string;
+  _type: "partner";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  logo?: {
+    asset: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  url?: string;
+  description?: LocaleText;
+  isMainPartner?: boolean;
+  sortOrder?: number;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Activity = {
+  _id: string;
+  _type: "activity";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  sortOrder?: number;
+};
+
+export type Ressort = {
+  _id: string;
+  _type: "ressort";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  area?: "executive" | "board" | "other";
+  email?: string;
+  description?: LocaleText;
+  holders?: string;
+  sortOrder?: number;
+};
+
+export type Venue = {
+  _id: string;
+  _type: "venue";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
+  directions?: LocaleText;
+  mapUrl?: string;
+  photo?: Photo;
+  review?: Review;
+};
+
+export type Group = {
+  _id: string;
+  _type: "group";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  department?: DepartmentReference;
+  title?: LocaleString;
+  slug?: Slug;
+  kind?: "youthTeam" | "seniorTeam" | "course";
+  ageClass?: "G" | "F" | "E" | "D" | "C" | "B" | "A";
+  minAge?: number;
+  maxAge?: number;
+  teaser?: LocaleText;
   search?: Search;
-  topics?: Array<{
-    label?: LocaleString;
-    email?: string;
-    asksBirthYear?: boolean;
-    _type: "topic";
+  photo?: Photo;
+  description?: LocaleRichText;
+  partnerClubs?: Array<{
+    name?: string;
+    url?: string;
+    _type: "partnerClub";
     _key: string;
   }>;
-  form?: {
-    title?: LocaleString;
-    button?: LocaleString;
-    privacyNote?: LocaleRichText;
-    success?: LocaleText;
-  };
-  review?: Review;
-};
-
-export type UploadPage = {
-  _id: string;
-  _type: "uploadPage";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  teaser?: LocaleText;
-  hero?: Hero;
-  search?: Search;
-  form?: {
-    title?: LocaleString;
-    button?: LocaleString;
-    privacyNote?: LocaleRichText;
-    successTitle?: LocaleString;
-    success?: LocaleRichText;
-  };
-  help?: LocaleRichText;
-  questions?: Array<
+  sortOrder?: number;
+  trainingTimes?: Array<
     {
       _key: string;
-    } & Question
+    } & TrainingTime
   >;
-  labels?: {
-    help?: LocaleString;
-    questions?: LocaleString;
-  };
-  review?: Review;
-};
-
-export type ApplicationPage = {
-  _id: string;
-  _type: "applicationPage";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  teaser?: LocaleText;
-  hero?: Hero;
-  search?: Search;
-  form?: {
-    title?: LocaleString;
-    button?: LocaleString;
-    privacyNote?: LocaleRichText;
-    resultTitle?: LocaleString;
-    result?: LocaleRichText;
-    uploadButton?: SiteLink;
-    coach?: {
-      title?: LocaleString;
-      note?: LocaleRichText;
-      button?: LocaleString;
-      success?: LocaleText;
-    };
-  };
-  help?: LocaleRichText;
-  questions?: Array<
+  trainingNote?: LocaleText;
+  fixturesUrl?: string;
+  contacts?: Array<
     {
       _key: string;
-    } & Question
+    } & Contact
   >;
-  labels?: {
-    help?: LocaleString;
-    questions?: LocaleString;
-  };
+  email?: string;
   review?: Review;
 };
 
@@ -439,6 +488,49 @@ export type DownloadReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "download";
+};
+
+export type ClubPage = {
+  _id: string;
+  _type: "clubPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  teaser?: LocaleText;
+  hero?: Hero;
+  body?: LocaleRichText;
+  history?: {
+    title?: LocaleString;
+    stations?: Array<{
+      year?: number;
+      title?: LocaleString;
+      text?: LocaleText;
+      photo?: Photo;
+      _type: "station";
+      _key: string;
+    }>;
+  };
+  questions?: Array<
+    {
+      _key: string;
+    } & Question
+  >;
+  search?: Search;
+  downloads?: Array<
+    {
+      _key: string;
+    } & DownloadReference
+  >;
+  labels?: {
+    executive?: LocaleString;
+    board?: LocaleString;
+    contacts?: LocaleString;
+    vacant?: LocaleString;
+    questions?: LocaleString;
+    downloads?: LocaleString;
+  };
+  review?: Review;
 };
 
 export type MembershipPage = {
@@ -512,70 +604,70 @@ export type MembershipPage = {
   review?: Review;
 };
 
-export type ClubPage = {
+export type ApplicationPage = {
   _id: string;
-  _type: "clubPage";
+  _type: "applicationPage";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title?: LocaleString;
   teaser?: LocaleText;
   hero?: Hero;
-  body?: LocaleRichText;
-  history?: {
+  search?: Search;
+  form?: {
     title?: LocaleString;
-    stations?: Array<{
-      year?: number;
+    button?: LocaleString;
+    privacyNote?: LocaleRichText;
+    resultTitle?: LocaleString;
+    result?: LocaleRichText;
+    uploadButton?: SiteLink;
+    coach?: {
       title?: LocaleString;
-      text?: LocaleText;
-      photo?: Photo;
-      _type: "station";
-      _key: string;
-    }>;
+      note?: LocaleRichText;
+      button?: LocaleString;
+      success?: LocaleText;
+    };
   };
+  help?: LocaleRichText;
   questions?: Array<
     {
       _key: string;
     } & Question
   >;
-  search?: Search;
-  downloads?: Array<
-    {
-      _key: string;
-    } & DownloadReference
-  >;
   labels?: {
-    executive?: LocaleString;
-    board?: LocaleString;
-    contacts?: LocaleString;
-    vacant?: LocaleString;
+    help?: LocaleString;
     questions?: LocaleString;
-    downloads?: LocaleString;
   };
   review?: Review;
 };
 
-export type SectionPage = {
+export type UploadPage = {
   _id: string;
-  _type: "sectionPage";
+  _type: "uploadPage";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title?: LocaleString;
   teaser?: LocaleText;
   hero?: Hero;
-  body?: LocaleRichText;
+  search?: Search;
+  form?: {
+    title?: LocaleString;
+    button?: LocaleString;
+    privacyNote?: LocaleRichText;
+    successTitle?: LocaleString;
+    success?: LocaleRichText;
+  };
+  help?: LocaleRichText;
   questions?: Array<
     {
       _key: string;
     } & Question
   >;
-  downloads?: Array<
-    {
-      _key: string;
-    } & DownloadReference
-  >;
-  search?: Search;
+  labels?: {
+    help?: LocaleString;
+    questions?: LocaleString;
+  };
   review?: Review;
 };
 
@@ -616,6 +708,140 @@ export type OffersPage = {
     questions?: LocaleString;
   };
   review?: Review;
+};
+
+export type ContactPage = {
+  _id: string;
+  _type: "contactPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  teaser?: LocaleText;
+  hero?: Hero;
+  body?: LocaleRichText;
+  club?: {
+    postOfficeBox?: string;
+    postalCode?: string;
+    city?: string;
+    email?: string;
+    foundingYear?: number;
+  };
+  addressesTitle?: LocaleString;
+  questions?: Array<
+    {
+      _key: string;
+    } & Question
+  >;
+  search?: Search;
+  topics?: Array<{
+    label?: LocaleString;
+    email?: string;
+    asksBirthYear?: boolean;
+    _type: "topic";
+    _key: string;
+  }>;
+  form?: {
+    title?: LocaleString;
+    button?: LocaleString;
+    privacyNote?: LocaleRichText;
+    success?: LocaleText;
+  };
+  review?: Review;
+};
+
+export type SectionPage = {
+  _id: string;
+  _type: "sectionPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  teaser?: LocaleText;
+  hero?: Hero;
+  body?: LocaleRichText;
+  questions?: Array<
+    {
+      _key: string;
+    } & Question
+  >;
+  downloads?: Array<
+    {
+      _key: string;
+    } & DownloadReference
+  >;
+  search?: Search;
+  review?: Review;
+};
+
+export type Page = {
+  _id: string;
+  _type: "page";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  eyebrow?: LocaleString;
+  teaser?: LocaleText;
+  photo?: Photo;
+  body?: LocaleRichText;
+  questions?: Array<
+    {
+      _key: string;
+    } & Question
+  >;
+  downloads?: Array<
+    {
+      _key: string;
+    } & DownloadReference
+  >;
+  isBoardTopic?: boolean;
+  search?: Search;
+  review?: Review;
+};
+
+export type NewsArticle = {
+  _id: string;
+  _type: "newsArticle";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  publishedAt?: string;
+  teaser?: LocaleText;
+  author?: PersonReference;
+  photo?: Photo;
+  body?: LocaleRichText;
+  relatedTo?: ArrayOf<DepartmentReference | GroupReference>;
+  search?: Search;
+  isBoardTopic?: boolean;
+  review?: Review;
+};
+
+export type Person = {
+  _id: string;
+  _type: "person";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  photo?: Photo;
+  email?: string;
+  assignments?: Array<
+    {
+      _key: string;
+    } & Assignment
+  >;
+  isAuthor?: boolean;
+  review?: Review;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type HomePage = {
@@ -692,217 +918,6 @@ export type HomePage = {
       } & SiteLink
     >;
   };
-  review?: Review;
-};
-
-export type Page = {
-  _id: string;
-  _type: "page";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  slug?: Slug;
-  eyebrow?: LocaleString;
-  teaser?: LocaleText;
-  photo?: Photo;
-  body?: LocaleRichText;
-  questions?: Array<
-    {
-      _key: string;
-    } & Question
-  >;
-  downloads?: Array<
-    {
-      _key: string;
-    } & DownloadReference
-  >;
-  isBoardTopic?: boolean;
-  search?: Search;
-  review?: Review;
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-};
-
-export type Download = {
-  _id: string;
-  _type: "download";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  file?: {
-    asset: SanityFileAssetReference;
-    media?: unknown;
-    _type: "file";
-  };
-  category?: "membership" | "rules" | "other";
-  description?: LocaleText;
-  validFrom?: string;
-  sortOrder?: number;
-};
-
-export type Partner = {
-  _id: string;
-  _type: "partner";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  logo?: {
-    asset: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  url?: string;
-  description?: LocaleText;
-  isMainPartner?: boolean;
-  sortOrder?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type NewsArticle = {
-  _id: string;
-  _type: "newsArticle";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  slug?: Slug;
-  publishedAt?: string;
-  teaser?: LocaleText;
-  author?: PersonReference;
-  photo?: Photo;
-  body?: LocaleRichText;
-  relatedTo?: ArrayOf<DepartmentReference | GroupReference>;
-  search?: Search;
-  isBoardTopic?: boolean;
-  review?: Review;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type Activity = {
-  _id: string;
-  _type: "activity";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  sortOrder?: number;
-};
-
-export type Ressort = {
-  _id: string;
-  _type: "ressort";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: LocaleString;
-  area?: "executive" | "board" | "other";
-  email?: string;
-  description?: LocaleText;
-  holders?: string;
-  sortOrder?: number;
-};
-
-export type Person = {
-  _id: string;
-  _type: "person";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  photo?: Photo;
-  email?: string;
-  assignments?: Array<
-    {
-      _key: string;
-    } & Assignment
-  >;
-  isAuthor?: boolean;
-  review?: Review;
-};
-
-export type Venue = {
-  _id: string;
-  _type: "venue";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  street?: string;
-  postalCode?: string;
-  city?: string;
-  directions?: LocaleText;
-  mapUrl?: string;
-  photo?: Photo;
-  review?: Review;
-};
-
-export type Group = {
-  _id: string;
-  _type: "group";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  department?: DepartmentReference;
-  title?: LocaleString;
-  slug?: Slug;
-  kind?: "youthTeam" | "seniorTeam" | "course";
-  ageClass?: "G" | "F" | "E" | "D" | "C" | "B" | "A";
-  minAge?: number;
-  maxAge?: number;
-  teaser?: LocaleText;
-  search?: Search;
-  photo?: Photo;
-  description?: LocaleRichText;
-  partnerClubs?: Array<{
-    name?: string;
-    url?: string;
-    _type: "partnerClub";
-    _key: string;
-  }>;
-  sortOrder?: number;
-  trainingTimes?: Array<
-    {
-      _key: string;
-    } & TrainingTime
-  >;
-  trainingNote?: LocaleText;
-  fixturesUrl?: string;
-  contacts?: Array<
-    {
-      _key: string;
-    } & Contact
-  >;
-  email?: string;
   review?: Review;
 };
 
@@ -1056,28 +1071,28 @@ export type AllSanitySchemaTypes =
   | Footer
   | Navigation
   | NotFoundPage
-  | ContactPage
-  | UploadPage
-  | ApplicationPage
-  | DownloadReference
-  | MembershipPage
-  | ClubPage
-  | SectionPage
-  | OffersPage
-  | HomePage
-  | Page
   | SanityFileAssetReference
   | Download
   | Partner
   | SanityImageCrop
   | SanityImageHotspot
-  | NewsArticle
-  | Slug
   | Activity
   | Ressort
-  | Person
   | Venue
   | Group
+  | DownloadReference
+  | ClubPage
+  | MembershipPage
+  | ApplicationPage
+  | UploadPage
+  | OffersPage
+  | ContactPage
+  | SectionPage
+  | Page
+  | NewsArticle
+  | Person
+  | Slug
+  | HomePage
   | Department
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -1793,7 +1808,7 @@ export type HomePageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: textPagesQuery
-// Query: *[_type == "page" && defined(slug.current)]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		eyebrow,		photo{ alt, asset, credit, crop, hotspot },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		"slug": slug.current,		search,		teaser,		title	}
+// Query: *[_type == "page" && defined(slug.current)]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		eyebrow,		photo{ alt, asset, credit, crop, hotspot },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		"slug": slug.current,		search,		teaser,		title	}
 export type TextPagesQueryResult = Array<{
   body: {
     de: Array<
@@ -1806,11 +1821,75 @@ export type TextPagesQueryResult = Array<{
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -1838,11 +1917,75 @@ export type TextPagesQueryResult = Array<{
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -1888,11 +2031,75 @@ export type TextPagesQueryResult = Array<{
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -1920,11 +2127,75 @@ export type TextPagesQueryResult = Array<{
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -1953,7 +2224,7 @@ export type TextPagesQueryResult = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: offersQuery
-// Query: {	"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		contacts[]{ 	_key,	function,	person->{ email, name, photo{ alt, asset, crop, hotspot } } },		"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {			ageClass,			contacts[]{ 	_key,	function,	person->{ email, name, photo{ alt, asset, crop, hotspot } } },			description{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },			email,			fixturesUrl,			"id": _id,			kind,			maxAge,			minAge,			partnerClubs[]{ _key, name, url },			photo{ alt, asset, crop, hotspot },			"slug": slug.current,			search,			teaser,			title,			trainingNote,			trainingTimes[]{				_key,				endTime,				note,				startTime,				venue->{ city, directions, "id": _id, mapUrl, photo{ alt, asset, crop, hotspot }, postalCode, street, title },				weekday			}		},		"id": _id,		photo{ alt, asset, crop, hotspot },		"slug": slug.current,		teaser,		title	},	"page": *[_type == "offersPage" && _id == "offersPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		profileButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}}
+// Query: {	"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		contacts[]{ 	_key,	function,	person->{ email, name, photo{ alt, asset, crop, hotspot } } },		"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {			ageClass,			contacts[]{ 	_key,	function,	person->{ email, name, photo{ alt, asset, crop, hotspot } } },			description{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },			email,			fixturesUrl,			"id": _id,			kind,			maxAge,			minAge,			partnerClubs[]{ _key, name, url },			photo{ alt, asset, crop, hotspot },			"slug": slug.current,			search,			teaser,			title,			trainingNote,			trainingTimes[]{				_key,				endTime,				note,				startTime,				venue->{ city, directions, "id": _id, mapUrl, photo{ alt, asset, crop, hotspot }, postalCode, street, title },				weekday			}		},		"id": _id,		photo{ alt, asset, crop, hotspot },		"slug": slug.current,		teaser,		title	},	"page": *[_type == "offersPage" && _id == "offersPage"][0]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		profileButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}}
 export type OffersQueryResult = {
   departments: Array<{
     contacts: Array<{
@@ -1997,11 +2268,75 @@ export type OffersQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -2029,11 +2364,75 @@ export type OffersQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -2128,11 +2527,75 @@ export type OffersQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2160,11 +2623,75 @@ export type OffersQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2364,11 +2891,75 @@ export type OffersQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -2396,11 +2987,75 @@ export type OffersQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -2429,7 +3084,7 @@ export type OffersQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: trainingPlanPageQuery
-// Query: *[_type == "sectionPage" && _id == "trainingPlanPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
+// Query: *[_type == "sectionPage" && _id == "trainingPlanPage"][0]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
 export type TrainingPlanPageQueryResult = {
   body: {
     de: Array<
@@ -2442,11 +3097,75 @@ export type TrainingPlanPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -2474,11 +3193,75 @@ export type TrainingPlanPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -2596,11 +3379,75 @@ export type TrainingPlanPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2628,11 +3475,75 @@ export type TrainingPlanPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2660,7 +3571,7 @@ export type TrainingPlanPageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: partnersPageQuery
-// Query: *[_type == "sectionPage" && _id == "partnersPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
+// Query: *[_type == "sectionPage" && _id == "partnersPage"][0]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
 export type PartnersPageQueryResult = {
   body: {
     de: Array<
@@ -2673,11 +3584,75 @@ export type PartnersPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -2705,11 +3680,75 @@ export type PartnersPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -2827,11 +3866,75 @@ export type PartnersPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2859,11 +3962,75 @@ export type PartnersPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -2969,7 +4136,7 @@ export type NotFoundPageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: contactPageQuery
-// Query: *[_type == "contactPage" && _id == "contactPage"][0]{		addressesTitle,		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		club{ city, email, foundingYear, postalCode, postOfficeBox },		form{ button, privacyNote{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title,		topics[]{ _key, asksBirthYear, email, label }	}
+// Query: *[_type == "contactPage" && _id == "contactPage"][0]{		addressesTitle,		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		club{ city, email, foundingYear, postalCode, postOfficeBox },		form{ button, privacyNote{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title,		topics[]{ _key, asksBirthYear, email, label }	}
 export type ContactPageQueryResult = {
   addressesTitle: LocaleString | null;
   body: {
@@ -2983,11 +4150,75 @@ export type ContactPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -3015,11 +4246,75 @@ export type ContactPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -3058,11 +4353,75 @@ export type ContactPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3090,11 +4449,75 @@ export type ContactPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3209,11 +4632,75 @@ export type ContactPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3241,11 +4728,75 @@ export type ContactPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3305,7 +4856,7 @@ export type PartnersQueryResult = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: newsQuery
-// Query: {	"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		"id": _id,		photo{ alt, asset, credit, crop, hotspot },		publishedAt,		"relatedTo": relatedTo[]->{ "id": _id, title },		"slug": slug.current,		search,		teaser,		title	},	"page": *[_type == "sectionPage" && _id == "newsPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}}
+// Query: {	"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		"id": _id,		photo{ alt, asset, credit, crop, hotspot },		publishedAt,		"relatedTo": relatedTo[]->{ "id": _id, title },		"slug": slug.current,		search,		teaser,		title	},	"page": *[_type == "sectionPage" && _id == "newsPage"][0]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}}
 export type NewsQueryResult = {
   articles: Array<{
     body: {
@@ -3319,11 +4870,75 @@ export type NewsQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3351,11 +4966,75 @@ export type NewsQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3404,11 +5083,75 @@ export type NewsQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3436,11 +5179,75 @@ export type NewsQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3558,11 +5365,75 @@ export type NewsQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -3590,11 +5461,75 @@ export type NewsQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -3623,7 +5558,7 @@ export type NewsQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: applicationPageQuery
-// Query: *[_type == "applicationPage" && _id == "applicationPage"][0]{		form{ button, coach{ button, note{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title }, privacyNote{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, result{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, resultTitle, title, uploadButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url } },		help{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
+// Query: *[_type == "applicationPage" && _id == "applicationPage"][0]{		form{ button, coach{ button, note{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success, title }, privacyNote{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, result{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, resultTitle, title, uploadButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url } },		help{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
 export type ApplicationPageQueryResult = {
   form: {
     button: LocaleString | null;
@@ -3640,11 +5575,75 @@ export type ApplicationPageQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -3672,11 +5671,75 @@ export type ApplicationPageQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -3709,11 +5772,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3741,11 +5868,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3775,11 +5966,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3807,11 +6062,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -3913,11 +6232,75 @@ export type ApplicationPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -3945,11 +6328,75 @@ export type ApplicationPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4065,11 +6512,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4097,11 +6608,75 @@ export type ApplicationPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4144,7 +6719,7 @@ export type ApplicationCoachesQueryResult = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: uploadPageQuery
-// Query: *[_type == "uploadPage" && _id == "uploadPage"][0]{		form{ button, privacyNote{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, successTitle, title },		help{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
+// Query: *[_type == "uploadPage" && _id == "uploadPage"][0]{		form{ button, privacyNote{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, success{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, successTitle, title },		help{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	}
 export type UploadPageQueryResult = {
   form: {
     button: LocaleString | null;
@@ -4159,11 +6734,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4191,11 +6830,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4225,11 +6928,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4257,11 +7024,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4294,11 +7125,75 @@ export type UploadPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4326,11 +7221,75 @@ export type UploadPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4446,11 +7405,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4478,11 +7501,75 @@ export type UploadPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4510,7 +7597,7 @@ export type UploadPageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: membershipPageQuery
-// Query: *[_type == "membershipPage" && _id == "membershipPage"][0]{		calculator{ note, text, title },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		fees[]{ _key, interval, kind, label, price },		feesNote,		handIn{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		handInButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		online{ button{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url }, text, title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		rules[]->{ "id": _id, description, title, "url": file.asset->url },		steps,		search,		teaser,		title,		trial{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }	}
+// Query: *[_type == "membershipPage" && _id == "membershipPage"][0]{		calculator{ note, text, title },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		fees[]{ _key, interval, kind, label, price },		feesNote,		handIn{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		handInButton{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		labels,		online{ button{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url }, text, title },		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		rules[]->{ "id": _id, description, title, "url": file.asset->url },		steps,		search,		teaser,		title,		trial{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }	}
 export type MembershipPageQueryResult = {
   calculator: {
     note: LocaleText | null;
@@ -4551,11 +7638,75 @@ export type MembershipPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4583,11 +7734,75 @@ export type MembershipPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4849,11 +8064,75 @@ export type MembershipPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4881,11 +8160,75 @@ export type MembershipPageQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -4931,11 +8274,75 @@ export type MembershipPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4963,11 +8370,75 @@ export type MembershipPageQueryResult = {
           }>;
           style?: "h2" | "h3" | "normal";
           listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
+          markDefs: Array<{
+            kind?: "external" | "internal";
+            page:
+              | {
+                  id: string;
+                  slug: null;
+                  type: "applicationPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "clubPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "contactPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "homePage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "membershipPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "offersPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "sectionPage";
+                }
+              | {
+                  id: string;
+                  slug: null;
+                  type: "uploadPage";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "department";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "group";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "newsArticle";
+                }
+              | {
+                  id: string;
+                  slug: string | null;
+                  type: "page";
+                }
+              | null;
+            anchor?: string;
+            url?: string;
             _type: "link";
             _key: string;
-          }>;
+          }> | null;
           level?: number;
           _type: "block";
           _key: string;
@@ -4990,7 +8461,7 @@ export type MembershipPageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: clubQuery
-// Query: {	"page": *[_type == "clubPage" && _id == "clubPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		history{			stations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },			title		},		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	},	"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		area,		description,		email,		"id": _id,		title	},	"members": *[_type == "person" && count(assignments) > 0] | order(name asc){		"assignments": assignments[]{			"activity": activity->{ sortOrder, title },			"key": _key,			note,			"ressortId": ressort._ref		},		email,		"id": _id,		name,		photo{ alt, asset, crop, hotspot }	}}
+// Query: {	"page": *[_type == "clubPage" && _id == "clubPage"][0]{		body{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		history{			stations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },			title		},		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "block" => {		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }	},	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	},	"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		area,		description,		email,		"id": _id,		title	},	"members": *[_type == "person" && count(assignments) > 0] | order(name asc){		"assignments": assignments[]{			"activity": activity->{ sortOrder, title },			"key": _key,			note,			"ressortId": ressort._ref		},		email,		"id": _id,		name,		photo{ alt, asset, crop, hotspot }	}}
 export type ClubQueryResult = {
   page: {
     body: {
@@ -5004,11 +8475,75 @@ export type ClubQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -5036,11 +8571,75 @@ export type ClubQueryResult = {
             }>;
             style?: "h2" | "h3" | "normal";
             listItem?: "bullet" | "number";
-            markDefs?: Array<{
-              href?: string;
+            markDefs: Array<{
+              kind?: "external" | "internal";
+              page:
+                | {
+                    id: string;
+                    slug: null;
+                    type: "applicationPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "clubPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "contactPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "homePage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "membershipPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "offersPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "sectionPage";
+                  }
+                | {
+                    id: string;
+                    slug: null;
+                    type: "uploadPage";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "department";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "group";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "newsArticle";
+                  }
+                | {
+                    id: string;
+                    slug: string | null;
+                    type: "page";
+                  }
+                | null;
+              anchor?: string;
+              url?: string;
               _type: "link";
               _key: string;
-            }>;
+            }> | null;
             level?: number;
             _type: "block";
             _key: string;
@@ -5182,11 +8781,75 @@ export type ClubQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -5214,11 +8877,75 @@ export type ClubQueryResult = {
               }>;
               style?: "h2" | "h3" | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
-                href?: string;
+              markDefs: Array<{
+                kind?: "external" | "internal";
+                page:
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "applicationPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "clubPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "contactPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "homePage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "membershipPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "offersPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "sectionPage";
+                    }
+                  | {
+                      id: string;
+                      slug: null;
+                      type: "uploadPage";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "department";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "group";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "newsArticle";
+                    }
+                  | {
+                      id: string;
+                      slug: string | null;
+                      type: "page";
+                    }
+                  | null;
+                anchor?: string;
+                url?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
@@ -5379,20 +9106,20 @@ declare global {
   interface SanityQueries {
     '{\n\t"footer": *[_type == "footer" && _id == "footer"][0]{\n\t\tclaim,\n\t\tcolumns[]{ _key, links[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, title },\n\t\tcopyright\n\t},\n\t"navigation": *[_type == "navigation" && _id == "navigation"][0]{\n\t\tbutton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tmainMenu[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }\n\t}\n}': FrameQueryResult;
     '\n\t*[_type == "homePage" && _id == "homePage"][0]{\n\t\tgallery{ photos[]{ _key, alt, asset, credit, crop, hotspot }, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tmembership{ buttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, lead, photo{ alt, asset, crop, hotspot }, steps, title },\n\t\tnews{\n\t\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\tsocialEyebrow,\n\t\t\tsocialLead,\n\t\t\tsocialLinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\tsocialTitle,\n\t\t\ttitle\n\t\t},\n\t\toffers{\n\t\t\tages[]{ _key, isPreselected, label, maxAge, minAge },\n\t\t\tlead,\n\t\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\t\tnoMatch,\n\t\t\ttitle\n\t\t},\n\t\tpartners{ links[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, title },\n\t\tsearch,\n\t\tteaser\n\t}\n': HomePageQueryResult;
-    '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\teyebrow,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
-    '{\n\t"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\t\tageClass,\n\t\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t\tdescription{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t\temail,\n\t\t\tfixturesUrl,\n\t\t\t"id": _id,\n\t\t\tkind,\n\t\t\tmaxAge,\n\t\t\tminAge,\n\t\t\tpartnerClubs[]{ _key, name, url },\n\t\t\tphoto{ alt, asset, crop, hotspot },\n\t\t\t"slug": slug.current,\n\t\t\tsearch,\n\t\t\tteaser,\n\t\t\ttitle,\n\t\t\ttrainingNote,\n\t\t\ttrainingTimes[]{\n\t\t\t\t_key,\n\t\t\t\tendTime,\n\t\t\t\tnote,\n\t\t\t\tstartTime,\n\t\t\t\tvenue->{ city, directions, "id": _id, mapUrl, photo{ alt, asset, crop, hotspot }, postalCode, street, title },\n\t\t\t\tweekday\n\t\t\t}\n\t\t},\n\t\t"id": _id,\n\t\tphoto{ alt, asset, crop, hotspot },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "offersPage" && _id == "offersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tprofileButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n}': OffersQueryResult;
-    '\n\t*[_type == "sectionPage" && _id == "trainingPlanPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': TrainingPlanPageQueryResult;
-    '\n\t*[_type == "sectionPage" && _id == "partnersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': PartnersPageQueryResult;
+    '\n\t*[_type == "page" && defined(slug.current)]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\teyebrow,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\t"slug": slug.current,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': TextPagesQueryResult;
+    '{\n\t"departments": *[_type == "department" && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t"groups": *[_type == "group" && department._ref == ^._id && defined(slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\t\tageClass,\n\t\t\tcontacts[]{ \n\t_key,\n\tfunction,\n\tperson->{ email, name, photo{ alt, asset, crop, hotspot } }\n },\n\t\t\tdescription{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t\temail,\n\t\t\tfixturesUrl,\n\t\t\t"id": _id,\n\t\t\tkind,\n\t\t\tmaxAge,\n\t\t\tminAge,\n\t\t\tpartnerClubs[]{ _key, name, url },\n\t\t\tphoto{ alt, asset, crop, hotspot },\n\t\t\t"slug": slug.current,\n\t\t\tsearch,\n\t\t\tteaser,\n\t\t\ttitle,\n\t\t\ttrainingNote,\n\t\t\ttrainingTimes[]{\n\t\t\t\t_key,\n\t\t\t\tendTime,\n\t\t\t\tnote,\n\t\t\t\tstartTime,\n\t\t\t\tvenue->{ city, directions, "id": _id, mapUrl, photo{ alt, asset, crop, hotspot }, postalCode, street, title },\n\t\t\t\tweekday\n\t\t\t}\n\t\t},\n\t\t"id": _id,\n\t\tphoto{ alt, asset, crop, hotspot },\n\t\t"slug": slug.current,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "offersPage" && _id == "offersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tprofileButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n}': OffersQueryResult;
+    '\n\t*[_type == "sectionPage" && _id == "trainingPlanPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': TrainingPlanPageQueryResult;
+    '\n\t*[_type == "sectionPage" && _id == "partnersPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': PartnersPageQueryResult;
     '\n\t*[_type == "notFoundPage" && _id == "notFoundPage"][0]{\n\t\teyebrow,\n\t\tlead,\n\t\tlinks[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\ttitle\n\t}\n': NotFoundPageQueryResult;
-    '\n\t*[_type == "contactPage" && _id == "contactPage"][0]{\n\t\taddressesTitle,\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tclub{ city, email, foundingYear, postalCode, postOfficeBox },\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttopics[]{ _key, asksBirthYear, email, label }\n\t}\n': ContactPageQueryResult;
+    '\n\t*[_type == "contactPage" && _id == "contactPage"][0]{\n\t\taddressesTitle,\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tclub{ city, email, foundingYear, postalCode, postOfficeBox },\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttopics[]{ _key, asksBirthYear, email, label }\n\t}\n': ContactPageQueryResult;
     '\n\t*[_type == "group" && defined(slug.current) && defined(email) && defined(department->slug.current)]{\n\t\temail,\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\ttitle\n\t}\n': ContactGroupsQueryResult;
     '\n\t*[_type == "partner"] | order(coalesce(sortOrder, 999999) asc, name asc){\n\t\t_id,\n\t\tdescription,\n\t\tisMainPartner,\n\t\tlogo{ asset, crop, hotspot },\n\t\tname,\n\t\turl\n\t}\n': PartnersQueryResult;
-    '{\n\t"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t"id": _id,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tpublishedAt,\n\t\t"relatedTo": relatedTo[]->{ "id": _id, title },\n\t\t"slug": slug.current,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "sectionPage" && _id == "newsPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n}': NewsQueryResult;
-    '\n\t*[_type == "applicationPage" && _id == "applicationPage"][0]{\n\t\tform{ button, coach{ button, note{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title }, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, result{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, resultTitle, title, uploadButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n } },\n\t\thelp{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': ApplicationPageQueryResult;
+    '{\n\t"articles": *[_type == "newsArticle" && defined(slug.current) && defined(publishedAt)] | order(publishedAt desc) {\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\t"id": _id,\n\t\tphoto{ alt, asset, credit, crop, hotspot },\n\t\tpublishedAt,\n\t\t"relatedTo": relatedTo[]->{ "id": _id, title },\n\t\t"slug": slug.current,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"page": *[_type == "sectionPage" && _id == "newsPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n}': NewsQueryResult;
+    '\n\t*[_type == "applicationPage" && _id == "applicationPage"][0]{\n\t\tform{ button, coach{ button, note{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success, title }, privacyNote{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, result{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, resultTitle, title, uploadButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n } },\n\t\thelp{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': ApplicationPageQueryResult;
     '\n\t*[_type == "group" && defined(slug.current) && defined(department->slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tageClass,\n\t\t"department": department->slug.current,\n\t\temail,\n\t\t"id": _id,\n\t\tkind,\n\t\tmaxAge,\n\t\tminAge,\n\t\t"slug": slug.current,\n\t\ttitle\n\t}\n': ApplicationCoachesQueryResult;
-    '\n\t*[_type == "uploadPage" && _id == "uploadPage"][0]{\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, successTitle, title },\n\t\thelp{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': UploadPageQueryResult;
-    '\n\t*[_type == "membershipPage" && _id == "membershipPage"][0]{\n\t\tcalculator{ note, text, title },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tfees[]{ _key, interval, kind, label, price },\n\t\tfeesNote,\n\t\thandIn{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thandInButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tonline{ button{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, text, title },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\trules[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tsteps,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttrial{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }\n\t}\n': MembershipPageQueryResult;
-    '{\n\t"page": *[_type == "clubPage" && _id == "clubPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\thistory{\n\t\t\tstations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },\n\t\t\ttitle\n\t\t},\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tarea,\n\t\tdescription,\n\t\temail,\n\t\t"id": _id,\n\t\ttitle\n\t},\n\t"members": *[_type == "person" && count(assignments) > 0] | order(name asc){\n\t\t"assignments": assignments[]{\n\t\t\t"activity": activity->{ sortOrder, title },\n\t\t\t"key": _key,\n\t\t\tnote,\n\t\t\t"ressortId": ressort._ref\n\t\t},\n\t\temail,\n\t\t"id": _id,\n\t\tname,\n\t\tphoto{ alt, asset, crop, hotspot }\n\t}\n}': ClubQueryResult;
+    '\n\t*[_type == "uploadPage" && _id == "uploadPage"][0]{\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, successTitle, title },\n\t\thelp{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': UploadPageQueryResult;
+    '\n\t*[_type == "membershipPage" && _id == "membershipPage"][0]{\n\t\tcalculator{ note, text, title },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tfees[]{ _key, interval, kind, label, price },\n\t\tfeesNote,\n\t\thandIn{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thandInButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tonline{ button{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, text, title },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\trules[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tsteps,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttrial{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }\n\t}\n': MembershipPageQueryResult;
+    '{\n\t"page": *[_type == "clubPage" && _id == "clubPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\thistory{\n\t\t\tstations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },\n\t\t\ttitle\n\t\t},\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "block" => {\n\t\tmarkDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }\n\t},\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tarea,\n\t\tdescription,\n\t\temail,\n\t\t"id": _id,\n\t\ttitle\n\t},\n\t"members": *[_type == "person" && count(assignments) > 0] | order(name asc){\n\t\t"assignments": assignments[]{\n\t\t\t"activity": activity->{ sortOrder, title },\n\t\t\t"key": _key,\n\t\t\tnote,\n\t\t\t"ressortId": ressort._ref\n\t\t},\n\t\temail,\n\t\t"id": _id,\n\t\tname,\n\t\tphoto{ alt, asset, crop, hotspot }\n\t}\n}': ClubQueryResult;
     '\n\t*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",\n\t\t"page", "department", "group", "newsArticle", "partner", "ressort", "activity", "person"]]{\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\t"type": _type,\n\t\t"updatedAt": _updatedAt\n\t}\n': LastModifiedQueryResult;
   }
 }

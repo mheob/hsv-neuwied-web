@@ -15,6 +15,7 @@ export function block(text: string, options: Partial<TextBlock> = {}): TextBlock
 		_key: text,
 		_type: 'block',
 		children: [{ _key: 'a', _type: 'span', marks: [], text }],
+		markDefs: null,
 		style: 'normal',
 		...options,
 	};

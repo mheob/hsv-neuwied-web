@@ -61,10 +61,13 @@ export const homePageQuery = defineQuery(`
 
 /**
  * The blocks of one language of a `localeRichText`, for `RichText`: `de[]{ ${richTextFields} }`. A
- * photo between paragraphs needs the same fields as any other photo.
+ * photo between paragraphs needs the same fields as any other photo, a link the address of its page.
  */
 export const richTextFields = `
 	...,
+	_type == "block" => {
+		markDefs[]{ ..., page->{ "id": _id, "slug": slug.current, "type": _type } }
+	},
 	_type == "photo" => { alt, asset, credit, crop, hotspot }
 `;
 
