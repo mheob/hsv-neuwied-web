@@ -1,6 +1,7 @@
 import { CaseIcon } from '@sanity/icons/Case';
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
 
+import { RoleHoldersInput } from '../components/role-holders-input.tsx';
 import {
 	defineEmailField,
 	defineTitleField,
@@ -37,19 +38,26 @@ export const role = defineType({
 			type: 'localeText',
 		}),
 		defineField({
-			description: 'Leer lassen, wenn die Aufgabe gerade nicht besetzt ist.',
-			name: 'persons',
-			of: [defineArrayMember({ to: [{ type: 'person' }], type: 'reference' })],
+			components: { input: RoleHoldersInput },
+			description: 'Zugeordnet wird bei der Person, unter „Vereinsrollen“.',
+			name: 'holders',
+			readOnly: true,
 			title: 'Besetzt mit',
-			type: 'array',
-			validation: (rule) => rule.unique(),
+			// Stores nothing, it only shows the persons who have this role
+			type: 'string',
 		}),
 		sortOrderField,
 	],
 	icon: CaseIcon,
 	name: 'role',
 	orderings: sortOrderings,
-	preview: { select: { media: 'persons.0.photo', subtitle: 'persons.0.name', title: 'title.de' } },
+	preview: {
+		prepare: ({ area, title }: { area?: string; title?: string }) => ({
+			subtitle: area === 'board' ? 'Vorstand' : 'Weitere Aufgabe',
+			title,
+		}),
+		select: { area: 'area', title: 'title.de' },
+	},
 	title: 'Vereinsrolle',
 	type: 'document',
 });
