@@ -47,7 +47,7 @@ const youth: ClubRole = {
 	description: null,
 	email: null,
 	id: 'youth',
-	persons: null,
+	persons: [],
 	title: text('Jugendleitung'),
 };
 

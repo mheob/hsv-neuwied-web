@@ -17,5 +17,5 @@
 		"allowImportingTsExtensions": true,
 		"types": ["vite-plus/client"]
 	},
-	"include": ["src", "sanity.config.ts", "sanity.cli.ts"]
+	"include": ["src", "migrations", "sanity.config.ts", "sanity.cli.ts"]
 }

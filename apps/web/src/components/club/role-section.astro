@@ -22,8 +22,7 @@ const { id, locale, roles, title, vacant } = Astro.props;
 const cards = roles.flatMap((role) => {
 	const name = localize(role.title, locale) ?? '';
 	const description = localize(role.description, locale);
-	const persons = role.persons ?? [];
-	const holders = persons.length === 0 ? [undefined] : persons;
+	const holders = role.persons.length === 0 ? [undefined] : role.persons;
 
 	return holders.map((person) => ({
 		description,

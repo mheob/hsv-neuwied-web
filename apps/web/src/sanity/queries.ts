@@ -322,7 +322,12 @@ export const clubQuery = defineQuery(`{
 		description,
 		email,
 		"id": _id,
-		persons[]->{ email, "id": _id, name, photo{ ${photoFields} } },
+		"persons": *[_type == "person" && ^._id in roles[]._ref] | order(name asc){
+			email,
+			"id": _id,
+			name,
+			photo{ ${photoFields} }
+		},
 		title
 	}
 }`);

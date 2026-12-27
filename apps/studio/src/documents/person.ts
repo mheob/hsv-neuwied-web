@@ -1,5 +1,5 @@
 import { UserIcon } from '@sanity/icons/User';
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import { defineEmailField, reviewField } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
@@ -19,6 +19,15 @@ export const person = defineType({
 			type: 'photo',
 		}),
 		defineEmailField('Die Vereinsadresse der Person, keine private Adresse.'),
+		defineField({
+			description:
+				'Die Aufgaben der Person im Verein, auch mehrere. Eine neue Rolle erst veröffentlichen, dann die Person.',
+			name: 'roles',
+			of: [defineArrayMember({ to: [{ type: 'role' }], type: 'reference' })],
+			title: 'Vereinsrollen',
+			type: 'array',
+			validation: (rule) => rule.unique(),
+		}),
 		reviewField,
 	],
 	icon: UserIcon,

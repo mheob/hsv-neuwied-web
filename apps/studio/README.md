@@ -34,6 +34,10 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 
 The pages under „Startseite und Hauptseiten“ and the header and footer exist exactly once. They cannot be deleted or copied. Names for screen readers, field labels and error messages of forms and the theme switch are part of the code.
 
+## Roles of the club
+
+Who holds a role („Vereinsrollen“) is stored on the person only: „Personen“ → „Vereinsrollen“, any number of them, and „Neu erstellen“ adds a role on the way. Publish a new role first, then the person. The role shows its holders under „Besetzt mit“ without a way to edit them. The club page sorts them by name.
+
 ## Four-eyes step
 
 Two kinds of content need a second person before they are published:
