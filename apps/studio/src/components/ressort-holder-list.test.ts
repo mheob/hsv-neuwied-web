@@ -4,22 +4,22 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vite-plus/test';
 
-import type { RoleHolder } from '../lib/role-holders.ts';
-import { RoleHolderList } from './role-holder-list.tsx';
+import type { RessortHolder } from '../lib/ressort-holders.ts';
+import { RessortHolderList } from './ressort-holder-list.tsx';
 
-function render(holders: RoleHolder[]): string {
+function render(holders: RessortHolder[]): string {
 	const props = {
 		holders,
-		renderPerson: ({ id }: RoleHolder, name: string) =>
+		renderPerson: ({ id }: RessortHolder, name: string) =>
 			createElement('a', { href: `/${id}` }, name),
 	};
 
 	return renderToStaticMarkup(
-		createElement(ThemeProvider, { theme: buildTheme() }, createElement(RoleHolderList, props)),
+		createElement(ThemeProvider, { theme: buildTheme() }, createElement(RessortHolderList, props)),
 	);
 }
 
-describe('list of the holders of a role', () => {
+describe('list of the holders of a ressort', () => {
 	it('links every person', () => {
 		expect(render([{ id: 'a', name: 'Anton', state: 'published' }])).toContain(
 			'<a href="/a">Anton</a>',
@@ -36,7 +36,7 @@ describe('list of the holders of a role', () => {
 		expect(markup).toContain('Wird beim Veröffentlichen entfernt');
 	});
 
-	it('says that nobody holds the role', () => {
+	it('says that nobody holds the ressort', () => {
 		expect(render([])).toContain('Nicht besetzt');
 	});
 });

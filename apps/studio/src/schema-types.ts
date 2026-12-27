@@ -1,5 +1,6 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
+import { activity } from './documents/activity.ts';
 import { applicationPage } from './documents/application-page.ts';
 import { clubPage } from './documents/club-page.ts';
 import { contactPage } from './documents/contact-page.ts';
@@ -16,7 +17,7 @@ import { offersPage } from './documents/offers-page.ts';
 import { page } from './documents/page.ts';
 import { partner } from './documents/partner.ts';
 import { person } from './documents/person.ts';
-import { role } from './documents/role.ts';
+import { ressort } from './documents/ressort.ts';
 import { sectionPage } from './documents/section-page.ts';
 import { uploadPage } from './documents/upload-page.ts';
 import { venue } from './documents/venue.ts';
@@ -27,7 +28,8 @@ export const documentTypes = [
 	group,
 	venue,
 	person,
-	role,
+	ressort,
+	activity,
 	newsArticle,
 	partner,
 	download,

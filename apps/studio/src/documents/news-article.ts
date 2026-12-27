@@ -33,6 +33,14 @@ export const newsArticle = defineType({
 			validation: (rule) => rule.required().error('Das Datum ist erforderlich.'),
 		}),
 		teaserField,
+		defineField({
+			description: 'Nur Personen mit dem Schalter „Schreibt Meldungen“.',
+			name: 'author',
+			options: { disableNew: true, filter: 'isAuthor == true' },
+			title: 'Autor',
+			to: [{ type: 'person' }],
+			type: 'reference',
+		}),
 		defineField({ name: 'photo', title: 'Foto', type: 'photo' }),
 		defineField({
 			name: 'body',

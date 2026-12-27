@@ -1,50 +1,48 @@
 ---
 import PhotoImage from '#/components/media/photo-image.astro';
-import type { ClubRole } from '#/components/types.ts';
-/* The roles of one area of the club, one card per person. A role nobody holds still shows its
-   address. Renders nothing without roles. */
+import type { ClubMember, ClubRessort } from '#/components/types.ts';
+/* The ressorts of one area of the club, one card per person and ressort. A ressort nobody holds
+   still shows its address. Renders nothing without ressorts. */
 import type { Locale } from '#/i18n/config.ts';
 import { localize } from '#/sanity/localize.ts';
 
 import PersonCard from './person-card.astro';
+import { getRessortCards } from './ressort-cards.ts';
 
 interface Props {
 	/** The name of the section, for links to it. */
 	id: string;
 	locale: Locale;
-	roles: ClubRole[];
+	members: ClubMember[];
+	ressorts: ClubRessort[];
 	title: string;
-	/** The note on a role nobody holds. */
+	/** The note on a ressort nobody holds. */
 	vacant: string;
 }
 
-const { id, locale, roles, title, vacant } = Astro.props;
-const cards = roles.flatMap((role) => {
-	const name = localize(role.title, locale) ?? '';
-	const description = localize(role.description, locale);
-	const holders = role.persons.length === 0 ? [undefined] : role.persons;
+const { id, locale, members, ressorts, title, vacant } = Astro.props;
+const cards = ressorts.flatMap((ressort) => {
+	const description = localize(ressort.description, locale);
 
-	return holders.map((person) => ({
+	return getRessortCards({ locale, members, ressort, vacant }).map((card) => ({
+		...card,
 		description,
-		email: role.email ?? person?.email ?? undefined,
-		name: person?.name ?? name,
-		photo: person?.photo ?? null,
-		role: person === undefined ? vacant : name,
 	}));
 });
 ---
 
-{roles.length === 0 ? null : (
+{ressorts.length === 0 ? null : (
 	<section aria-labelledby={`${id}-titel`} class="page-container py-12" id={id}>
 		<h2 class="headline-section text-heading" id={`${id}-titel`}>
 			{title}
 		</h2>
 		<ul class="bg-surface-subtle mt-8 grid gap-4 p-4 md:grid-cols-2 md:p-6">
-			{cards.map(({ description, email, name, photo, role }) => (
+			{cards.map(({ description, email, name, note, photo, role }) => (
 				<li class="bg-surface-raised">
 					<PersonCard email={email} name={name} role={role}>
 						<PhotoImage locale={locale} photo={photo} sizes="5.5rem" slot="photo" />
 					</PersonCard>
+					{note === undefined ? null : <p class="text-heading px-5 pb-3 font-bold">{note}</p>}
 					{description === undefined ? null : (
 						<p class="text-foreground-soft px-5 pb-5 whitespace-pre-line">{description}</p>
 					)}

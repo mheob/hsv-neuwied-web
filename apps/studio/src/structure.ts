@@ -2,6 +2,8 @@ import { apiVersion } from '@hsv-web/shared';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { CogIcon } from '@sanity/icons/Cog';
 import { DashboardIcon } from '@sanity/icons/Dashboard';
+import { EditIcon } from '@sanity/icons/Edit';
+import { UsersIcon } from '@sanity/icons/Users';
 import type { ListBuilder, StructureBuilder, StructureResolver } from 'sanity/structure';
 
 import { frameSingletons, pageSingletons, type Singleton } from './lib/singletons.ts';
@@ -48,8 +50,31 @@ export const structure: StructureResolver = (S) =>
 			S.documentTypeListItem('group').title('Mannschaften und Gruppen'),
 			S.documentTypeListItem('venue').title('Sportstätten'),
 			S.divider(),
-			S.documentTypeListItem('person').title('Personen'),
-			S.documentTypeListItem('role').title('Vereinsrollen'),
+			S.listItem()
+				.id('people')
+				.title('Personen')
+				.icon(UsersIcon)
+				.child(
+					S.list()
+						.title('Personen')
+						.items([
+							S.documentTypeListItem('person').title('Ansprechpersonen'),
+							S.listItem()
+								.id('authors')
+								.title('Autoren')
+								.icon(EditIcon)
+								.child(
+									S.documentList()
+										.title('Autoren')
+										.apiVersion(apiVersion)
+										.schemaType('person')
+										.filter('_type == "person" && isAuthor == true')
+										.initialValueTemplates([]),
+								),
+							S.documentTypeListItem('activity').title('Tätigkeiten'),
+						]),
+				),
+			S.documentTypeListItem('ressort').title('Ressorts'),
 			S.divider(),
 			S.listItem()
 				.id('sitePages')

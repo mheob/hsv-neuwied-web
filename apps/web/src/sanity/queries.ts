@@ -301,7 +301,7 @@ export const membershipPageQuery = defineQuery(`
 	}
 `);
 
-/** The page about the club and every role with the persons who hold it. */
+/** The page about the club, every ressort and the persons with their assignments. */
 export const clubQuery = defineQuery(`{
 	"page": *[_type == "clubPage" && _id == "clubPage"][0]{
 		body${localeRichText},
@@ -317,25 +317,31 @@ export const clubQuery = defineQuery(`{
 		teaser,
 		title
 	},
-	"roles": *[_type == "role"] | ${sortOrder} {
+	"ressorts": *[_type == "ressort"] | ${sortOrder} {
 		area,
 		description,
 		email,
 		"id": _id,
-		"persons": *[_type == "person" && ^._id in roles[]._ref] | order(name asc){
-			email,
-			"id": _id,
-			name,
-			photo{ ${photoFields} }
-		},
 		title
+	},
+	"members": *[_type == "person" && count(assignments) > 0] | order(name asc){
+		"assignments": assignments[]{
+			"activity": activity->{ sortOrder, title },
+			"key": _key,
+			note,
+			"ressortId": ressort._ref
+		},
+		email,
+		"id": _id,
+		name,
+		photo{ ${photoFields} }
 	}
 }`);
 
 /** When the documents behind the pages were last changed, for the sitemap. */
 export const lastModifiedQuery = defineQuery(`
 	*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",
-		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{
+		"page", "department", "group", "newsArticle", "partner", "ressort", "activity", "person"]]{
 		"id": _id,
 		"slug": slug.current,
 		"type": _type,

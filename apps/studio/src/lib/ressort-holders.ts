@@ -2,14 +2,14 @@
 
 const draftPrefix = /^drafts\./u;
 
-/** One version of a person, draft or published, and whether it has the role. */
+/** One version of a person, draft or published, and whether it has the ressort. */
 export interface PersonVersion {
 	_id: string;
 	holds: boolean;
 	name: string | null;
 }
 
-export interface RoleHolder {
+export interface RessortHolder {
 	id: string;
 	name: string;
 	/** `added` and `removed` are not on the website yet: the person still has to be published. */
@@ -17,12 +17,12 @@ export interface RoleHolder {
 }
 
 /**
- * Puts the drafts and published versions of all persons together to the list of who holds a role.
+ * Puts the drafts and published versions of all persons together to the list of who holds a ressort.
  *
  * @param versions - Every version of every person.
  * @returns The holders, sorted by name.
  */
-export function getRoleHolders(versions: PersonVersion[]): RoleHolder[] {
+export function getRessortHolders(versions: PersonVersion[]): RessortHolder[] {
 	const byId = new Map<string, { draft?: PersonVersion; published?: PersonVersion }>();
 	for (const version of versions) {
 		const id = version._id.replace(draftPrefix, '');
@@ -31,7 +31,7 @@ export function getRoleHolders(versions: PersonVersion[]): RoleHolder[] {
 	}
 
 	return [...byId]
-		.flatMap(([id, { draft, published }]): RoleHolder[] => {
+		.flatMap(([id, { draft, published }]): RessortHolder[] => {
 			const isLive = published?.holds === true;
 			const willHold = (draft ?? published)?.holds === true;
 			if (!isLive && !willHold) {

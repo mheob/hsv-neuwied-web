@@ -3,7 +3,7 @@ import DownloadList from '#/components/base/download-list.astro';
 import QuestionList from '#/components/base/question-list.astro';
 import RichText from '#/components/base/rich-text.astro';
 import PageHero from '#/components/layout/page-hero.astro';
-import type { ClubPageContent, ClubRole } from '#/components/types.ts';
+import type { ClubMember, ClubPageContent, ClubRessort } from '#/components/types.ts';
 /* The page about the club: the introduction, the board, further contact persons, questions and
    downloads. A section without content is left out. */
 import type { Locale } from '#/i18n/config.ts';
@@ -12,17 +12,19 @@ import { requireContent } from '#/sanity/require-content.ts';
 
 import ClubHistory from './club-history.astro';
 import { clubPlace } from './club-place.ts';
-import RoleSection from './role-section.astro';
+import RessortSection from './ressort-section.astro';
 
 interface Props {
 	locale: Locale;
+	/** The persons with their assignments, sorted by name. */
+	members: ClubMember[];
 	/** The texts of the page. */
 	page: ClubPageContent;
-	/** The roles of the club in their order. */
-	roles: ClubRole[];
+	/** The ressorts of the club in their order. */
+	ressorts: ClubRessort[];
 }
 
-const { locale, page, roles } = Astro.props;
+const { locale, members, page, ressorts } = Astro.props;
 const { body, downloads, hero, history, labels, questions } = page;
 const place = `${clubPlace} → „Überschriften“`;
 const texts = requireContent(labels, place);
@@ -41,17 +43,27 @@ const vacant = get('vacant');
 )}
 <ClubHistory content={history} locale={locale} />
 <div class="py-6">
-	<RoleSection
+	<RessortSection
+		id="geschaeftsfuehrender-vorstand"
+		locale={locale}
+		members={members}
+		ressorts={ressorts.filter(({ area }) => area === 'executive')}
+		title={get('executive')}
+		vacant={vacant}
+	/>
+	<RessortSection
 		id="vorstand"
 		locale={locale}
-		roles={roles.filter(({ area }) => area === 'board')}
+		members={members}
+		ressorts={ressorts.filter(({ area }) => area === 'board')}
 		title={get('board')}
 		vacant={vacant}
 	/>
-	<RoleSection
+	<RessortSection
 		id="ansprechpersonen"
 		locale={locale}
-		roles={roles.filter(({ area }) => area !== 'board')}
+		members={members}
+		ressorts={ressorts.filter(({ area }) => area !== 'executive' && area !== 'board')}
 		title={get('contacts')}
 		vacant={vacant}
 	/>

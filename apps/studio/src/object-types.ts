@@ -1,3 +1,4 @@
+import { assignment } from './objects/assignment.ts';
 import { contact } from './objects/contact.ts';
 import { hero } from './objects/hero.ts';
 import { localeRichText, localeString, localeText } from './objects/locale.ts';
@@ -17,6 +18,7 @@ export const objectTypes = [
 	photo,
 	trainingTime,
 	contact,
+	assignment,
 	question,
 	siteLink,
 	hero,

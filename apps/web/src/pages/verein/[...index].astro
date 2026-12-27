@@ -13,13 +13,15 @@ import { clubQuery } from '#/sanity/queries.ts';
 import { requireContent } from '#/sanity/require-content.ts';
 
 export const getStaticPaths = (async () => {
-	const { page, roles } = await client.fetch(clubQuery);
-	return page === null ? [] : [{ params: { index: undefined }, props: { page, roles } }];
+	const { members, page, ressorts } = await client.fetch(clubQuery);
+	return page === null
+		? []
+		: [{ params: { index: undefined }, props: { members, page, ressorts } }];
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { page, roles } = Astro.props;
+const { members, page, ressorts } = Astro.props;
 const locale = getLocaleFromPathname(Astro.url.pathname);
 const title = requireContent(localize(page.title, locale), `${clubPlace} → „Titel“`);
 ---
@@ -31,5 +33,5 @@ const title = requireContent(localize(page.title, locale), `${clubPlace} → „
 	search={page.search}
 	title={title}
 >
-	<ClubPage locale={locale} page={page} roles={roles} />
+	<ClubPage locale={locale} members={members} page={page} ressorts={ressorts} />
 </PageLayout>

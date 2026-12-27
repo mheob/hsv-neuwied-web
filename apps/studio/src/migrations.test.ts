@@ -2,25 +2,21 @@
 import type { MigrationContext, NodeMigration } from 'sanity/migrate';
 import { describe, expect, it } from 'vite-plus/test';
 
-import copyRolePersons from '../migrations/copy-role-persons/index.ts';
-import removeRolePersons from '../migrations/remove-role-persons/index.ts';
+import createRessorts from '../migrations/create-ressorts/index.ts';
+import removeRoles from '../migrations/remove-roles/index.ts';
 
-const chair = { _id: 'chair', persons: [{ _ref: 'a' }] };
-const reference = { _key: 'chair', _ref: 'chair', _type: 'reference' };
+const reference = { _key: 'role-chair', _ref: 'role-chair', _type: 'reference' };
+const chair = { _id: 'role-chair', area: 'board', title: { de: '1. Vorsitzender' } };
 
 async function run(
 	migration: unknown,
-	persons: object[],
+	result: object,
 	documents: object[] = [],
 ): Promise<unknown[]> {
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only these parts are read
-	const context = {
-		client: { fetch: async () => ({ persons, roles: [chair] }) },
-	} as unknown as MigrationContext;
+	const context = { client: { fetch: async () => result } } as unknown as MigrationContext;
 	async function* listDocuments(): AsyncGenerator<object> {
 		yield* documents;
 	}
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both use a generator
 	const { migrate } = migration as { migrate: NodeMigration | CallableFunction };
 
 	const mutations: unknown[] = [];
@@ -31,22 +27,33 @@ async function run(
 	return mutations;
 }
 
-describe('the migration of the holders', () => {
-	it('writes the roles to the persons', async () => {
-		await expect(run(copyRolePersons, [{ _id: 'a' }])).resolves.toMatchObject([
-			{ id: 'a', patches: [{ op: { type: 'set', value: [reference] }, path: ['roles'] }] },
+describe('the migration to ressorts', () => {
+	it('creates the new documents, then fills the persons and the heading', async () => {
+		const mutations = await run(createRessorts, {
+			persons: [{ _id: 'a', name: 'Anton', roles: [reference] }],
+			roles: [chair],
+		});
+
+		expect(mutations).toMatchObject([
+			{ document: { _id: 'activity-lead' }, type: 'createIfNotExists' },
+			{ document: { _id: 'activity-deputy' } },
+			{ document: { _id: 'activity-member' } },
+			{ document: { _id: 'activity-assessor' } },
+			{ document: { _id: 'ressort-chairmanship', _type: 'ressort' } },
+			{ id: 'a', patches: [{ op: { type: 'setIfMissing' }, path: ['assignments'] }] },
+			{ id: 'clubPage', patches: [{ path: ['labels', 'executive'] }] },
 		]);
 	});
 
-	it('removes the old lists only after the copy', async () => {
-		await expect(run(removeRolePersons, [{ _id: 'a' }], [chair])).rejects.toThrow(
-			'copy-role-persons',
-		);
+	it('removes the roles and their references only after that', async () => {
+		const persons = [{ _id: 'a', roles: [reference] }];
+		await expect(run(removeRoles, { persons }, [chair])).rejects.toThrow('create-ressorts');
 
 		await expect(
-			run(removeRolePersons, [{ _id: 'a', roles: [reference] }], [chair, { _id: 'empty' }]),
+			run(removeRoles, { persons: [{ _id: 'a', assignments: [{}], roles: [reference] }] }, [chair]),
 		).resolves.toMatchObject([
-			{ id: 'chair', patches: [{ op: { type: 'unset' }, path: ['persons'] }] },
+			{ id: 'a', patches: [{ op: { type: 'unset' }, path: ['roles'] }] },
+			{ id: 'role-chair', type: 'delete' },
 		]);
 	});
 });

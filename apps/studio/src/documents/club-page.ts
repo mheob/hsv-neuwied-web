@@ -18,6 +18,7 @@ import { requireGerman } from '../lib/validation.ts';
 
 /** Name, label for the editor and proposal of each heading and note of the page. */
 const headings = [
+	['executive', 'Überschrift des geschäftsführenden Vorstands', 'Geschäftsführender Vorstand'],
 	['board', 'Überschrift des Vorstands', 'Vorstand'],
 	['contacts', 'Überschrift der Ansprechpersonen', 'Ansprechpersonen'],
 	['vacant', 'Hinweis bei unbesetzter Aufgabe', 'Zurzeit nicht besetzt'],
@@ -139,7 +140,8 @@ export const clubPage = defineType({
 			group: 'content',
 		},
 		defineLabelsField({
-			description: 'Der Vorstand und die Ansprechpersonen kommen aus den „Vereinsrollen“.',
+			description:
+				'Der Vorstand und die Ansprechpersonen kommen aus den „Ressorts“ und den Zuordnungen der Personen.',
 			fields: headings.map(([name, title, proposal]) => defineLabel(name, title, proposal)),
 			group: 'headings',
 			title: 'Überschriften',

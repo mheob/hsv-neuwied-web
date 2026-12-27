@@ -159,6 +159,27 @@ export type Question = {
   answer?: LocaleRichText;
 };
 
+export type RessortReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "ressort";
+};
+
+export type ActivityReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "activity";
+};
+
+export type Assignment = {
+  _type: "assignment";
+  ressort?: RessortReference;
+  activity?: ActivityReference;
+  note?: LocaleString;
+};
+
 export type PersonReference = {
   _ref: string;
   _type: "reference";
@@ -524,6 +545,7 @@ export type ClubPage = {
     } & DownloadReference
   >;
   labels?: {
+    executive?: LocaleString;
     board?: LocaleString;
     contacts?: LocaleString;
     vacant?: LocaleString;
@@ -771,6 +793,7 @@ export type NewsArticle = {
   slug?: Slug;
   publishedAt?: string;
   teaser?: LocaleText;
+  author?: PersonReference;
   photo?: Photo;
   body?: LocaleRichText;
   relatedTo?: ArrayOf<DepartmentReference | GroupReference>;
@@ -785,25 +808,28 @@ export type Slug = {
   source?: string;
 };
 
-export type Role = {
+export type Activity = {
   _id: string;
-  _type: "role";
+  _type: "activity";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title?: LocaleString;
-  area?: "board" | "other";
+  sortOrder?: number;
+};
+
+export type Ressort = {
+  _id: string;
+  _type: "ressort";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  area?: "executive" | "board" | "other";
   email?: string;
   description?: LocaleText;
   holders?: string;
   sortOrder?: number;
-};
-
-export type RoleReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "role";
 };
 
 export type Person = {
@@ -815,11 +841,12 @@ export type Person = {
   name?: string;
   photo?: Photo;
   email?: string;
-  roles?: Array<
+  assignments?: Array<
     {
       _key: string;
-    } & RoleReference
+    } & Assignment
   >;
+  isAuthor?: boolean;
   review?: Review;
 };
 
@@ -1013,6 +1040,9 @@ export type AllSanitySchemaTypes =
   | NewsArticleReference
   | SiteLink
   | Question
+  | RessortReference
+  | ActivityReference
+  | Assignment
   | PersonReference
   | Contact
   | VenueReference
@@ -1043,8 +1073,8 @@ export type AllSanitySchemaTypes =
   | SanityImageHotspot
   | NewsArticle
   | Slug
-  | Role
-  | RoleReference
+  | Activity
+  | Ressort
   | Person
   | Venue
   | Group
@@ -4960,7 +4990,7 @@ export type MembershipPageQueryResult = {
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: clubQuery
-// Query: {	"page": *[_type == "clubPage" && _id == "clubPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		history{			stations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },			title		},		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	},	"roles": *[_type == "role"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		area,		description,		email,		"id": _id,		"persons": *[_type == "person" && ^._id in roles[]._ref] | order(name asc){			email,			"id": _id,			name,			photo{ alt, asset, crop, hotspot }		},		title	}}
+// Query: {	"page": *[_type == "clubPage" && _id == "clubPage"][0]{		body{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } },		downloads[]->{ "id": _id, description, title, "url": file.asset->url },		hero{ 	buttons[]{ 	_key,	anchor,	kind,	label,	page->{ "id": _id, "slug": slug.current, "type": _type },	url },	eyebrow,	lead,	photo{ alt, asset, crop, hotspot },	title },		history{			stations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },			title		},		labels,		questions[]{ _key, answer{ de[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } }, en[]{ 	...,	_type == "photo" => { alt, asset, credit, crop, hotspot } } }, question },		search,		teaser,		title	},	"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {		area,		description,		email,		"id": _id,		title	},	"members": *[_type == "person" && count(assignments) > 0] | order(name asc){		"assignments": assignments[]{			"activity": activity->{ sortOrder, title },			"key": _key,			note,			"ressortId": ressort._ref		},		email,		"id": _id,		name,		photo{ alt, asset, crop, hotspot }	}}
 export type ClubQueryResult = {
   page: {
     body: {
@@ -5132,6 +5162,7 @@ export type ClubQueryResult = {
       title: LocaleString | null;
     } | null;
     labels: {
+      executive?: LocaleString;
       board?: LocaleString;
       contacts?: LocaleString;
       vacant?: LocaleString;
@@ -5212,30 +5243,45 @@ export type ClubQueryResult = {
     teaser: LocaleText | null;
     title: LocaleString | null;
   } | null;
-  roles: Array<{
-    area: "board" | "other" | null;
+  ressorts: Array<{
+    area: "board" | "executive" | "other" | null;
     description: LocaleText | null;
     email: string | null;
     id: string;
-    persons: Array<{
-      email: string | null;
-      id: string;
-      name: string | null;
-      photo: {
-        alt: LocaleString | null;
-        asset: SanityImageAssetReference | null;
-        crop: SanityImageCrop | null;
-        hotspot: SanityImageHotspot | null;
-      } | null;
-    }>;
     title: LocaleString | null;
+  }>;
+  members: Array<{
+    assignments: Array<{
+      activity: {
+        sortOrder: number | null;
+        title: LocaleString | null;
+      } | null;
+      key: string;
+      note: LocaleString | null;
+      ressortId: string | null;
+    }> | null;
+    email: string | null;
+    id: string;
+    name: string | null;
+    photo: {
+      alt: LocaleString | null;
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+    } | null;
   }>;
 };
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: lastModifiedQuery
-// Query: *[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",		"page", "department", "group", "newsArticle", "partner", "role", "person"]]{		"id": _id,		"slug": slug.current,		"type": _type,		"updatedAt": _updatedAt	}
+// Query: *[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",		"page", "department", "group", "newsArticle", "partner", "ressort", "activity", "person"]]{		"id": _id,		"slug": slug.current,		"type": _type,		"updatedAt": _updatedAt	}
 export type LastModifiedQueryResult = Array<
+  | {
+      id: string;
+      slug: null;
+      type: "activity";
+      updatedAt: string;
+    }
   | {
       id: string;
       slug: null;
@@ -5287,7 +5333,7 @@ export type LastModifiedQueryResult = Array<
   | {
       id: string;
       slug: null;
-      type: "role";
+      type: "ressort";
       updatedAt: string;
     }
   | {
@@ -5346,8 +5392,8 @@ declare global {
     '\n\t*[_type == "group" && defined(slug.current) && defined(department->slug.current)] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tageClass,\n\t\t"department": department->slug.current,\n\t\temail,\n\t\t"id": _id,\n\t\tkind,\n\t\tmaxAge,\n\t\tminAge,\n\t\t"slug": slug.current,\n\t\ttitle\n\t}\n': ApplicationCoachesQueryResult;
     '\n\t*[_type == "uploadPage" && _id == "uploadPage"][0]{\n\t\tform{ button, privacyNote{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, success{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, successTitle, title },\n\t\thelp{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t}\n': UploadPageQueryResult;
     '\n\t*[_type == "membershipPage" && _id == "membershipPage"][0]{\n\t\tcalculator{ note, text, title },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tfees[]{ _key, interval, kind, label, price },\n\t\tfeesNote,\n\t\thandIn{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\thandInButton{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\tlabels,\n\t\tonline{ button{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n }, text, title },\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\trules[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\tsteps,\n\t\tsearch,\n\t\tteaser,\n\t\ttitle,\n\t\ttrial{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }\n\t}\n': MembershipPageQueryResult;
-    '{\n\t"page": *[_type == "clubPage" && _id == "clubPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\thistory{\n\t\t\tstations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },\n\t\t\ttitle\n\t\t},\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"roles": *[_type == "role"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tarea,\n\t\tdescription,\n\t\temail,\n\t\t"id": _id,\n\t\t"persons": *[_type == "person" && ^._id in roles[]._ref] | order(name asc){\n\t\t\temail,\n\t\t\t"id": _id,\n\t\t\tname,\n\t\t\tphoto{ alt, asset, crop, hotspot }\n\t\t},\n\t\ttitle\n\t}\n}': ClubQueryResult;
-    '\n\t*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",\n\t\t"page", "department", "group", "newsArticle", "partner", "role", "person"]]{\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\t"type": _type,\n\t\t"updatedAt": _updatedAt\n\t}\n': LastModifiedQueryResult;
+    '{\n\t"page": *[_type == "clubPage" && _id == "clubPage"][0]{\n\t\tbody{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } },\n\t\tdownloads[]->{ "id": _id, description, title, "url": file.asset->url },\n\t\thero{ \n\tbuttons[]{ \n\t_key,\n\tanchor,\n\tkind,\n\tlabel,\n\tpage->{ "id": _id, "slug": slug.current, "type": _type },\n\turl\n },\n\teyebrow,\n\tlead,\n\tphoto{ alt, asset, crop, hotspot },\n\ttitle\n },\n\t\thistory{\n\t\t\tstations[]{ _key, photo{ alt, asset, credit, crop, hotspot }, text, title, year },\n\t\t\ttitle\n\t\t},\n\t\tlabels,\n\t\tquestions[]{ _key, answer{ de[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n }, en[]{ \n\t...,\n\t_type == "photo" => { alt, asset, credit, crop, hotspot }\n } }, question },\n\t\tsearch,\n\t\tteaser,\n\t\ttitle\n\t},\n\t"ressorts": *[_type == "ressort"] | order(coalesce(sortOrder, 1000000) asc, title.de asc) {\n\t\tarea,\n\t\tdescription,\n\t\temail,\n\t\t"id": _id,\n\t\ttitle\n\t},\n\t"members": *[_type == "person" && count(assignments) > 0] | order(name asc){\n\t\t"assignments": assignments[]{\n\t\t\t"activity": activity->{ sortOrder, title },\n\t\t\t"key": _key,\n\t\t\tnote,\n\t\t\t"ressortId": ressort._ref\n\t\t},\n\t\temail,\n\t\t"id": _id,\n\t\tname,\n\t\tphoto{ alt, asset, crop, hotspot }\n\t}\n}': ClubQueryResult;
+    '\n\t*[_type in ["homePage", "offersPage", "membershipPage", "applicationPage", "uploadPage", "sectionPage", "clubPage", "contactPage",\n\t\t"page", "department", "group", "newsArticle", "partner", "ressort", "activity", "person"]]{\n\t\t"id": _id,\n\t\t"slug": slug.current,\n\t\t"type": _type,\n\t\t"updatedAt": _updatedAt\n\t}\n': LastModifiedQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

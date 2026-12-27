@@ -83,6 +83,8 @@ export type TextPageContent = TextPagesQueryResult[number];
 
 export type ClubPageContent = NonNullable<ClubQueryResult['page']>;
 
-export type ClubRole = ClubQueryResult['roles'][number];
+export type ClubRessort = ClubQueryResult['ressorts'][number];
+
+export type ClubMember = ClubQueryResult['members'][number];
 
 export type MembershipContent = NonNullable<MembershipPageQueryResult>;

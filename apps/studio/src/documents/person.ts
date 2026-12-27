@@ -3,6 +3,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import { defineEmailField, reviewField } from '../lib/fields.ts';
 import { validateReview } from '../lib/review.ts';
+import { validateAssignments } from '../objects/assignment.ts';
 
 export const person = defineType({
 	fields: [
@@ -21,12 +22,19 @@ export const person = defineType({
 		defineEmailField('Die Vereinsadresse der Person, keine private Adresse.'),
 		defineField({
 			description:
-				'Die Aufgaben der Person im Verein, auch mehrere. Eine neue Rolle erst veröffentlichen, dann die Person.',
-			name: 'roles',
-			of: [defineArrayMember({ to: [{ type: 'role' }], type: 'reference' })],
-			title: 'Vereinsrollen',
+				'Die Aufgaben der Person im Verein, auch mehrere. Neue Ressorts und Tätigkeiten erst veröffentlichen, dann die Person.',
+			name: 'assignments',
+			of: [defineArrayMember({ type: 'assignment' })],
+			title: 'Zuordnungen',
 			type: 'array',
-			validation: (rule) => rule.unique(),
+			validation: (rule) => rule.custom(validateAssignments),
+		}),
+		defineField({
+			description: 'Die Person steht dann bei den Meldungen als Autor zur Auswahl.',
+			initialValue: false,
+			name: 'isAuthor',
+			title: 'Schreibt Meldungen',
+			type: 'boolean',
 		}),
 		reviewField,
 	],

@@ -6,7 +6,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { RoleHoldersInput } from './role-holders-input.tsx';
+import { RessortHoldersInput } from './ressort-holders-input.tsx';
 
 const mocks = vi.hoisted(() => {
 	// oxlint-disable-next-line unicorn/consistent-function-scoping -- `vi.hoisted` has no outer scope
@@ -32,19 +32,19 @@ vi.mock(import('sanity/router'), () => ({
 		createElement('a', { href: `/${params.id}` }, children)) as never,
 }));
 
-describe('the holders in the form of a role', () => {
-	it('follows the persons who have the role', async () => {
+describe('the holders in the form of a ressort', () => {
+	it('follows the persons who have the ressort', async () => {
 		vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 		const container = document.createElement('div');
 		const root = createRoot(container);
-		const input = createElement(RoleHoldersInput);
+		const input = createElement(RessortHoldersInput);
 
 		await act(async () => {
 			root.render(createElement(ThemeProvider, { theme: buildTheme() }, input));
 		});
 
 		expect(container.textContent).toContain('Lädt');
-		expect(mocks.listenQuery.mock.calls[0]?.[1]).toStrictEqual({ role: 'chair' });
+		expect(mocks.listenQuery.mock.calls[0]?.[1]).toStrictEqual({ ressort: 'chair' });
 
 		await act(async () => {
 			mocks.publish([{ _id: 'a', holds: true, name: 'Anton' }]);

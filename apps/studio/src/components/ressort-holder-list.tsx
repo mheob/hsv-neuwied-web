@@ -1,21 +1,21 @@
 import { Card, Stack, Text } from '@sanity/ui';
 import type { ReactNode } from 'react';
 
-import type { RoleHolder } from '../lib/role-holders.ts';
+import type { RessortHolder } from '../lib/ressort-holders.ts';
 
-const notes: Record<RoleHolder['state'], string | undefined> = {
+const notes: Record<RessortHolder['state'], string | undefined> = {
 	added: 'Noch nicht veröffentlicht',
 	published: undefined,
 	removed: 'Wird beim Veröffentlichen entfernt',
 };
 
 interface Props {
-	holders: RoleHolder[];
+	holders: RessortHolder[];
 	/** Wraps the name in a link to the person. */
-	renderPerson: (holder: RoleHolder, name: string) => ReactNode;
+	renderPerson: (holder: RessortHolder, name: string) => ReactNode;
 }
 
-export function RoleHolderList({ holders, renderPerson }: Props): ReactNode {
+export function RessortHolderList({ holders, renderPerson }: Props): ReactNode {
 	if (holders.length === 0) {
 		return (
 			<Text muted size={1}>
