@@ -15,7 +15,7 @@ function step(de: string): NonNullable<MembershipContent['steps']>[number] {
 
 function richText(value: string): NonNullable<MembershipContent['trial']> {
 	const span = { _key: 'span', _type: 'span' as const, text: value };
-	return { de: [{ _key: value, _type: 'block', children: [span] }], en: null };
+	return { de: [{ _key: value, _type: 'block', children: [span], markDefs: null }], en: null };
 }
 
 const emptyPage: MembershipContent = {

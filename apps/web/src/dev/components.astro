@@ -52,6 +52,7 @@ function block(_key: string, text: string, style: 'h2' | 'h3' | 'normal' = 'norm
 		_key,
 		_type: 'block',
 		children: [{ _key: `${_key}s`, _type: 'span', marks: [], text }],
+		markDefs: null,
 		style,
 	};
 }
