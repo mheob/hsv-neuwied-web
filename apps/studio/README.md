@@ -29,6 +29,7 @@ Contributors are optional. They can edit drafts of every department: a limit to 
 | News, club, partners: hero, text, questions | „Startseite und Hauptseiten“ |
 | Help, questions and texts of the online application and of the upload | „Startseite und Hauptseiten“ → „Online-Antrag“, „Antrag hochladen“ |
 | Steps, way to the online application, trial training, fees, forms | „Startseite und Hauptseiten“ → „Mitglied werden“ |
+| Uploaded images and files: search, tag, replace, delete | „Media“ in the top bar |
 | The page for an unknown address: texts and up to four links | „Startseite und Hauptseiten“ → „Fehlerseite (404)“ |
 | Imprint, privacy and all other text pages | „Weitere Seiten“ |
 

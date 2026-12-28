@@ -37,6 +37,9 @@ export const frameSingletons: Singleton[] = [
 
 const singletonTypes = new Set([...pageSingletons, ...frameSingletons].map(({ type }) => type));
 
+// Tags and folders are managed in the media library, which brings these types with it
+const hiddenTemplates = new Set([...singletonTypes, 'media.folder', 'media.tag']);
+
 const blockedActions = new Set(['delete', 'duplicate', 'unpublish']);
 
 /**
@@ -56,11 +59,11 @@ export function filterActions(
 }
 
 /**
- * Leaves the documents that exist exactly once out of every „Neu erstellen“ menu.
+ * Leaves media tags, media folders and the documents that exist exactly once out of every „Neu erstellen“ menu.
  *
  * @param options - The offered templates.
  * @returns The templates that remain.
  */
 export function filterNewDocuments(options: TemplateItem[]): TemplateItem[] {
-	return options.filter(({ templateId }) => !singletonTypes.has(templateId));
+	return options.filter(({ templateId }) => !hiddenTemplates.has(templateId));
 }

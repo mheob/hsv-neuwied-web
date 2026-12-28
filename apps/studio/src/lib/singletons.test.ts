@@ -1,4 +1,4 @@
-import type { DocumentActionComponent } from 'sanity';
+import type { DocumentActionComponent, TemplateItem } from 'sanity';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { documentTypes } from '../schema-types.ts';
@@ -45,5 +45,17 @@ describe('documents that exist exactly once', () => {
 			{ templateId: 'page' },
 			{ templateId: 'group' },
 		]);
+	});
+});
+
+describe('tags and folders of the media library', () => {
+	it('are not offered in a „Neu erstellen“ menu', () => {
+		const options = [
+			{ templateId: 'media.folder' },
+			{ templateId: 'media.tag' },
+			{ templateId: 'page' },
+		] as TemplateItem[];
+
+		expect(filterNewDocuments(options)).toStrictEqual([{ templateId: 'page' }]);
 	});
 });
