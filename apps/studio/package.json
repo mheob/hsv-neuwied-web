@@ -24,6 +24,7 @@
 		"react": "catalog:",
 		"react-dom": "catalog:",
 		"sanity": "catalog:",
+		"sanity-plugin-media": "catalog:",
 		"styled-components": "catalog:"
 	},
 	"devDependencies": {
