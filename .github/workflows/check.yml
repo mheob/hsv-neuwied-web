@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: check-${{ github.ref }}
@@ -21,6 +22,10 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Detect Changes
+        id: changes
+        uses: ./.github/actions/detect-changes
+
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -33,6 +38,9 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # Always runs, as it covers Markdown too. The steps after it are skipped when only
+      # documentation changed, and the job still reports success to the ruleset.
+      #
       # First, because it needs neither types nor a build. The Vite+ pre-commit hook formats staged
       # files too, but it does not fire for a GitButler `but commit`, so this is the gate that
       # always runs.
@@ -41,13 +49,17 @@ jobs:
 
       # `astro check` generates the Astro types the type-aware lint rules read, so it runs first.
       - name: Typecheck
+        if: steps.changes.outputs.code == 'true'
         run: pnpm run typecheck
 
       - name: Lint files
+        if: steps.changes.outputs.code == 'true'
         run: pnpm run lint
 
       - name: Run tests
+        if: steps.changes.outputs.code == 'true'
         run: pnpm run test
 
       - name: Build files
+        if: steps.changes.outputs.code == 'true'
         run: pnpm run build

@@ -1,0 +1,21 @@
+name: Detect changes
+description: Tells whether a pull request or push changes more than documentation.
+
+# A workflow-level `paths-ignore` would leave a required check unreported and so block the merge.
+# The jobs therefore start and use this to skip their expensive steps.
+outputs:
+  code:
+    description: "`false` if only documentation changed, otherwise `true`"
+    value: ${{ steps.detect.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - id: detect
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        BEFORE: ${{ github.event.before }}
+        SHA: ${{ github.sha }}
+      run: '"$GITHUB_ACTION_PATH/detect.sh" >> "$GITHUB_OUTPUT"'
