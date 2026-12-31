@@ -12,6 +12,29 @@ Diese Vorlagen füllen die Abteilungen aus. Sie wachsen während des Aufbaus mit
 - Fotos mit erkennbaren Personen nur mit Einwilligung **aller** Abgebildeten, bei Kindern und Jugendlichen schriftlich von den Eltern. Ohne Einwilligung kommt das Foto nicht auf die Website.
 - In Bildbeschreibungen keine Namen von Kindern.
 
+## Fragen, die wirklich gestellt werden
+
+Schreib so, dass deine Texte diese Fragen beantworten:
+
+- Kann ich zum Probetraining kommen, und muss ich mich vorher melden?
+- Wie läuft das erste Training ab, und bei wem melde ich mich dort?
+- Was muss ich anziehen und mitbringen?
+- Was kostet es, und kommt zum Mitgliedsbeitrag noch etwas dazu?
+- Wer kann mitmachen? Welches Alter, braucht man Vorkenntnisse?
+
+So antwortest du:
+
+- Erst die kurze Antwort, dann die Einzelheiten. Zum Beispiel: „Ja, komm einfach vorbei.“ und danach, was man dafür wissen muss.
+- Schreib zwei bis drei eigene Sätze über genau deine Mannschaft oder Gruppe. Ein Satz, der auch zu jeder anderen passt, hilft niemandem.
+- Schreib nur, was stimmt. Wenn du etwas nicht weißt, lass es weg oder frag nach.
+- Passt eine Antwort nicht in den Text, schick sie mit der Frage an die Redaktion.
+
+Das hat der Verein schon bestätigt, du kannst es übernehmen:
+
+- Mädchen spielen in den Jugendmannschaften mit.
+- Auch in den Ferien wird trainiert.
+- Für das erste Fußballtraining reichen gute Laune und Fußballschuhe.
+
 ## Suchmaschinen (freiwillig)
 
 Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Namen (bei Fußballmannschaften mit „Fußball“) und „HSV Neuwied“, Beschreibung aus dem Kurztext, bei Jugendmannschaften aus Jahrgängen, Trainingstagen und Ort. Nur wenn das nicht passt, im Studio unter „Suchmaschinen“ eintragen: Titel höchstens 45 Zeichen (Startseite 60), Beschreibung höchstens 160 Zeichen.
@@ -24,14 +47,14 @@ Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Na
 | Art * | Jugendmannschaft, Seniorenmannschaft oder Gruppe/Kurs |  |
 | Altersklasse bzw. Alter * | Jugend: G bis A (keine Jahrgänge). Sonst: von/bis Jahre |  |
 | Kurztext * | 1–2 Sätze, höchstens 160 Zeichen: für wen, was macht es aus? |  |
-| Beschreibung | 80–150 Wörter: Wie läuft das Training, wer kann mitmachen? |  |
+| Beschreibung | Mindestens zwei bis drei eigene Sätze, höchstens 150 Wörter: Wie läuft das Training, wer kann mitmachen? |  |
 | Trainingszeiten * | je Termin: Wochentag, Beginn, Ende, Sportstätte, ggf. Hinweis („nur im Winter“) |  |
-| Hinweis zum Training | z. B. was man zum ersten Training mitbringt |  |
+| Hinweis zum Training | erstes Training und Probetraining: was mitbringen, vorher melden? |  |
 | Spielgemeinschaft | nur bei JSG: Verein und Website |  |
 | Link fussball.de | nur Fußballmannschaften |  |
 | Ansprechpersonen * | mindestens eine: Vor- und Nachname, Aufgabe (z. B. „Trainer“), Vereinsadresse. Mit ihrem Einverständnis zur Veröffentlichung |  |
 | Adresse für Anfragen * | eigene Vereinsadresse der Mannschaft oder Gruppe. Dorthin gehen das Kontaktformular und Mitgliedsanträge zum Ausdrucken, auch mit Bankverbindung |  |
-| Gruppenfoto | Dateiname |  |
+| Gruppenfoto | Dateiname. Format 16:9, z. B. 2560 × 1440 Pixel |  |
 | Bildbeschreibung * (mit Foto) | ein Satz: Was ist zu sehen? |  |
 | Wer ist zu sehen? * (mit Foto) | niemand erkennbar / nur Erwachsene / auch Kinder oder Jugendliche |  |
 | Einwilligungen liegen vor * (mit Foto) | ja/nein, wo abgelegt |  |
