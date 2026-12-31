@@ -1,4 +1,4 @@
-/// <reference types="vitest/config" />
+/// <reference types="vite-plus" />
 import { getViteConfig } from 'astro/config';
 
 /* Through Astro, so the tests can import and render `.astro` files. */

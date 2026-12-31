@@ -11,3 +11,11 @@ ignore:
     - '*':
         reason: No release is fixed yet, the fix is only on the master branch. The flaw is in applyPatches(), which this repository never calls. astro only uses diffWords in its `astro add` command.
         expires: 2027-01-21T00:00:00.000Z
+  SNYK-JS-CSSSELECT-24785834:
+    - '*':
+        reason: No release is fixed yet, 7.0.0 is the latest. The flaw needs untrusted HTML that is searched with chained sibling selectors. css-select only comes with astro through svgo, and this site does not switch on the SVG optimization that uses it.
+        expires: 2027-01-21T00:00:00.000Z
+  SNYK-JS-CSSSELECT-24789174:
+    - '*':
+        reason: No release is fixed yet, 7.0.0 is the latest. The flaw needs untrusted, deeply nested HTML that is searched with descendant selectors. css-select only comes with astro through svgo, and this site does not switch on the SVG optimization that uses it.
+        expires: 2027-01-21T00:00:00.000Z
