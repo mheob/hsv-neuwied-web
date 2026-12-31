@@ -31,7 +31,7 @@ Titel und Beschreibung für Suchmaschinen entstehen von selbst: Titel aus dem Na
 | Link fussball.de | nur Fußballmannschaften |  |
 | Ansprechpersonen * | mindestens eine: Vor- und Nachname, Aufgabe (z. B. „Trainer“), Vereinsadresse. Mit ihrem Einverständnis zur Veröffentlichung |  |
 | Adresse für Anfragen * | eigene Vereinsadresse der Mannschaft oder Gruppe. Dorthin gehen das Kontaktformular und Mitgliedsanträge zum Ausdrucken, auch mit Bankverbindung |  |
-| Gruppenfoto | Dateiname |  |
+| Gruppenfoto | Dateiname. Format 16:9, z. B. 2560 × 1440 Pixel |  |
 | Bildbeschreibung * (mit Foto) | ein Satz: Was ist zu sehen? |  |
 | Wer ist zu sehen? * (mit Foto) | niemand erkennbar / nur Erwachsene / auch Kinder oder Jugendliche |  |
 | Einwilligungen liegen vor * (mit Foto) | ja/nein, wo abgelegt |  |
