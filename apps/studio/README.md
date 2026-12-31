@@ -4,6 +4,8 @@ The editorial team of the club maintains the content of the website on <https://
 
 A merge does not update it: run the `deploy` script below after a change.
 
+The volunteers of the club learn how to maintain the content in the [editing guide](../../docs/editing-guide.md) (German).
+
 ## Roles
 
 The project is on the plan Growth (Non-Profit), which has fixed roles. A project administrator invites people under [sanity.io/manage](https://www.sanity.io/manage/project/ovpohq90/members).
