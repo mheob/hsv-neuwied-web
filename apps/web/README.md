@@ -2,6 +2,42 @@
 
 The public website: a static Astro build, served by a Cloudflare Worker. The commands are in the [README of the repository](../../README.md).
 
+## Rebuild for a new season or year
+
+Birth years are computed while the site is built: for youth teams from the season, which changes on 1 July, for all others from the calendar year. So the site has to be built again on both days. The nightly run of the Worker (`17 2 * * *`, UTC) does that: on 1 January it starts at 03:17 and on 1 July at 04:17 German time, and sends one POST to a deploy hook of Workers Builds (`src/server/scheduled-rebuild.ts`). The build reads the date in German time, so it sees the new season and year.
+
+A failed call is not repeated. It appears as an error in Cloudflare: Workers & Pages → `hsv-neuwied-web` → Observability. Any later build repairs the pages, for example the one after publishing in the Studio.
+
+### Setup in Cloudflare
+
+Done once. The URL of the hook is a secret: whoever knows it can start builds.
+
+1. Cloudflare dashboard → Workers & Pages → `hsv-neuwied-web` → Settings → Builds → Deploy Hooks. Create a hook of its own with the name `new-season-or-year` and the branch `main`, then copy its URL.
+2. Settings → Variables and Secrets → Add → type Secret, name `REBUILD_DEPLOY_HOOK_URL`, value the URL → Deploy.
+
+Without the secret the nightly runs of those two days only log an error.
+
+### Try it without waiting
+
+This runs the Worker on your machine as if it were the night of 1 July, and it starts a real build of `main`, which goes to production.
+
+1. Put the URL of the hook into `apps/web/.dev.vars` as `REBUILD_DEPLOY_HOOK_URL`. The nightly deletion runs, too: with `M365_CLIENT_ID` and `M365_CLIENT_SECRET` in that file it deletes expired applications for real, like every night in production. Without them it fails, after the hook has been called.
+2. Start the Worker:
+
+   ```bash
+   pnpm --filter @hsv-web/web run preview:worker
+   ```
+
+3. In a second terminal, trigger the run. `time` is 1 July 2027, 04:17 German time, in milliseconds:
+
+   ```bash
+   curl "http://localhost:8787/cdn-cgi/local/scheduled?time=1814408220000"
+   ```
+
+4. The first terminal shows `Rebuild for season 2027/28, year 2027 started`, and the build appears under Workers & Pages → `hsv-neuwied-web` → Deployments. Without the two `M365` values `curl` answers `exception` because of the deletion; the rebuild has worked all the same. Then remove the URL from `.dev.vars` again.
+
+This checks the code and the hook, not the secret stored in Cloudflare: the dashboard cannot start a cron trigger by hand.
+
 ## Mail
 
 The forms send their mails through the club's Microsoft 365: `sendMail` in `src/server/mail.ts` signs in as an app and sends through Microsoft Graph. The code of the Worker (`src/server/worker.ts`) answers `/api/*` and leaves everything else to the static files.
@@ -24,6 +60,7 @@ The forms send their mails through the club's Microsoft 365: `sendMail` in `src/
 | --- | --- |
 | `M365_APPLICATIONS_DRIVE`, `M365_SENDER`, `M365_TENANT` | `vars` in `wrangler.jsonc` |
 | `M365_CLIENT_ID`, `M365_CLIENT_SECRET` | Secrets of the Worker: Cloudflare dashboard → Workers & Pages → `hsv-neuwied-web` → Settings → Variables and Secrets. For local use in `.dev.vars` (copy `.dev.vars.example`) |
+| `REBUILD_DEPLOY_HOOK_URL` | Secret of the Worker, see [above](#rebuild-for-a-new-season-or-year) |
 
 Preview URLs use the same secrets, so a preview sends real mails and stores real applications.
 

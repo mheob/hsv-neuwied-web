@@ -18,6 +18,19 @@ import { validateClubEmail } from '../lib/validation.ts';
 
 const maxAge = 99;
 
+const groupPhotoFormat = { height: 9, width: 16 };
+
+/** How far a photo may be off 16:9, as a share of it. Covers rounded sizes and hand-set crops. */
+const ratioTolerance = 0.01;
+
+/** The size of an image is the end of its reference: `image-<id>-<width>x<height>-<format>`. */
+const imageSizePattern = /-(?<width>\d+)x(?<height>\d+)-[a-z\d]+$/u;
+
+interface CroppedImage {
+	asset?: { _ref?: string };
+	crop?: { bottom?: number; left?: number; right?: number; top?: number };
+}
+
 const partnerClub = defineArrayMember({
 	fields: [
 		defineField({
@@ -71,6 +84,54 @@ export function validateMaxAge(
 	return value !== undefined && typeof minAge === 'number' && value < minAge
 		? 'Das Höchstalter liegt unter dem Mindestalter.'
 		: true;
+}
+
+/**
+ * Measures a photo as the website gets it, so after the crop of the Studio.
+ *
+ * @param image - The photo.
+ * @returns The size, or nothing without an image.
+ */
+function getCroppedSize(
+	image: CroppedImage | undefined,
+): { height: number; isCropped: boolean; width: number } | null {
+	// oxlint-disable-next-line no-underscore-dangle -- the reference of Sanity
+	const size = imageSizePattern.exec(image?.asset?._ref ?? '')?.groups;
+	if (size === undefined) {
+		return null;
+	}
+
+	const { bottom = 0, left = 0, right = 0, top = 0 } = image?.crop ?? {};
+
+	return {
+		height: Number(size.height) * (1 - top - bottom),
+		isCropped: bottom + left + right + top > 0,
+		width: Number(size.width) * (1 - left - right),
+	};
+}
+
+/**
+ * Checks that the group photo is 16:9 after the crop of the Studio, so every profile looks the same
+ * and nobody at the edge is cut off. An empty photo passes.
+ *
+ * @param value - The photo.
+ * @returns `true` or the message for the editor.
+ */
+export function validateGroupPhoto(value: CroppedImage | undefined): string | true {
+	const size = getCroppedSize(value);
+	if (size === null) {
+		return true;
+	}
+
+	const ratio = size.width / size.height;
+	const expected = groupPhotoFormat.width / groupPhotoFormat.height;
+	if (Math.abs(ratio / expected - 1) <= ratioTolerance) {
+		return true;
+	}
+
+	const subject = size.isCropped ? 'Nach dem Zuschnitt sind es' : 'Dieses Foto hat';
+
+	return `Das Gruppenfoto braucht das Format 16:9, zum Beispiel 2560 × 1440 Pixel. ${subject} ${Math.round(size.width)} × ${Math.round(size.height)} Pixel.`;
 }
 
 /** The profile of a team or group: who it is for, when and where it trains and whom to ask. */
@@ -131,7 +192,15 @@ export const group = defineType({
 		}),
 		{ ...teaserField, group: 'profile' },
 		{ ...searchField, group: 'profile' },
-		defineField({ group: 'profile', name: 'photo', title: 'Gruppenfoto', type: 'photo' }),
+		defineField({
+			description:
+				'Im Format 16:9, zum Beispiel 2560 × 1440 Pixel. Ein Zuschnitt im Studio zählt mit.',
+			group: 'profile',
+			name: 'photo',
+			title: 'Gruppenfoto',
+			type: 'photo',
+			validation: (rule) => rule.custom(validateGroupPhoto),
+		}),
 		defineField({
 			group: 'profile',
 			name: 'description',

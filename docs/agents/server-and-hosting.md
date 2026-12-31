@@ -8,6 +8,7 @@
 - The Worker may only use 10 ms of computing time per request on Cloudflare's free plan, so the browser creates the PDF (it takes 35 to 140 ms) and makes photos smaller.
 - Previews and production come from Cloudflare Workers Builds (Git integration), not from a GitHub Actions workflow, so no Cloudflare token lives in this repository. Build settings there: root directory `/`, build command `pnpm run build`, deploy command `pnpm --filter @hsv-web/web exec wrangler deploy`.
 - A webhook of Sanity starts a build through a deploy hook of Cloudflare after content is published or removed. Both are set up in the web interfaces, `apps/studio/README.md` describes the values. The URL of the hook is a secret and never goes into this repository.
+- Birth years are computed during the build, so the nightly run of the Worker calls a second deploy hook in the nights of 1 January (calendar year) and 1 July (season) (`scheduled-rebuild.ts`, secret `REBUILD_DEPLOY_HOOK_URL`). It relies on the cron running exactly once a day. Setup and a local test are in `apps/web/README.md`.
 - Search engines see the site at `siteUrl` (`apps/web/src/seo/site.ts`): canonical URLs, sitemap and `robots.txt` use it. `public/_headers` keeps the `workers.dev` addresses out of them.
 - The build writes the sitemap with `lastmod` from Sanity and fails when it does not match the built pages. A new type of page gets its date in `src/seo/last-modified.ts`.
 - The build of `apps/web` is not cached by Turbo, because the content can change without a change of the code.

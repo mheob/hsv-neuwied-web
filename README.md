@@ -39,6 +39,10 @@ pnpm run changeset    # describe a change for the changelog
 
 Git hooks come from Vite+ (`.vite-hooks`): staged files are formatted and linted before a commit, the commit message is checked against Conventional Commits, and the audit, format check, typecheck and tests run before a push. Skip them with `VP_GIT_HOOKS=0`.
 
+## Operations
+
+How to run the website and what to do when something breaks: [`docs/operations-guide.md`](docs/operations-guide.md) (German).
+
 ## Changelog
 
 Changes that belong in the changelog get a changeset (`pnpm run changeset`). All packages are private and never published; `pnpm run version` only bumps versions and writes `CHANGELOG.md`.

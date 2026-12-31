@@ -1,3 +1,5 @@
 # Copy to .dev.vars (ignored by Git) to send mails and store applications from your machine. See README.md.
 M365_CLIENT_ID=
 M365_CLIENT_SECRET=
+# Only to try the rebuild for a new season or year. See README.md.
+REBUILD_DEPLOY_HOOK_URL=

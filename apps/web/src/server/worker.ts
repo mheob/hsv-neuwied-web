@@ -2,9 +2,13 @@ import { deleteExpiredApplications } from './application-store.ts';
 import { type ApplicationEnvironment, handleApplication } from './application.ts';
 import { type CoachMailEnvironment, handleCoachMail } from './coach-mail.ts';
 import { type ContactEnvironment, handleContact } from './contact.ts';
+import { type RebuildEnvironment, rebuildWhenYearsChange } from './scheduled-rebuild.ts';
 
 /** What the Worker gets from `wrangler.jsonc` and its secrets. */
-export type WorkerEnvironment = ApplicationEnvironment & CoachMailEnvironment & ContactEnvironment;
+export type WorkerEnvironment = ApplicationEnvironment &
+	CoachMailEnvironment &
+	ContactEnvironment &
+	RebuildEnvironment;
 
 /**
  * Server code of the website. Cloudflare calls it for `/api/*` (`run_worker_first` in
@@ -36,10 +40,15 @@ const worker = {
 	/**
 	 * Runs once a day (`triggers` in `wrangler.jsonc`) and only in production, never for a preview.
 	 *
-	 * @param _controller - What started the run
+	 * @param controller - What started the run
 	 * @param environment - The settings of the Worker
 	 */
-	async scheduled(_controller: unknown, environment: WorkerEnvironment): Promise<void> {
+	async scheduled(
+		controller: { scheduledTime: number },
+		environment: WorkerEnvironment,
+	): Promise<void> {
+		// First, because it never throws: a failed deletion must not cost a rebuild that is due only twice a year.
+		await rebuildWhenYearsChange(environment, new Date(controller.scheduledTime));
 		const count = await deleteExpiredApplications(environment, new Date());
 		console.info(`Expired applications deleted: ${count}`);
 	},
