@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: sonar-${{ github.ref }}
@@ -23,22 +24,33 @@ jobs:
         with:
           fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
 
+      - name: Detect Changes
+        id: changes
+        uses: ./.github/actions/detect-changes
+
       - name: Setup pnpm
+        if: steps.changes.outputs.code == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
+        if: steps.changes.outputs.code == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: pnpm
           node-version-file: .node-version
 
       - name: Install Dependencies
+        if: steps.changes.outputs.code == 'true'
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Collect Coverage
+        if: steps.changes.outputs.code == 'true'
         run: pnpm run test:coverage
 
+      # A pull request is always scanned, because the check `SonarCloud Code Analysis` is required.
+      # A push to `main` without code is not: it would report the coverage as missing.
       - name: SonarQube Scan
+        if: steps.changes.outputs.code == 'true' || github.event_name == 'pull_request'
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

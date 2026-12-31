@@ -27,12 +27,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: read
       checks: read
+      pull-requests: read
     outputs:
+      code: ${{ steps.changes.outputs.code }}
       url: ${{ steps.find.outputs.url }}
     steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Detect Changes
+        id: changes
+        uses: ./.github/actions/detect-changes
+
       - name: Wait for the preview
         id: find
+        if: steps.changes.outputs.code == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_URL: ${{ inputs.url }}
@@ -65,6 +78,7 @@ jobs:
   measure:
     name: Measure ${{ matrix.route }}
     needs: preview
+    if: needs.preview.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # One machine per route: side by side on one machine the routes would compete for its CPU. The
@@ -128,7 +142,7 @@ jobs:
   lighthouse:
     name: Lighthouse
     needs: [preview, measure]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.preview.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
