@@ -23,9 +23,6 @@ minimumReleaseAgeExclude:
 
 overrides:
   vitest@*: "catalog:"
-  # Lighthouse CI pulls basic-ftp 5 through proxy-agent, its parser of directory listings can hang
-  # (GHSA-c475-qrg2-pj4r). Lighthouse CI never loads anything over FTP.
-  basic-ftp: ^6.2.6
   # svgo 4.1.0 (through astro) asks for css-select ^6, which pins css-what ^7 with advisories fixed in
   # 8.1.0. Drop these once svgo accepts css-select 7.
   "svgo>css-select": ^7.0.0
@@ -36,33 +33,37 @@ overrides:
   "js-yaml@^3": ^3.15.2
   "minimatch@^10": ^11.0.10
   "smol-toml@^1.5": ^1.9.0
+  # miniflare (through wrangler) and @module-federation/dts-plugin (through the Sanity CLI) pin ws
+  # 8.23.1 exactly. 8.23.4 fixes denial of service (GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525). Drop this
+  # once both have moved on.
+  "ws@8.23.1": ^8.23.4
   vite@*: "catalog:"
 
 catalog:
   # Vite+ toolchain: `vp migrate` re-pins these to the release it runs, keep them together
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
   vitest: 5.1.2
   "@vitest/coverage-v8": 5.1.2
 
   # Repository tooling: TypeScript, lint and format presets, commits, changelog and audits
   "@changesets/cli": ^3.2.0
   "@commitlint/cli": ^21.3.0
-  "@mheob/commitlint-config": ^3.0.0
-  "@mheob/oxfmt-config": ^1.3.3
-  "@mheob/oxlint-config": ^4.1.3
+  "@mheob/commitlint-config": ^3.0.2
+  "@mheob/oxfmt-config": ^1.3.4
+  "@mheob/oxlint-config": ^5.0.0
   "@types/node": ^26.6.12
-  cve-lite-cli: ^1.49.0
+  cve-lite-cli: ^1.51.1
   jsdom: ^31.3.0
-  turbo: ^2.11.17
+  turbo: ^2.11.18
   # Pinned to 6: the Astro language tools (`astro check`) do not support TypeScript 7 yet
   typescript: ^6.0.3
 
   # Astro
   "@astrojs/check": ^0.9.12
-  "@astrojs/react": ^7.1.10
+  "@astrojs/react": ^7.1.11
   "@astrojs/sitemap": ^3.7.8
-  astro: ^7.5.2
+  astro: ^7.5.5
   astro-portabletext: ^1.0.1
 
   # The filled-in application as PDF: a maintained fork of pdf-lib, and its reader for custom fonts
@@ -79,7 +80,7 @@ catalog:
   "@sanity/client": ^8.18.0
   "@sanity/icons": ^5.4.1
   "@sanity/image-url": ^2.2.0
-  "@sanity/locale-de-de": ^1.1.39
+  "@sanity/locale-de-de": ^1.1.40
   "@sanity/ui": ^4.4.16
   "@sanity/vision": ^7.1.0
   groq: ^7.1.0
@@ -91,7 +92,7 @@ catalog:
   "@lhci/cli": ^0.18.0
 
   # Hosting
-  wrangler: 4.176.0
+  wrangler: 4.177.0
 
   # Styling
   "@fontsource/barlow": ^5.3.1
