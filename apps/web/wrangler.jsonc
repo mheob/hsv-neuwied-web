@@ -25,7 +25,9 @@
 		"M365_SENDER": "website@hsv-neuwied.de",
 		"M365_TENANT": "hsv-neuwied.de",
 	},
-	// Deletes the applications received 90 days ago (`src/server/application-store.ts`), every night.
+	// Every night: deletes the applications received 90 days ago (`src/server/application-store.ts`),
+	// and in the nights of 1 January and 1 July builds the site again (`src/server/scheduled-rebuild.ts`).
+	// The rebuild relies on exactly one run a day.
 	"triggers": { "crons": ["17 2 * * *"] },
 	// At most five messages and five applications per minute and visitor (`src/server/requests.ts`).
 	// The ids only have to be unique within the Cloudflare account.
