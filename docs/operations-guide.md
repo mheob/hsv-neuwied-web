@@ -261,7 +261,7 @@ Es gibt noch **keine technische Vertretung** ([#11](https://github.com/mheob/hsv
 
 ### Saison- und Jahreswechsel
 
-Jahrgänge und Saison werden beim Bauen berechnet. Der nächtliche Lauf des Workers startet deshalb am 1. Juli und am 1. Januar morgens selbst einen Build. Dafür muss das Secret `REBUILD_DEPLOY_HOOK_URL` gesetzt sein ([Einrichtung](../apps/web/README.md), ändert sich, [#67](https://github.com/mheob/hsv-neuwied-web/issues/67)).
+Jahrgänge und Saison werden beim Bauen berechnet. Der nächtliche Lauf des Workers startet deshalb am 1. Juli und am 1. Januar morgens selbst einen Build. Dafür muss das Secret `REBUILD_DEPLOY_HOOK_URL` gesetzt sein ([Einrichtung](../apps/web/README.md)).
 
 1. Cloudflare → View build history: Gab es am Morgen einen Build von `main`? Wenn nicht: letzter Build → **Retry build**, oder im Studio etwas ändern und veröffentlichen.
 2. Jugendangebote und Angebotsfinder auf der Website prüfen: Jahrgänge und Saison.
